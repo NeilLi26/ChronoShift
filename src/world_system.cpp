@@ -1,0 +1,389 @@
+// Header
+#include "world_system.hpp"
+#include "world_init.hpp"
+
+// stlib
+#include <cassert>
+#include <sstream>
+#include <iostream>
+
+#include "physics_system.hpp"
+
+// create the world
+WorldSystem::WorldSystem() :
+	points(0),
+	max_towers(MAX_TOWERS_START),
+	next_invader_spawn(0),
+	invader_left(false),
+	invader_spawn_rate_ms(INVADER_SPAWN_RATE_MS)
+{
+	// seeding rng with random device
+	rng = std::default_random_engine(std::random_device()());
+}
+
+WorldSystem::~WorldSystem() {
+	// Destroy music components
+	if (background_music != nullptr)
+		Mix_FreeMusic(background_music);
+	if (chicken_dead_sound != nullptr)
+		Mix_FreeChunk(chicken_dead_sound);
+	if (chicken_eat_sound != nullptr)
+		Mix_FreeChunk(chicken_eat_sound);
+	Mix_CloseAudio();
+
+	// Destroy all created components
+	registry.clear_all_components();
+
+	// Close the window
+	glfwDestroyWindow(window);
+}
+
+// Debugging
+namespace {
+	void glfw_err_cb(int error, const char *desc) {
+		std::cerr << error << ": " << desc << std::endl;
+	}
+}
+
+// call to close the window, wrapper around GLFW commands
+void WorldSystem::close_window() {
+	glfwSetWindowShouldClose(window, GLFW_TRUE);
+}
+
+// World initialization
+// Note, this has a lot of OpenGL specific things, could be moved to the renderer
+GLFWwindow* WorldSystem::create_window() {
+
+	///////////////////////////////////////
+	// Initialize GLFW
+	glfwSetErrorCallback(glfw_err_cb);
+	if (!glfwInit()) {
+		std::cerr << "ERROR: Failed to initialize GLFW in world_system.cpp" << std::endl;
+		return nullptr;
+	}
+
+	//-------------------------------------------------------------------------
+	// If you are on Linux or Windows, you can change these 2 numbers to 4 and 3 and
+	// enable the glDebugMessageCallback to have OpenGL catch your mistakes for you.
+	// GLFW / OGL Initialization
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+	glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GL_TRUE);
+#if __APPLE__
+	glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
+#endif
+	glfwWindowHint(GLFW_RESIZABLE, GL_FALSE);
+	// CK: setting GLFW_SCALE_TO_MONITOR to true will rescale window but then you must handle different scalings
+	// glfwWindowHint(GLFW_SCALE_TO_MONITOR, GL_TRUE);		// GLFW 3.3+
+	glfwWindowHint(GLFW_SCALE_TO_MONITOR, GL_FALSE);		// GLFW 3.3+
+
+	// Create the main window (for rendering, keyboard, and mouse input)
+	window = glfwCreateWindow(WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX, "Towers vs Invaders Assignment", nullptr, nullptr);
+	if (window == nullptr) {
+		std::cerr << "ERROR: Failed to glfwCreateWindow in world_system.cpp" << std::endl;
+		return nullptr;
+	}
+
+	// Setting callbacks to member functions (that's why the redirect is needed)
+	// Input is handled using GLFW, for more info see
+	// http://www.glfw.org/docs/latest/input_guide.html
+	glfwSetWindowUserPointer(window, this);
+	auto key_redirect = [](GLFWwindow* wnd, int _0, int _1, int _2, int _3) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_key(_0, _1, _2, _3); };
+	auto cursor_pos_redirect = [](GLFWwindow* wnd, double _0, double _1) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_mouse_move({ _0, _1 }); };
+	auto mouse_button_pressed_redirect = [](GLFWwindow* wnd, int _button, int _action, int _mods) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_mouse_button_pressed(_button, _action, _mods); };
+	
+	glfwSetKeyCallback(window, key_redirect);
+	glfwSetCursorPosCallback(window, cursor_pos_redirect);
+	glfwSetMouseButtonCallback(window, mouse_button_pressed_redirect);
+
+	return window;
+}
+
+bool WorldSystem::start_and_load_sounds() {
+	
+	//////////////////////////////////////
+	// Loading music and sounds with SDL
+	if (SDL_Init(SDL_INIT_AUDIO) < 0) {
+		fprintf(stderr, "Failed to initialize SDL Audio");
+		return nullptr;
+	}
+
+	if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) == -1) {
+		fprintf(stderr, "Failed to open audio device");
+		return nullptr;
+	}
+
+	background_music = Mix_LoadMUS(audio_path("music.wav").c_str());
+	chicken_dead_sound = Mix_LoadWAV(audio_path("chicken_dead.wav").c_str());
+	chicken_eat_sound = Mix_LoadWAV(audio_path("chicken_eat.wav").c_str());
+
+	if (background_music == nullptr || chicken_dead_sound == nullptr || chicken_eat_sound == nullptr) {
+		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n make sure the data directory is present",
+			audio_path("music.wav").c_str(),
+			audio_path("chicken_dead.wav").c_str(),
+			audio_path("chicken_eat.wav").c_str());
+		return nullptr;
+	}
+}
+
+void WorldSystem::init(RenderSystem* renderer_arg) {
+
+	this->renderer = renderer_arg;
+
+	// start playing background music indefinitely
+	std::cout << "Starting music..." << std::endl;
+	Mix_PlayMusic(background_music, -1);
+
+	// Set all states to default
+    restart_game();
+}
+
+// Update our game world
+bool WorldSystem::step(float elapsed_ms_since_last_update) {
+	std::vector<Entity> EntitiesToRemove = {};
+
+	// Updating window title with points
+	std::stringstream title_ss;
+	title_ss << "Points: " << points;
+	glfwSetWindowTitle(window, title_ss.str().c_str());
+
+	// Remove debug info from the last step
+	while (registry.debugComponents.entities.size() > 0)
+		registry.remove_all_components_of(registry.debugComponents.entities.back());
+
+	// Removing out of screen entities
+	auto& motions_registry = registry.motions;
+
+	// referencing player
+	Player& Player = registry.players.components[0];
+	Entity& PlayerEntity = registry.players.entities[0];
+	Motion& PlayerMotion = registry.motions.get(PlayerEntity);
+
+	if (PlayerMotion.velocity.x != 0.0f)
+	{
+		Player.AnimState = PlayerState::WALKING;
+	}
+	else
+	{
+		Player.AnimState = PlayerState::Idle;
+	}
+
+	// animation frame selection
+	for (int i = (int)registry.animations.size() - 1; i >= 0; --i)
+	{
+		Animation& animation = registry.animations.components[i];
+
+		animation.elapsedTime += elapsed_ms_since_last_update;
+
+		if (animation.elapsedTime >= TOTAL_ANIM_CYCLE_TIME)
+		{
+			animation.elapsedTime -= TOTAL_ANIM_CYCLE_TIME;
+		}
+	}
+
+	// lightup effect countdown
+	if (registry.lightUps.components[0].LightupAmount > 0.0f)
+	{
+		registry.lightUps.components[0].LightupTime_ms += elapsed_ms_since_last_update;
+
+		if (registry.lightUps.components[0].LightupTime_ms >= registry.lightUps.components[0].MaxLightupTime_ms)
+		{
+			registry.lightUps.components[0].LightupAmount = 0.0f;
+			registry.lightUps.components[0].LightupTime_ms = 0.0f;
+		}
+	}
+	
+
+	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+	// TODO A1: game over fade out
+	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+	if (invader_left)
+	{
+		assert(registry.screenStates.components.size() <= 1);
+		ScreenState& screen = registry.screenStates.components[0];
+
+		float min_counter_ms = 3000.f;
+
+		// reduce window brightness if invader has left
+		screen.darken_screen_factor += min(min_counter_ms, elapsed_ms_since_last_update) / 3000;
+	}
+	
+	// get rid of all entities marked for deletion
+	for (Entity e : EntitiesToRemove)
+	{
+		registry.remove_all_components_of(e);
+	}
+
+	return true;
+}
+
+// Reset the world state to its initial state
+void WorldSystem::restart_game() {
+
+	std::cout << "Restarting..." << std::endl;
+
+	// Debugging for memory/component leaks
+	registry.list_all_components();
+
+	// Reset the game speed
+	current_speed = 1.f;
+
+	points = 0;
+	max_towers = MAX_TOWERS_START;
+	next_invader_spawn = 0;
+	invader_spawn_rate_ms = INVADER_SPAWN_RATE_MS;
+
+	// Remove all entities that we created
+	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
+	while (registry.motions.entities.size() > 0)
+	    registry.remove_all_components_of(registry.motions.entities.back());
+
+	// debugging for memory/component leaks
+	registry.list_all_components();
+
+	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+	// TODO A1: create grid lines
+	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+	int grid_line_width = GRID_LINE_WIDTH_PX;
+
+	// create grid lines if they do not already exist
+	if (grid_lines.size() == 0) {
+		// vertical lines
+		int cell_width = GRID_CELL_WIDTH_PX;
+		for (int col = 0; col < 14 + 1; col++) {
+			// width of 2 to make the grid easier to see
+			grid_lines.push_back(createGridLine(vec2(col * cell_width, 0), vec2(grid_line_width, 2 * WINDOW_HEIGHT_PX)));
+		}
+
+		// horizontal lines
+		int cell_height = GRID_CELL_HEIGHT_PX;
+		for (int col = 0; col < 10 + 1; col++) {
+			// width of 2 to make the grid easier to see
+			grid_lines.push_back(createGridLine(vec2(0, col * cell_height), vec2(2 * WINDOW_WIDTH_PX, grid_line_width)));
+		}
+	}
+
+	// creating tile map
+	// future world
+	for (int i = 0; i < NUM_GRIDS; i++)
+	{
+		TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)), ((i / NUM_GRIDS_HORIZONTAL) >= 6) || (i % NUM_GRIDS_HORIZONTAL == 3 && i / NUM_GRIDS_HORIZONTAL == 5), false));
+	}
+
+	// future world
+	for (int i = 0; i < NUM_GRIDS; i++)
+	{
+		TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f))
+			, ((i / NUM_GRIDS_HORIZONTAL) >= 6) || (i % NUM_GRIDS_HORIZONTAL == 8 && i / NUM_GRIDS_HORIZONTAL == 5) || (i % NUM_GRIDS_HORIZONTAL == 8 && i / NUM_GRIDS_HORIZONTAL == 4), true));
+	}
+
+	registry.GlobalWorldCheck.emplace(Entity());
+
+	invader_left = false;
+	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 });
+	registry.screenStates.components[0].darken_screen_factor = -1.0f;
+}
+
+// Compute collisions between entities
+void WorldSystem::handle_collisions() {
+	std::vector<Entity> EntitiesToRemove = {};
+	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+	// TODO A1: Loop over all collisions detected by the physics system
+	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+	ComponentContainer<Collision>& collision_container = registry.collisions;
+	for (uint i = 0; i < collision_container.components.size(); i++) {
+				
+		if (registry.deadlys.has(collision_container.entities[i]))
+		{
+
+		}
+	}
+	
+	// get rid of all entities marked for deletion
+	for (Entity e : EntitiesToRemove)
+	{
+		registry.remove_all_components_of(e);
+	}
+
+	// Remove all collisions from this simulation step
+	registry.collisions.clear();
+}
+
+// Should the game be over ?
+bool WorldSystem::is_over() const {
+	return bool(glfwWindowShouldClose(window));
+}
+
+// on key callback
+void WorldSystem::on_key(int key, int, int action, int mod) {
+
+	// exit game w/ ESC
+	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
+		close_window();
+	}
+
+	// Resetting game
+	if (action == GLFW_RELEASE && key == GLFW_KEY_R) {
+		int w, h;
+		glfwGetWindowSize(window, &w, &h);
+
+        restart_game();
+	}
+
+	// referencing player
+	Player& Player = registry.players.components[0];
+	Entity& PlayerEntity = registry.players.entities[0];
+	Motion& PlayerMotion = registry.motions.get(PlayerEntity);
+
+	if (action == GLFW_PRESS && key == GLFW_KEY_A)
+	{
+		Player.dir = -1;
+		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
+		PlayerMotion.scale.x = std::abs(PlayerMotion.scale.x) * Player.dir;
+	}
+
+	if (action == GLFW_PRESS && key == GLFW_KEY_D)
+	{
+		Player.dir = 1;
+		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
+		PlayerMotion.scale.x = std::abs(PlayerMotion.scale.x);
+	}
+
+	if (action == GLFW_PRESS && key == GLFW_KEY_LEFT_SHIFT)
+	{
+		registry.GlobalWorldCheck.components[0].InFuture = !registry.GlobalWorldCheck.components[0].InFuture;
+	}
+
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_A))
+	{
+		PlayerMotion.velocity.x = 0.0f;
+	}
+}
+
+void WorldSystem::on_mouse_move(vec2 mouse_position) {
+
+	// record the current mouse position
+	mouse_pos_x = mouse_position.x;
+	mouse_pos_y = mouse_position.y;
+}
+
+void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
+
+	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+	// TODO A1: Handle mouse clicking for invader and tower placement.
+	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+	if (invader_left)
+		return;
+
+	// on button press
+	if (action == GLFW_PRESS) {
+
+		int tile_x = (int)(mouse_pos_x / GRID_CELL_WIDTH_PX);
+		int tile_y = (int)(mouse_pos_y / GRID_CELL_HEIGHT_PX);
+
+		std::cout << "mouse position: " << mouse_pos_x << ", " << mouse_pos_y << std::endl;
+		std::cout << "mouse tile position: " << tile_x << ", " << tile_y << std::endl;
+
+	}
+}
