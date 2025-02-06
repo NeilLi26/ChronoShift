@@ -14,7 +14,7 @@ WorldSystem::WorldSystem() :
 	points(0),
 	max_towers(MAX_TOWERS_START),
 	next_invader_spawn(0),
-	invader_left(false),
+	GameOver(false),
 	invader_spawn_rate_ms(INVADER_SPAWN_RATE_MS)
 {
 	// seeding rng with random device
@@ -193,15 +193,30 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			registry.lightUps.components[0].LightupTime_ms = 0.0f;
 		}
 	}
-	
+	ScreenState& screen = registry.screenStates.components[0];
+
+	if (Shifting)
+	{
+		if (screen.CurrShiftTime_MS < screen.MaxShiftTime_MS)
+		{
+			screen.CurrShiftTime_MS += elapsed_ms_since_last_update;
+			screen.shiftamount = (screen.MaxShiftTime_MS - screen.CurrShiftTime_MS)/screen.MaxShiftTime_MS;
+		}
+		else
+		{
+			Shifting = false;
+			screen.CurrShiftTime_MS = 0.0f;
+			screen.shiftamount = 0.0f;
+		}
+		
+	}
 
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	// TODO A1: game over fade out
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	if (invader_left)
+	if (GameOver)
 	{
 		assert(registry.screenStates.components.size() <= 1);
-		ScreenState& screen = registry.screenStates.components[0];
 
 		float min_counter_ms = 3000.f;
 
@@ -280,7 +295,7 @@ void WorldSystem::restart_game() {
 
 	registry.GlobalWorldCheck.emplace(Entity());
 
-	invader_left = false;
+	GameOver = false;
 	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 });
 	registry.screenStates.components[0].darken_screen_factor = -1.0f;
 }
@@ -350,9 +365,10 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		PlayerMotion.scale.x = std::abs(PlayerMotion.scale.x);
 	}
 
-	if (action == GLFW_PRESS && key == GLFW_KEY_LEFT_SHIFT)
+	if (action == GLFW_PRESS && key == GLFW_KEY_LEFT_SHIFT && !Shifting)
 	{
 		registry.GlobalWorldCheck.components[0].InFuture = !registry.GlobalWorldCheck.components[0].InFuture;
+		Shifting = true;
 	}
 
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_A))
@@ -373,7 +389,7 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	// TODO A1: Handle mouse clicking for invader and tower placement.
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	if (invader_left)
+	if (GameOver)
 		return;
 
 	// on button press

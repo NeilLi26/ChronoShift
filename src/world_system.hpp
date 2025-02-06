@@ -62,7 +62,8 @@ private:
 
 	int next_invader_spawn;
 	int invader_spawn_rate_ms;	// see default value in common.hpp
-	bool invader_left;
+	bool GameOver;
+	bool Shifting = false;
 
 	int max_towers;	// see default value in common.hpp
 
