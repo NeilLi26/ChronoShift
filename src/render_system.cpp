@@ -266,6 +266,11 @@ void RenderSystem::drawToScreen()
 	glUniform1f(VignetteEnabledLoc, registry.lightUps.components[0].LightupAmount);
 	gl_has_errors();
 
+
+	unsigned int ShiftEffectEnabledLoc = glGetUniformLocation(vignette_program, "enableShiftEffect");
+	glUniform1f(ShiftEffectEnabledLoc, screen.shiftamount);
+	gl_has_errors();
+	
 	// Set the vertex position and vertex texture coordinates (both stored in the
 	// same VBO)
 	GLint in_position_loc = glGetAttribLocation(vignette_program, "in_position");
