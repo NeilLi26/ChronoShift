@@ -30,7 +30,6 @@ vec4 WorldShift(vec4 in_color)
 	// TODO A1: HANDLE THE VIGNETTE EFFECT HERE
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	vec2 offsetScale = vec2(0.025, 0.0);
-	vec3 color = texture(screen_texture, texcoord).xyz;
 	float r =  texture(screen_texture, texcoord - offsetScale * enableShiftEffect).x;
 	float g =  texture(screen_texture, texcoord).y;
 	float b =  texture(screen_texture, texcoord + offsetScale * enableShiftEffect).z;
