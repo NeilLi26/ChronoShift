@@ -47,7 +47,7 @@ struct ScreenState
 	float darken_screen_factor = -1;
 	float shiftamount = 0.0f;
 	float CurrShiftTime_MS = 0.0f;
-	float MaxShiftTime_MS = 100.0f;
+	float MaxShiftTime_MS = 150.0f;
 };
 
 // A struct to refer to debugging graphics in the ECS
