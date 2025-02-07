@@ -444,3 +444,7 @@ FodyWeavers.xsd
 # End of https://www.toptal.com/developers/gitignore/api/visualstudio,c++
 ext/project_path.hpp
 ext/project_path.hpp.in
+/out
+/out/build
+out/build/x64-Debug/.ninja_log
+/out/build/x64-Debug
