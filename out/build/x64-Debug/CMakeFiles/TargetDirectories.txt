@@ -1,3 +1,0 @@
-C:/Users/neill/Desktop/CPSC 427/Project/team-02/out/build/x64-Debug/CMakeFiles/chrono_shift.dir
-C:/Users/neill/Desktop/CPSC 427/Project/team-02/out/build/x64-Debug/CMakeFiles/edit_cache.dir
-C:/Users/neill/Desktop/CPSC 427/Project/team-02/out/build/x64-Debug/CMakeFiles/rebuild_cache.dir
