@@ -82,8 +82,8 @@ out/
 Generated\ Files/
 
 # project_path files
-C:\Users\neill\Desktop\CPSC 427\Project\team-02\ext\project_path.hpp
-C:\Users\neill\Desktop\CPSC 427\Project\team-02\ext\project_path.hpp.in
+ext\project_path.hpp
+ext\project_path.hpp.in
 
 # MSTest test Results
 [Tt]est[Rr]esult*/
@@ -442,3 +442,5 @@ FodyWeavers.xsd
 # Additional files built by Visual Studio
 
 # End of https://www.toptal.com/developers/gitignore/api/visualstudio,c++
+ext/project_path.hpp
+ext/project_path.hpp.in
