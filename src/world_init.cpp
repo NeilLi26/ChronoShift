@@ -136,6 +136,9 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 	// motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_WIDTH });
 	motion.scale = vec2({ Player_BB_WIDTH, Player_BB_HEIGHT });
 
+	// M1: add gravity to player
+	auto& gravity = registry.gravity.emplace(entity);
+
 	// create an (empty) Bug component to be able to refer to all bug
 	registry.renderRequests.insert(
 		entity,

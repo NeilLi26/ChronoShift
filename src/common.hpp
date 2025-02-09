@@ -77,6 +77,10 @@ const int TOTAL_ANIM_CYCLE_TIME = FRAME_DURATION * NUM_FRAMES;
 // invaders are 64x64 px, but cells are 60x60
 const float Projectile_BB_RAD = (float)GRID_CELL_WIDTH_PX / 2.0f;
 
+// M1: gravity and jump strength
+const float GRAVITY = 0.002f;
+const float JUMP_STRENGTH = 0.5f;
+
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f
 #endif
