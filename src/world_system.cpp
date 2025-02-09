@@ -152,15 +152,12 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	while (registry.debugComponents.entities.size() > 0)
 		registry.remove_all_components_of(registry.debugComponents.entities.back());
 
-	// Removing out of screen entities
-	auto& motions_registry = registry.motions;
-
 	// referencing player
 	Player& Player = registry.players.components[0];
 	Entity& PlayerEntity = registry.players.entities[0];
-	Motion& PlayerMotion = registry.motions.get(PlayerEntity);
+	Movement& PlayerMovement = registry.movements.get(PlayerEntity);
 
-	if (PlayerMotion.velocity.x != 0.0f)
+	if (PlayerMovement.velocity.x != 0.0f)
 	{
 		Player.AnimState = PlayerState::WALKING;
 	}
@@ -251,8 +248,8 @@ void WorldSystem::restart_game() {
 
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
-	while (registry.motions.entities.size() > 0)
-	    registry.remove_all_components_of(registry.motions.entities.back());
+	while (registry.positions.entities.size() > 0)
+	    registry.remove_all_components_of(registry.positions.entities.back());
 
 	// debugging for memory/component leaks
 	registry.list_all_components();
@@ -349,20 +346,21 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	// referencing player
 	Player& Player = registry.players.components[0];
 	Entity& PlayerEntity = registry.players.entities[0];
-	Motion& PlayerMotion = registry.motions.get(PlayerEntity);
+	Movement& PlayerMotion = registry.movements.get(PlayerEntity);
+	Position& PlayerPosition = registry.positions.get(PlayerEntity);
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_A)
 	{
 		Player.dir = -1;
 		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
-		PlayerMotion.scale.x = std::abs(PlayerMotion.scale.x) * Player.dir;
+		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x) * Player.dir;
 	}
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_D)
 	{
 		Player.dir = 1;
 		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
-		PlayerMotion.scale.x = std::abs(PlayerMotion.scale.x);
+		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x);
 	}
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_LEFT_SHIFT && !Shifting)

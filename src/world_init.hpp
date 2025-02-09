@@ -17,10 +17,3 @@ Entity createGridLine(vec2 start_pos, vec2 end_pos);
 
 // Tile creation
 Entity CreateTile(vec2 position, bool collideAble, bool bIsFuture);
-
-// debugging red lines
-Entity createLine(vec2 position, vec2 size);
-
-// legacy
-// the player
-Entity createChicken(RenderSystem* renderer, vec2 position);
