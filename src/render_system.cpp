@@ -97,14 +97,14 @@ void RenderSystem::drawGridLine(Entity entity,
 void RenderSystem::drawTexturedMesh(Entity entity,
 									const mat3 &projection)
 {
-	Motion &motion = registry.motions.get(entity);
+	Position & pos = registry.positions.get(entity);
 	// Transformation code, see Rendering and Transformation in the template
 	// specification for more info Incrementally updates transformation matrix,
 	// thus ORDER IS IMPORTANT
 	Transform transform;
-	transform.translate(motion.position);
-	transform.scale(motion.scale);
-	transform.rotate(radians(motion.angle));
+	transform.translate(pos.position);
+	transform.scale(pos.scale);
+	transform.rotate(radians(pos.angle));
 
 	assert(registry.renderRequests.has(entity));
 	const RenderRequest &render_request = registry.renderRequests.get(entity);
@@ -330,7 +330,7 @@ void RenderSystem::draw()
 		if (InCurrentWorld(CurrentlyInFuture, entity))
 		{
 			// filter to entities that have a motion component
-			if (registry.motions.has(entity)) {
+			if (registry.positions.has(entity)) {
 				// Note, its not very efficient to access elements indirectly via the entity
 				// albeit iterating through all Sprites in sequence. A good point to optimize
 				drawTexturedMesh(entity, projection_2D);

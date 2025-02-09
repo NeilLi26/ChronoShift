@@ -45,11 +45,10 @@ Entity CreateTile(vec2 position, bool collideAble, bool bIsFuture)
 
 	if (collideAble)
 	{
-		auto& motion = registry.motions.emplace(entity);
-		motion.angle = 0.f;
-		motion.velocity = { 0.0f, 0.0f };
-		motion.position = position;
-		motion.scale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX });
+		auto& transform = registry.positions.emplace(entity);
+		transform.angle = 0.f;
+		transform.position = position;
+		transform.scale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX });
 
 		// re-use the "DEBUG_LINE" renderRequest
 		registry.renderRequests.insert(
@@ -85,11 +84,13 @@ Entity createParticle(vec2 position, float velocityScale, float minY)
 	Particle& p = registry.particles.emplace(entity);
 	p.minY = minY;
 
-	auto& motion = registry.motions.emplace(entity);
-	motion.angle = 0.f;
-	motion.velocity = { -PARTICLE_SPEED * (1 - std::abs(velocityScale)), PARTICLE_SPEED * velocityScale};
-	motion.position = position;
-	motion.scale = vec2({ PARTICLE_WIDTH, PARTICLE_WIDTH });
+	auto& transform = registry.positions.emplace(entity);
+	transform.angle = 0.f;
+	transform.position = position;
+	transform.scale = vec2({ PARTICLE_WIDTH, PARTICLE_WIDTH });
+
+	auto& movement = registry.movements.emplace(entity);
+	movement.velocity = { -PARTICLE_SPEED * (1 - std::abs(velocityScale)), PARTICLE_SPEED * velocityScale };
 
 	// re-use the "DEBUG_LINE" renderRequest
 	registry.renderRequests.insert(
@@ -125,16 +126,13 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 
-	// TODO A1: initialize the position, scale, and physics components
-	// Done
-	auto& motion = registry.motions.emplace(entity);
-	motion.angle = 0.f;
-	motion.velocity = { 0.0f, 0.0f };
-	motion.position = position;
+	auto& transform = registry.positions.emplace(entity);
+	transform.angle = 0.f;
+	transform.position = position;
+	transform.scale = vec2({ Player_BB_WIDTH, Player_BB_HEIGHT });
 
-	// resize, set scale to negative if you want to make it face the opposite way
-	// motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_WIDTH });
-	motion.scale = vec2({ Player_BB_WIDTH, Player_BB_HEIGHT });
+	auto& movement = registry.movements.emplace(entity);
+	movement.velocity = {0.0f, 0.0f };
 
 	// M1: add gravity to player
 	auto& gravity = registry.gravity.emplace(entity);
@@ -155,64 +153,6 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 
 	// add animation
 	auto& animation = registry.animations.emplace(entity);
-
-	return entity;
-}
-
-Entity createLine(vec2 position, vec2 scale)
-{
-	Entity entity = Entity();
-
-	// Store a reference to the potentially re-used mesh object (the value is stored in the resource cache)
-	registry.renderRequests.insert(
-		entity,
-		{
-			// usage TEXTURE_COUNT when no texture is needed, i.e., an .obj or other vertices are used instead
-			TEXTURE_ASSET_ID::TEXTURE_COUNT,
-			EFFECT_ASSET_ID::EGG,
-			GEOMETRY_BUFFER_ID::DEBUG_LINE
-		}
-	);
-
-	// Create motion
-	Motion& motion = registry.motions.emplace(entity);
-	motion.angle = 0.f;
-	motion.velocity = { 0, 0 };
-	motion.position = position;
-	motion.scale = scale;
-
-	registry.debugComponents.emplace(entity);
-	return entity;
-}
-
-// LEGACY
-Entity createChicken(RenderSystem* renderer, vec2 pos)
-{
-	auto entity = Entity();
-
-	// Store a reference to the potentially re-used mesh object
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::CHICKEN);
-	registry.meshPtrs.emplace(entity, &mesh);
-
-	// Setting initial motion values
-	Motion& motion = registry.motions.emplace(entity);
-	motion.position = pos;
-	motion.angle = 0.f;
-	motion.velocity = { 0.f, 0.f };
-	motion.scale = mesh.original_size * 300.f;
-	motion.scale.y *= -1; // point front to the right
-
-	// create an (empty) Chicken component to be able to refer to all towers
-	registry.players.emplace(entity);
-	registry.renderRequests.insert(
-		entity,
-		{
-			// usage TEXTURE_COUNT when no texture is needed, i.e., an .obj or other vertices are used instead
-			TEXTURE_ASSET_ID::TEXTURE_COUNT,
-			EFFECT_ASSET_ID::CHICKEN,
-			GEOMETRY_BUFFER_ID::CHICKEN
-		}
-	);
 
 	return entity;
 }
