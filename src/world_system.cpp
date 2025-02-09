@@ -375,6 +375,14 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	{
 		PlayerMotion.velocity.x = 0.0f;
 	}
+
+	// M1: jump with space/w/up
+	if (action == GLFW_PRESS && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
+		if (!Player.isJumping) {
+			PlayerMotion.velocity.y -= JUMP_STRENGTH;
+			Player.isJumping = true;
+		}
+	}
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {

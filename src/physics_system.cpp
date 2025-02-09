@@ -85,4 +85,35 @@ void PhysicsSystem::step(float elapsed_ms)
 			}
 		}
 	}
+
+	// M1: apply gravity to all entities that have a gravity component 
+	for (auto& gravityEntity : registry.gravity.entities) {
+		Gravity& gravityComponent = registry.gravity.get(gravityEntity);
+		if (registry.motions.has(gravityEntity)) {
+			Motion& motion = registry.motions.get(gravityEntity);
+			motion.velocity.y += GRAVITY * elapsed_ms;
+			motion.position.y += motion.velocity.y * elapsed_ms;
+		}
+	}
+
+	// M1: prevent player from going outside of window
+	for (auto& entities : registry.players.entities) {
+		Motion& motions = registry.motions.get(entities);
+		if (motions.position.x < (Player_BB_WIDTH / 2)) {
+			motions.position.x = Player_BB_WIDTH / 2;
+		}
+		if (motions.position.x > WINDOW_WIDTH_PX - Player_BB_WIDTH / 2) {
+			motions.position.x = WINDOW_WIDTH_PX - Player_BB_WIDTH / 2;
+		}
+		if (motions.position.y < Player_BB_HEIGHT / 2) {
+			motions.position.y = Player_BB_HEIGHT / 2;
+		}
+		// TODO M1: player has reached the floor, reset jump
+		// TODO M1: will need to reset jump based on collisions instead of this
+		if (motions.position.y > (WINDOW_HEIGHT_PX - Player_BB_HEIGHT / 2)) {
+			motions.position.y = (WINDOW_HEIGHT_PX - Player_BB_HEIGHT / 2);
+			registry.players.get(entities).isJumping = false;
+			motions.velocity.y = 0.0f;
+		}
+	}
 }

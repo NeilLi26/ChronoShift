@@ -31,6 +31,7 @@ public:
 	ComponentContainer<World> GlobalWorldCheck;
 	ComponentContainer<FutureWorld> FutureWorldElements;
 	ComponentContainer<PastWorld> PastWorldElements;
+	ComponentContainer<Gravity> gravity;
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()

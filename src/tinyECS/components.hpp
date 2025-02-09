@@ -184,6 +184,7 @@ struct Player
 	int dir = 1;
 	float acceleration;
 	float maxSpeed;
+	bool isJumping = false;
 };
 
 struct Tile
@@ -207,4 +208,9 @@ struct PastWorld
 struct World
 {
 	bool InFuture;
+};
+
+// M1: entities with this component will be influenced by gravity
+struct Gravity {
+
 };
