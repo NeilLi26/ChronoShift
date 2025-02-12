@@ -359,17 +359,12 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_PRESS && key == GLFW_KEY_A)
 	{
 		inputBuffer[key] = true;
-		Player.dir = -1;
-		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
-		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x) * Player.dir;
+
 	}
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_D)
 	{
 		inputBuffer[key] = true;
-		Player.dir = 1;
-		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
-		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x);
 	}
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_LEFT_SHIFT && !Shifting)
@@ -405,7 +400,6 @@ void WorldSystem::handleInputBuffer() {
 	Entity& PlayerEntity = registry.players.entities[0];
 	Movement& PlayerMotion = registry.movements.get(PlayerEntity);
 	Position& PlayerPosition = registry.positions.get(PlayerEntity);
-	std::cout << "frames: " << currFrame << std::endl;
 
 	// reset input buffer based on how many frames have passed
 	for (auto& iterator = inputBufferFrameTracker.begin(); iterator != inputBufferFrameTracker.end(); ) {
@@ -426,11 +420,24 @@ void WorldSystem::handleInputBuffer() {
 		auto& state = pair.second;
 		if (state
 			&& (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)
-			&& !Player.isJumping) {
+			&& Player.isOnGround) {
 			PlayerMotion.velocity.y -= JUMP_STRENGTH;
-			Player.isJumping = true;
+			Player.isOnGround = false;
 			inputBuffer[key] = false;
 		}
+	}
+
+	// player goes right
+	if (!inputBuffer[GLFW_KEY_A] && inputBuffer[GLFW_KEY_D]) {
+		Player.dir = 1;
+		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
+		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x);
+	}
+	// player goes left
+	if (inputBuffer[GLFW_KEY_A] && !inputBuffer[GLFW_KEY_D]) {
+		Player.dir = -1;
+		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
+		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x) * Player.dir;
 	}
 }
 
