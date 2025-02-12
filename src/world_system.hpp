@@ -64,6 +64,11 @@ private:
 	int invader_spawn_rate_ms;	// see default value in common.hpp
 	bool GameOver;
 	bool Shifting = false;
+	// M1: jumping and gravity
+	std::unordered_map<int, bool> inputBuffer; 
+	std::unordered_map<int, unsigned int> inputBufferFrameTracker;
+	unsigned int currFrame = 0;
+	unsigned int inputBufferFrameLimit = 10;
 
 	int max_towers;	// see default value in common.hpp
 
@@ -91,4 +96,7 @@ private:
 
 	// Enemy Spawning
 	int CurrWeightSum = 0;
+
+	// helper functions
+	void handleInputBuffer();
 };

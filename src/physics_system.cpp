@@ -110,7 +110,7 @@ void PhysicsSystem::step(float elapsed_ms)
 	// TODO M1: will need to reset jump based on collisions instead of this
 	if (playerPosition.position.y > (WINDOW_HEIGHT_PX - Player_BB_HEIGHT / 2)) {
 		playerPosition.position.y = (WINDOW_HEIGHT_PX - Player_BB_HEIGHT / 2);
-		registry.players.get(PlayerEntity).isJumping = false;
+		registry.players.get(PlayerEntity).isOnGround = true;
 		Movement& playerMovements = registry.movements.get(PlayerEntity);
 		playerMovements.velocity.y = 0.0f;
 	}
