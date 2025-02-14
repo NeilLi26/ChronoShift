@@ -366,11 +366,23 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	{
 		inputBuffer[key] = true;
 	}
-
-	if (action == GLFW_PRESS && key == GLFW_KEY_LEFT_SHIFT && !Shifting)
+	/*if (action == GLFW_PRESS && key == GLFW_KEY_LEFT_SHIFT && !Shifting)
 	{
+		inputBuffer[key] = true;
 		registry.GlobalWorldCheck.components[0].InFuture = !registry.GlobalWorldCheck.components[0].InFuture;
 		Shifting = true;
+	}*/
+	if (key == GLFW_KEY_LEFT_SHIFT)
+	{
+		if (action == GLFW_PRESS) {
+			inputBuffer[key] = true;
+		}
+		if (action == GLFW_RELEASE) {
+			inputBufferFrameTracker[key] = currFrame;
+		}
+		/*inputBuffer[key] = true;
+		registry.GlobalWorldCheck.components[0].InFuture = !registry.GlobalWorldCheck.components[0].InFuture;
+		Shifting = true;*/
 	}
 
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_A))
@@ -418,6 +430,7 @@ void WorldSystem::handleInputBuffer() {
 	for (auto& pair : inputBuffer) {
 		auto& key = pair.first;
 		auto& state = pair.second;
+		// jump
 		if (state
 			&& (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)
 			&& Player.isOnGround) {
@@ -425,6 +438,13 @@ void WorldSystem::handleInputBuffer() {
 			Player.isOnGround = false;
 			inputBuffer[key] = false;
 		}
+		// world shift
+		if (state && key == GLFW_KEY_LEFT_SHIFT && !Shifting) {
+			registry.GlobalWorldCheck.components[0].InFuture = !registry.GlobalWorldCheck.components[0].InFuture;
+			Shifting = true;
+			inputBuffer[key] = false;
+		}
+
 	}
 
 	// player goes right
