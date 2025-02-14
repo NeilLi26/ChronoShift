@@ -11,6 +11,7 @@
 #include "physics_system.hpp"
 #include "render_system.hpp"
 #include "world_system.hpp"
+#include "particle_system.hpp"
 
 using Clock = std::chrono::high_resolution_clock;
 
@@ -18,10 +19,11 @@ using Clock = std::chrono::high_resolution_clock;
 int main()
 {
 	// global systems
-	AISystem	  ai_system;
-	WorldSystem   world_system;
-	RenderSystem  renderer_system;
-	PhysicsSystem physics_system;
+	AISystem	   ai_system;
+	WorldSystem    world_system;
+	RenderSystem   renderer_system;
+	PhysicsSystem  physics_system;
+	ParticleSystem particle_system;
 
 	// initialize window
 	GLFWwindow* window = world_system.create_window();
@@ -39,6 +41,7 @@ int main()
 	// initialize the main systems
 	renderer_system.init(window);
 	world_system.init(&renderer_system);
+	particle_system.init(&renderer_system);
 
 	// variable timestep loop
 	auto t = Clock::now();
@@ -58,6 +61,7 @@ int main()
 		ai_system.step(elapsed_ms);
 		physics_system.step(elapsed_ms);
 		world_system.handle_collisions();
+		particle_system.step(elapsed_ms);
 
 		renderer_system.draw();
 	}

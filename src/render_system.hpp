@@ -49,7 +49,8 @@ class RenderSystem {
 		shader_path("egg"),
 		shader_path("chicken"),
 		shader_path("textured"),
-		shader_path("vignette")
+		shader_path("vignette"),
+		shader_path("particle")
 	};
 
 	std::array<GLuint, geometry_count> vertex_buffers;
@@ -89,10 +90,14 @@ public:
 
 	Entity get_screen_state_entity() { return screen_state_entity; }
 
+	static inline GLfloat* particle_position_size_data;
+	static inline GLubyte* particle_color_data;
+
 private:
 	// Internal drawing functions for each entity type
 	void drawGridLine(Entity entity, const mat3& projection);
-	void drawTexturedMesh(Entity entity, const mat3& projection);
+	void drawTexturedMesh(const RenderRequest& render_request, const Entity& entity, const mat3& projection);
+	void drawParticles(const mat3& projection);
 	void drawToScreen();
 
 	// Window handle

@@ -192,15 +192,19 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	}
 	ScreenState& screen = registry.screenStates.components[0];
 
+	// shifting logic
 	if (Shifting)
 	{
 		if (screen.CurrShiftTime_MS < screen.MaxShiftTime_MS)
 		{
+			// add time to shifting
 			screen.CurrShiftTime_MS += elapsed_ms_since_last_update;
+			// linearly interpolate shift effect amount
 			screen.shiftamount = (screen.MaxShiftTime_MS - screen.CurrShiftTime_MS)/screen.MaxShiftTime_MS;
 		}
 		else
 		{
+			// reset shifting when time is up
 			Shifting = false;
 			screen.CurrShiftTime_MS = 0.0f;
 			screen.shiftamount = 0.0f;
@@ -367,6 +371,13 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	{
 		registry.GlobalWorldCheck.components[0].InFuture = !registry.GlobalWorldCheck.components[0].InFuture;
 		Shifting = true;
+	}
+
+	if (action == GLFW_PRESS && key == GLFW_KEY_P)
+	{
+		int i = registry.particles.size();
+		std::cout << "x: " << (i % 20) * 25 << "   y: " << (i / 20) * 25 << std::endl;
+		createParticle(vec2((i % 20) * 25, (i / 20) * 25), vec2(0.0f,0.0f), PlayerPosition.position.y);
 	}
 
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_A))

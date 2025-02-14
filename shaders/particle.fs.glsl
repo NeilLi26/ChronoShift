@@ -1,10 +1,8 @@
-#version 330 core
-uniform vec3 color;
-
-// Output color
-layout(location = 0) out vec4 out_color;
+#version 330 core  
+in vec4 f_color;
+out vec4 out_color;
 
 void main()
 {
-    out_color = vec4(color, 1.0);
+    out_color = f_color;
 }  

@@ -57,6 +57,9 @@ bool RenderSystem::init(GLFWwindow* window_arg)
 	initializeGlEffects();
 	initializeGlGeometryBuffers();
 
+	particle_position_size_data = new GLfloat[MaxParticles * 4];
+	particle_color_data = new GLubyte[MaxParticles * 4];
+
 	return true;
 }
 
@@ -222,6 +225,33 @@ void RenderSystem::initializeGlGeometryBuffers()
 	// Counterclockwise as it's the default opengl front winding direction.
 	const std::vector<uint16_t> screen_indices = { 0, 1, 2 };
 	bindVBOandIBO(GEOMETRY_BUFFER_ID::SCREEN_TRIANGLE, screen_vertices, screen_indices);
+
+	// CREATE VBOS for particles
+	static const GLfloat g_vertex_buffer_data[] = {
+		-0.5f, -0.5f, 0.0f,
+		0.5f, -0.5f, 0.0f,
+		-0.5f, 0.5f, 0.0f,
+		0.5f, 0.5f, 0.0f,
+	};
+
+	GEOMETRY_BUFFER_ID particle_shape_id = GEOMETRY_BUFFER_ID::PARTICLE_SQUARE;
+	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)particle_shape_id]);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(g_vertex_buffer_data), g_vertex_buffer_data, GL_STATIC_DRAW);
+	gl_has_errors();
+
+	// The VBO containing the positions and sizes of the particles
+	GEOMETRY_BUFFER_ID particle_pos_size_id = GEOMETRY_BUFFER_ID::PARTICLE_POS_SIZE;
+	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)particle_pos_size_id]);
+	// Initialize with empty (NULL) buffer : it will be updated later, each frame.
+	glBufferData(GL_ARRAY_BUFFER, MaxParticles * 4 * sizeof(GLfloat), NULL, GL_STREAM_DRAW);
+	gl_has_errors();
+
+	// The VBO containing the colors of the particles
+	GEOMETRY_BUFFER_ID particle_color_id = GEOMETRY_BUFFER_ID::PARTICLE_COLOR;
+	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)particle_color_id]);
+	// Initialize with empty (NULL) buffer : it will be updated later, each frame.
+	glBufferData(GL_ARRAY_BUFFER, MaxParticles * 4 * sizeof(GLubyte), NULL, GL_STREAM_DRAW);
+	gl_has_errors();
 }
 
 RenderSystem::~RenderSystem()
@@ -243,8 +273,12 @@ RenderSystem::~RenderSystem()
 	gl_has_errors();
 
 	// remove all entities created by the render system
-	while (registry.renderRequests.entities.size() > 0)
-	    registry.remove_all_components_of(registry.renderRequests.entities.back());
+	while (registry.TileRenderRequests.entities.size() > 0)
+	    registry.remove_all_components_of(registry.TileRenderRequests.entities.back());
+	while (registry.PlayerRenderRequests.entities.size() > 0)
+		registry.remove_all_components_of(registry.PlayerRenderRequests.entities.back());
+	while (registry.ParticleRenderRequests.entities.size() > 0)
+		registry.remove_all_components_of(registry.ParticleRenderRequests.entities.back());
 }
 
 // Initialize the screen texture from a standard sprite
@@ -377,4 +411,3 @@ bool loadEffectFromFile(
 
 	return true;
 }
-
