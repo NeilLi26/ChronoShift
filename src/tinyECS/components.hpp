@@ -187,7 +187,7 @@ struct Player
 	int dir = 1;
 	float acceleration;
 	float maxSpeed;
-	bool isOnGround = true;
+	bool isOnGround = false;
 };
 
 struct Tile
