@@ -226,19 +226,6 @@ void RenderSystem::initializeGlGeometryBuffers()
 	const std::vector<uint16_t> screen_indices = { 0, 1, 2 };
 	bindVBOandIBO(GEOMETRY_BUFFER_ID::SCREEN_TRIANGLE, screen_vertices, screen_indices);
 
-	// CREATE VBOS for particles
-	static const GLfloat g_vertex_buffer_data[] = {
-		-0.5f, -0.5f, 0.0f,
-		0.5f, -0.5f, 0.0f,
-		-0.5f, 0.5f, 0.0f,
-		0.5f, 0.5f, 0.0f,
-	};
-
-	GEOMETRY_BUFFER_ID particle_shape_id = GEOMETRY_BUFFER_ID::PARTICLE_SQUARE;
-	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)particle_shape_id]);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(g_vertex_buffer_data), g_vertex_buffer_data, GL_STATIC_DRAW);
-	gl_has_errors();
-
 	// The VBO containing the positions and sizes of the particles
 	GEOMETRY_BUFFER_ID particle_pos_size_id = GEOMETRY_BUFFER_ID::PARTICLE_POS_SIZE;
 	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)particle_pos_size_id]);

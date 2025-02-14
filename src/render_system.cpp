@@ -213,7 +213,7 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 
 void RenderSystem::drawParticles(const mat3& projection)
 {
-	GEOMETRY_BUFFER_ID particle_shape_id = GEOMETRY_BUFFER_ID::PARTICLE_SQUARE;
+	GEOMETRY_BUFFER_ID particle_shape_id = GEOMETRY_BUFFER_ID::SPRITE;
 	GEOMETRY_BUFFER_ID particle_pos_size_id = GEOMETRY_BUFFER_ID::PARTICLE_POS_SIZE;
 	GEOMETRY_BUFFER_ID particle_color_id = GEOMETRY_BUFFER_ID::PARTICLE_COLOR;
 
@@ -239,6 +239,9 @@ void RenderSystem::drawParticles(const mat3& projection)
 	const GLuint program = (GLuint)effects[(GLuint)EFFECT_ASSET_ID::PARTICLES];
 	glUseProgram(program);
 	gl_has_errors();
+	const GLuint ibo = index_buffers[(GLuint)particle_shape_id];
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+	gl_has_errors();
 
 	// setting up uniforms
 	Transform transform;
@@ -255,14 +258,8 @@ void RenderSystem::drawParticles(const mat3& projection)
 	// 1rst attribute buffer : vertices
 	glEnableVertexAttribArray(0);
 	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)particle_shape_id]);
-	glVertexAttribPointer(
-		0, // attribute. No particular reason for 0, but must match the layout in the shader.
-		3, // size
-		GL_FLOAT, // type
-		GL_FALSE, // normalized?
-		0, // stride
-		(void*)0 // array buffer offset
-	);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE,
+		sizeof(TexturedVertex), (void*)0);
 	glVertexAttribDivisor(0, 0);
 
 	gl_has_errors();
@@ -295,7 +292,13 @@ void RenderSystem::drawParticles(const mat3& projection)
 	glVertexAttribDivisor(2, 1);
 	gl_has_errors();
 
-	glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, ParticlesCount);
+	GLint size = 0;
+	glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &size);
+	gl_has_errors();
+
+	GLsizei num_indices = size / sizeof(uint16_t);
+
+	glDrawElementsInstanced(GL_TRIANGLES, num_indices, GL_UNSIGNED_SHORT, nullptr, ParticlesCount);
 	glDisableVertexAttribArray(0);
 	glDisableVertexAttribArray(1);
 	glDisableVertexAttribArray(2);
