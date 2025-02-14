@@ -84,17 +84,7 @@ void PhysicsSystem::step(float elapsed_ms)
 		}
 	}
 
-	// M1: apply gravity to all entities that have a gravity component 
-	for (auto& gravityEntity : registry.gravity.entities) {
-		Gravity& gravityComponent = registry.gravity.get(gravityEntity);
-		if (registry.positions.has(gravityEntity)) {
-			Position& position = registry.positions.get(gravityEntity);
-			Movement& movement = registry.movements.get(gravityEntity);
-			movement.velocity.y += GRAVITY * elapsed_ms;
-			position.position.y += movement.velocity.y * elapsed_ms;
-		}
-	}
-
+	// Ensure player stays within window
 	Entity& PlayerEntity = registry.players.entities[0];
 	Position& playerPosition = registry.positions.get(PlayerEntity);
 	if (playerPosition.position.x < (Player_BB_WIDTH / 2)) {
