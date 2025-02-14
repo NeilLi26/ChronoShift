@@ -5,6 +5,7 @@
 #include "tinyECS/components.hpp"
 #include "tinyECS/registry.hpp"
 
+// M1: Basic Physics
 // A system that applies gravity to any entity with a gravity component
 class GravitySystem
 {
