@@ -356,15 +356,10 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	Movement& PlayerMotion = registry.movements.get(PlayerEntity);
 	Position& PlayerPosition = registry.positions.get(PlayerEntity);
 
-	if (action == GLFW_PRESS && key == GLFW_KEY_A)
+	if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT || key == GLFW_KEY_D || key == GLFW_KEY_RIGHT))
 	{
 		inputBuffer[key] = true;
 
-	}
-
-	if (action == GLFW_PRESS && key == GLFW_KEY_D)
-	{
-		inputBuffer[key] = true;
 	}
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_LEFT_SHIFT && !Shifting)
@@ -373,11 +368,11 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		Shifting = true;
 	}
 
-	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_A))
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT || key == GLFW_KEY_A || key == GLFW_KEY_LEFT))
 	{
 		// only set velocity to 0 if both left and right buttons aren't being pressed
 		inputBuffer[key] = false;
-		if (!inputBuffer[GLFW_KEY_D] && !inputBuffer[GLFW_KEY_A]) {
+		if (!inputBuffer[GLFW_KEY_D] && !inputBuffer[GLFW_KEY_A] && !inputBuffer[GLFW_KEY_RIGHT] && !inputBuffer[GLFW_KEY_LEFT]) {
 			PlayerMotion.velocity.x = 0.0f;
 		}
 
@@ -428,13 +423,15 @@ void WorldSystem::handleInputBuffer() {
 	}
 
 	// player goes right
-	if (!inputBuffer[GLFW_KEY_A] && inputBuffer[GLFW_KEY_D]) {
+	// player is pressing D or Right arrow key
+	if ((!inputBuffer[GLFW_KEY_A] && !inputBuffer[GLFW_KEY_LEFT]) && (inputBuffer[GLFW_KEY_D] || inputBuffer[GLFW_KEY_RIGHT])) {
 		Player.dir = 1;
 		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
 		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x);
 	}
 	// player goes left
-	if (inputBuffer[GLFW_KEY_A] && !inputBuffer[GLFW_KEY_D]) {
+	// player is pressing A or Left arrow key
+	if ((inputBuffer[GLFW_KEY_A] || inputBuffer[GLFW_KEY_LEFT]) && (!inputBuffer[GLFW_KEY_D]) && !inputBuffer[GLFW_KEY_RIGHT]) {
 		Player.dir = -1;
 		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
 		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x) * Player.dir;
