@@ -362,12 +362,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	}
 
-	if (action == GLFW_PRESS && key == GLFW_KEY_LEFT_SHIFT && !Shifting)
-	{
-		inputBuffer[key] = true;
-		registry.GlobalWorldCheck.components[0].InFuture = !registry.GlobalWorldCheck.components[0].InFuture;
-		Shifting = true;
-	}*/
 	if (key == GLFW_KEY_LEFT_SHIFT)
 	{
 		if (action == GLFW_PRESS) {
@@ -376,9 +370,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		if (action == GLFW_RELEASE) {
 			inputBufferFrameTracker[key] = currFrame;
 		}
-		/*inputBuffer[key] = true;
-		registry.GlobalWorldCheck.components[0].InFuture = !registry.GlobalWorldCheck.components[0].InFuture;
-		Shifting = true;*/
 	}
 
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT || key == GLFW_KEY_A || key == GLFW_KEY_LEFT))
@@ -430,7 +421,7 @@ void WorldSystem::handleInputBuffer() {
 		if (state
 			&& (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)
 			&& Player.isOnGround) {
-			PlayerMotion.velocity.y -= JUMP_STRENGTH;
+			PlayerMotion.velocity.y = JUMP_STRENGTH;
 			Player.isOnGround = false;
 			inputBuffer[key] = false;
 		}
