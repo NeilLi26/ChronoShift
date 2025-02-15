@@ -202,7 +202,7 @@ struct Player
 	int dir = 1;
 	float acceleration;
 	float maxSpeed;
-	bool isJumping = false;
+	bool isOnGround = false;
 };
 
 struct Tile

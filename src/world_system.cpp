@@ -141,6 +141,7 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 
 // Update our game world
 bool WorldSystem::step(float elapsed_ms_since_last_update) {
+	currFrame++;
 	std::vector<Entity> EntitiesToRemove = {};
 
 	// Updating window title with points
@@ -252,6 +253,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		
 	}
 
+	handleInputBuffer();
+
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	// TODO A1: game over fade out
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -289,6 +292,10 @@ void WorldSystem::restart_game() {
 	max_towers = MAX_TOWERS_START;
 	next_invader_spawn = 0;
 	invader_spawn_rate_ms = INVADER_SPAWN_RATE_MS;
+	// M1: reset input buffer and frame count
+	inputBuffer.clear();
+	currFrame = 0;
+
 
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
@@ -349,13 +356,13 @@ void WorldSystem::handle_collisions() {
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	ComponentContainer<Collision>& collision_container = registry.collisions;
 	for (uint i = 0; i < collision_container.components.size(); i++) {
-				
+
 		if (registry.deadlys.has(collision_container.entities[i]))
 		{
 
 		}
 	}
-	
+
 	// get rid of all entities marked for deletion
 	for (Entity e : EntitiesToRemove)
 	{
@@ -384,7 +391,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		int w, h;
 		glfwGetWindowSize(window, &w, &h);
 
-        restart_game();
+		restart_game();
 	}
 
 	// referencing player
@@ -393,37 +400,97 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	Movement& PlayerMotion = registry.movements.get(PlayerEntity);
 	Position& PlayerPosition = registry.positions.get(PlayerEntity);
 
-	if (action == GLFW_PRESS && key == GLFW_KEY_A)
+	if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT || key == GLFW_KEY_D || key == GLFW_KEY_RIGHT))
 	{
-		Player.dir = -1;
-		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
-		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x) * Player.dir;
+		inputBuffer[key] = true;
+
 	}
 
-	if (action == GLFW_PRESS && key == GLFW_KEY_D)
+	if (key == GLFW_KEY_LEFT_SHIFT)
 	{
+		if (action == GLFW_PRESS) {
+			inputBuffer[key] = true;
+		}
+		if (action == GLFW_RELEASE) {
+			inputBufferFrameTracker[key] = currFrame;
+		}
+	}
+
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT || key == GLFW_KEY_A || key == GLFW_KEY_LEFT))
+	{
+		// only set velocity to 0 if both left and right buttons aren't being pressed
+		inputBuffer[key] = false;
+		if (!inputBuffer[GLFW_KEY_D] && !inputBuffer[GLFW_KEY_A] && !inputBuffer[GLFW_KEY_RIGHT] && !inputBuffer[GLFW_KEY_LEFT]) {
+			PlayerMotion.velocity.x = 0.0f;
+		}
+
+	}
+
+	// M1: jump with space/w/up
+	if (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP) {
+		if (action == GLFW_PRESS) {
+			inputBuffer[key] = true;
+		}
+		if (action == GLFW_RELEASE) {
+			inputBufferFrameTracker[key] = currFrame;
+		}
+
+	}
+}
+
+void WorldSystem::handleInputBuffer() {
+	Player& Player = registry.players.components[0];
+	Entity& PlayerEntity = registry.players.entities[0];
+	Movement& PlayerMotion = registry.movements.get(PlayerEntity);
+	Position& PlayerPosition = registry.positions.get(PlayerEntity);
+
+	// reset input buffer based on how many frames have passed
+	for (auto& iterator = inputBufferFrameTracker.begin(); iterator != inputBufferFrameTracker.end(); ) {
+		auto& key = iterator->first;
+		auto& frameCount = iterator->second;
+		// reset input buffer after n frames have passed
+		if ((currFrame - frameCount) > inputBufferFrameLimit) {
+			inputBuffer[key] = false;
+			iterator = inputBufferFrameTracker.erase(iterator);
+			continue;
+		}
+		++iterator;
+	}
+
+	// handle key presses in input buffer
+	for (auto& pair : inputBuffer) {
+		auto& key = pair.first;
+		auto& state = pair.second;
+		// jump
+		if (state
+			&& (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)
+			&& Player.isOnGround) {
+			PlayerMotion.velocity.y = JUMP_STRENGTH;
+			Player.isOnGround = false;
+			inputBuffer[key] = false;
+		}
+		// world shift
+		if (state && key == GLFW_KEY_LEFT_SHIFT && !Shifting) {
+			registry.GlobalWorldCheck.components[0].InFuture = !registry.GlobalWorldCheck.components[0].InFuture;
+			Shifting = true;
+			inputBuffer[key] = false;
+		}
+
+	}
+
+	// player goes right
+	// player is pressing D or Right arrow key
+	if ((!inputBuffer[GLFW_KEY_A] && !inputBuffer[GLFW_KEY_LEFT]) && (inputBuffer[GLFW_KEY_D] || inputBuffer[GLFW_KEY_RIGHT])) {
 		Player.dir = 1;
 		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
 		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x);
 	}
-
-	if (action == GLFW_PRESS && key == GLFW_KEY_LEFT_SHIFT && !Shifting)
-	{
-		registry.GlobalWorldCheck.components[0].InFuture = !registry.GlobalWorldCheck.components[0].InFuture;
-		Shifting = true;
-	}
-
-	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_A))
-	{
-		PlayerMotion.velocity.x = 0.0f;
-	}
-
-	// M1: jump with space/w/up
-	if (action == GLFW_PRESS && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
-		if (!Player.isJumping) {
-			PlayerMotion.velocity.y -= JUMP_STRENGTH;
-			Player.isJumping = true;
-		}
+	// player goes left
+	// player is pressing A or Left arrow key
+	if ((inputBuffer[GLFW_KEY_A] || inputBuffer[GLFW_KEY_LEFT]) && (!inputBuffer[GLFW_KEY_D]) && !inputBuffer[GLFW_KEY_RIGHT]) {
+		Player.dir = -1;
+		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
+		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x) * Player.dir;
 	}
 }
 
