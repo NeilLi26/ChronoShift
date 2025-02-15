@@ -227,8 +227,8 @@ void RenderSystem::drawParticles(const mat3& projection)
 	gl_has_errors();
 
 	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)particle_color_id]);
-	glBufferData(GL_ARRAY_BUFFER, MaxParticles * 4 * sizeof(GLubyte), particle_color_data, GL_STREAM_DRAW); // Buffer orphaning, a common way to improve streaming perf. See above link for details.
-	glBufferSubData(GL_ARRAY_BUFFER, 0, ParticlesCount * 4 * sizeof(GLubyte), particle_color_data);
+	glBufferData(GL_ARRAY_BUFFER, MaxParticles * 4 * sizeof(GLfloat), particle_color_data, GL_STREAM_DRAW); // Buffer orphaning, a common way to improve streaming perf. See above link for details.
+	glBufferSubData(GL_ARRAY_BUFFER, 0, ParticlesCount * 4 * sizeof(GLfloat), particle_color_data);
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 	gl_has_errors();
 
@@ -284,7 +284,7 @@ void RenderSystem::drawParticles(const mat3& projection)
 	glVertexAttribPointer(
 		2, // aColor
 		4, // size : r + g + b + a => 4
-		GL_UNSIGNED_BYTE, // type
+		GL_FLOAT, // type
 		GL_FALSE, // normalized
 		0, // stride
 		(void*)0 // array buffer offset

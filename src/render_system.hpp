@@ -91,7 +91,7 @@ public:
 	Entity get_screen_state_entity() { return screen_state_entity; }
 
 	static inline GLfloat* particle_position_size_data;
-	static inline GLubyte* particle_color_data;
+	static inline GLfloat* particle_color_data;
 
 private:
 	// Internal drawing functions for each entity type

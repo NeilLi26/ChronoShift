@@ -77,21 +77,22 @@ Entity CreateTile(vec2 position, bool collideAble, bool bIsFuture)
 	return entity;
 }
 
-Particle& createParticle(vec2 position, vec2 velocity, float minY)
+Particle& createParticle(vec2 position, vec2 velocity, float minY, vec3 inColor, float scale)
 {
 	auto entity = Entity();
 
 	Particle& p = registry.particles.emplace(entity);
 	p.minY = minY;
 
+	// velocity and position setting
 	p.pos = vec3(position, -20.0f);
 	p.velocity = vec3(velocity, 0.0f);
-	p.size = PARTICLE_WIDTH;
+	p.size = PARTICLE_WIDTH * scale;
 
 	// color setting
-	p.r = 1.0f;
-	p.g = 0.0f;
-	p.b = 0.0f;
+	p.r = inColor.r;
+	p.g = inColor.g;
+	p.b = inColor.b;
 	p.a = 1.0f;
 	registry.FutureWorldElements.emplace(entity);
 

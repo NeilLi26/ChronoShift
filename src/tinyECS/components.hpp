@@ -72,12 +72,12 @@ struct DeathTimer
 };
 
 struct Particle {
-	float LifeTime_ms = 3000.0f;
+	float LifeTime_ms = 1200.0f;
 	float currTime_ms = 0.0f;
 
 	glm::vec3 pos, velocity;
-	unsigned char r, g, b = 0.0f; // Color
-	unsigned char a = 1.0f;
+	float r, g, b = 0.0f; // Color
+	float a = 1.0f;
 	float size, angle, weight;
 
 	float minY = 0.0f;

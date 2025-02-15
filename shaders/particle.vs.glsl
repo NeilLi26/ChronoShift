@@ -34,6 +34,5 @@ void main()
     gl_Position = vec4(pos.xy, in_vertex.z, 1.0);
 
     // Pass color to fragment shader
-//    f_color = aColor;
     f_color = aColor;
 }

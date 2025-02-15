@@ -16,6 +16,7 @@ void ParticleSystem::step(float elapsed_ms)
 {
 	(void)elapsed_ms; // placeholder to silence unused warning until implemented
 	auto& particle_registry = registry.particles;
+	auto& position_registry = registry.positions;
 
 	std::vector<Entity> ParticlesToRemove;
 
@@ -34,7 +35,9 @@ void ParticleSystem::step(float elapsed_ms)
 			if (p.pos.y < p.minY)
 			{
 				p.velocity += vec3(0.0f, GRAVITY * elapsed_ms, 0.0f);
-				p.pos += p.velocity;
+				p.pos += p.velocity * elapsed_ms;
+				float alpha = (p.LifeTime_ms - p.currTime_ms) / p.LifeTime_ms;
+				p.a = alpha;
 			}
 			else
 			{

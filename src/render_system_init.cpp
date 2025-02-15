@@ -58,7 +58,7 @@ bool RenderSystem::init(GLFWwindow* window_arg)
 	initializeGlGeometryBuffers();
 
 	particle_position_size_data = new GLfloat[MaxParticles * 4];
-	particle_color_data = new GLubyte[MaxParticles * 4];
+	particle_color_data = new GLfloat[MaxParticles * 4];
 
 	return true;
 }
@@ -237,7 +237,7 @@ void RenderSystem::initializeGlGeometryBuffers()
 	GEOMETRY_BUFFER_ID particle_color_id = GEOMETRY_BUFFER_ID::PARTICLE_COLOR;
 	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)particle_color_id]);
 	// Initialize with empty (NULL) buffer : it will be updated later, each frame.
-	glBufferData(GL_ARRAY_BUFFER, MaxParticles * 4 * sizeof(GLubyte), NULL, GL_STREAM_DRAW);
+	glBufferData(GL_ARRAY_BUFFER, MaxParticles * 4 * sizeof(GLfloat), NULL, GL_STREAM_DRAW);
 	gl_has_errors();
 }
 
