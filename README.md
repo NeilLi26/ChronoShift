@@ -12,4 +12,4 @@ Basic Features:
 
 **1. Basic physics**
 - Added a system that applies gravity to all entities that have a Gravity component.
-- Implementation is found in `gravity_system.hpp` and `gravity_system.cpp`
+- Implementation is found in [`physics_system.cpp`](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/16abbb3f5b09ec47983b8370d52eaa818df66528/src/physics_system.cpp#L30-L40)
