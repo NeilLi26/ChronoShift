@@ -16,7 +16,7 @@ Entity createGridLine(vec2 start_pos, vec2 end_pos)
 	gridline.end_pos = end_pos;
 
 	// re-use the "DEBUG_LINE" renderRequest
-	registry.renderRequests.insert(
+	registry.TileRenderRequests.insert(
 		entity,
 		{
 			TEXTURE_ASSET_ID::TEXTURE_COUNT,
@@ -51,7 +51,7 @@ Entity CreateTile(vec2 position, bool collideAble, bool bIsFuture)
 		transform.scale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX });
 
 		// re-use the "DEBUG_LINE" renderRequest
-		registry.renderRequests.insert(
+		registry.TileRenderRequests.insert(
 			entity,
 			{
 				TEXTURE_ASSET_ID::TEXTURE_COUNT,
@@ -77,35 +77,26 @@ Entity CreateTile(vec2 position, bool collideAble, bool bIsFuture)
 	return entity;
 }
 
-Entity createParticle(vec2 position, float velocityScale, float minY)
+Particle& createParticle(vec2 position, vec2 velocity, float minY, vec3 inColor, float scale)
 {
 	auto entity = Entity();
 
 	Particle& p = registry.particles.emplace(entity);
 	p.minY = minY;
 
-	auto& transform = registry.positions.emplace(entity);
-	transform.angle = 0.f;
-	transform.position = position;
-	transform.scale = vec2({ PARTICLE_WIDTH, PARTICLE_WIDTH });
+	// velocity and position setting
+	p.pos = vec3(position, -20.0f);
+	p.velocity = vec3(velocity, 0.0f);
+	p.size = PARTICLE_WIDTH * scale;
 
-	auto& movement = registry.movements.emplace(entity);
-	movement.velocity = { -PARTICLE_SPEED * (1 - std::abs(velocityScale)), PARTICLE_SPEED * velocityScale };
+	// color setting
+	p.r = inColor.r;
+	p.g = inColor.g;
+	p.b = inColor.b;
+	p.a = 1.0f;
+	registry.FutureWorldElements.emplace(entity);
 
-	// re-use the "DEBUG_LINE" renderRequest
-	registry.renderRequests.insert(
-		entity,
-		{
-			TEXTURE_ASSET_ID::TEXTURE_COUNT,
-			EFFECT_ASSET_ID::EGG,
-			GEOMETRY_BUFFER_ID::DEBUG_LINE
-		}
-	);
-
-	vec3& color = registry.colors.emplace(entity);
-	color = vec3(1.0f, 0.0f, 0.0f);
-
-	return entity;
+	return p;
 }
 
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -138,7 +129,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 	auto& gravity = registry.gravity.emplace(entity);
 
 	// create an (empty) Bug component to be able to refer to all bug
-	registry.renderRequests.insert(
+	registry.PlayerRenderRequests.insert(
 		entity,
 		{
 			TEXTURE_ASSET_ID::INVADERFrame1,

@@ -19,8 +19,8 @@ void RenderSystem::drawGridLine(Entity entity,
 	transform.translate(gridLine.start_pos);
 	transform.scale(gridLine.end_pos);
 
-	assert(registry.renderRequests.has(entity));
-	const RenderRequest& render_request = registry.renderRequests.get(entity);
+	assert(registry.TileRenderRequests.has(entity));
+	const RenderRequest& render_request = registry.TileRenderRequests.get(entity);
 
 	const GLuint used_effect_enum = (GLuint)render_request.used_effect;
 	assert(used_effect_enum != (GLuint)EFFECT_ASSET_ID::EFFECT_COUNT);
@@ -94,7 +94,7 @@ void RenderSystem::drawGridLine(Entity entity,
 	gl_has_errors();
 }
 
-void RenderSystem::drawTexturedMesh(Entity entity,
+void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const Entity& entity,
 									const mat3 &projection)
 {
 	Position & pos = registry.positions.get(entity);
@@ -105,9 +105,6 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 	transform.translate(pos.position);
 	transform.scale(pos.scale);
 	transform.rotate(radians(pos.angle));
-
-	assert(registry.renderRequests.has(entity));
-	const RenderRequest &render_request = registry.renderRequests.get(entity);
 
 	const GLuint used_effect_enum = (GLuint)render_request.used_effect;
 	assert(used_effect_enum != (GLuint)EFFECT_ASSET_ID::EFFECT_COUNT);
@@ -156,9 +153,8 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 			CurrframeOffset = registry.animations.get(entity).elapsedTime / FRAME_DURATION;
 		}
 
-		assert(registry.renderRequests.has(entity));
 		GLuint texture_id =
-			texture_gl_handles[(GLuint)registry.renderRequests.get(entity).used_texture + CurrframeOffset * (registry.players.components[0].AnimState != PlayerState::Idle)];
+			texture_gl_handles[(GLuint)render_request.used_texture + CurrframeOffset * (registry.players.components[0].AnimState != PlayerState::Idle)];
 
 		glBindTexture(GL_TEXTURE_2D, texture_id);
 		gl_has_errors();
@@ -212,6 +208,104 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 
 	// Drawing of num_indices/3 triangles specified in the index buffer
 	glDrawElements(GL_TRIANGLES, num_indices, GL_UNSIGNED_SHORT, nullptr);
+	gl_has_errors();
+}
+
+void RenderSystem::drawParticles(const mat3& projection)
+{
+	GEOMETRY_BUFFER_ID particle_shape_id = GEOMETRY_BUFFER_ID::SPRITE;
+	GEOMETRY_BUFFER_ID particle_pos_size_id = GEOMETRY_BUFFER_ID::PARTICLE_POS_SIZE;
+	GEOMETRY_BUFFER_ID particle_color_id = GEOMETRY_BUFFER_ID::PARTICLE_COLOR;
+
+	int ParticlesCount = registry.particles.size();
+
+	// Buffer sub data
+	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)particle_pos_size_id]);
+	glBufferData(GL_ARRAY_BUFFER, MaxParticles * 4 * sizeof(GLfloat), particle_position_size_data, GL_STREAM_DRAW); // Buffer orphaning, a common way to improve streaming perf. See above link for details.
+	glBufferSubData(GL_ARRAY_BUFFER, 0, ParticlesCount * 4 * sizeof(GLfloat), particle_position_size_data);
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	gl_has_errors();
+
+	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)particle_color_id]);
+	glBufferData(GL_ARRAY_BUFFER, MaxParticles * 4 * sizeof(GLfloat), particle_color_data, GL_STREAM_DRAW); // Buffer orphaning, a common way to improve streaming perf. See above link for details.
+	glBufferSubData(GL_ARRAY_BUFFER, 0, ParticlesCount * 4 * sizeof(GLfloat), particle_color_data);
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	gl_has_errors();
+
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+	// using particle shader
+	const GLuint program = (GLuint)effects[(GLuint)EFFECT_ASSET_ID::PARTICLES];
+	glUseProgram(program);
+	gl_has_errors();
+	const GLuint ibo = index_buffers[(GLuint)particle_shape_id];
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+	gl_has_errors();
+
+	// setting up uniforms
+	Transform transform;
+
+	GLuint transform_loc = glGetUniformLocation(program, "transform");
+	glUniformMatrix3fv(transform_loc, 1, GL_FALSE, (float*)&transform.mat);
+	gl_has_errors();
+
+	// using current program
+	GLuint projection_loc = glGetUniformLocation(program, "projection");
+	glUniformMatrix3fv(projection_loc, 1, GL_FALSE, (float*)&projection);
+	gl_has_errors();
+
+	// 1rst attribute buffer : vertices
+	glEnableVertexAttribArray(0);
+	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)particle_shape_id]);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE,
+		sizeof(TexturedVertex), (void*)0);
+	glVertexAttribDivisor(0, 0);
+
+	gl_has_errors();
+
+	// 2nd attribute buffer : positions of particles' centers
+	glEnableVertexAttribArray(1);
+	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)particle_pos_size_id]);
+	glVertexAttribPointer(
+		1, // a_size_position
+		4, // size : x + y + z + size => 4
+		GL_FLOAT, // type
+		GL_FALSE, // normalized?
+		0, // stride
+		(void*)0 // array buffer offset
+	);
+	glVertexAttribDivisor(1, 1);
+	gl_has_errors();
+
+	// 3rd attribute buffer : particles' colors
+	glEnableVertexAttribArray(2);
+	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)particle_color_id]);
+	glVertexAttribPointer(
+		2, // aColor
+		4, // size : r + g + b + a => 4
+		GL_FLOAT, // type
+		GL_FALSE, // normalized
+		0, // stride
+		(void*)0 // array buffer offset
+	);
+	glVertexAttribDivisor(2, 1);
+	gl_has_errors();
+
+	GLint size = 0;
+	glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &size);
+	gl_has_errors();
+
+	GLsizei num_indices = size / sizeof(uint16_t);
+
+	glDrawElementsInstanced(GL_TRIANGLES, num_indices, GL_UNSIGNED_SHORT, nullptr, ParticlesCount);
+	glDisableVertexAttribArray(0);
+	glDisableVertexAttribArray(1);
+	glDisableVertexAttribArray(2);
+	glVertexAttribDivisor(0, 0);
+	glVertexAttribDivisor(1, 0);
+	glVertexAttribDivisor(2, 0);
+
 	gl_has_errors();
 }
 
@@ -324,22 +418,34 @@ void RenderSystem::draw()
 	
 	bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
 
-	// draw all entities with a render request to the frame buffer
-	for (Entity entity : registry.renderRequests.entities)
+	ComponentContainer<RenderRequest>& TileRenders = registry.TileRenderRequests;
+	// draw all tiles
+	for (int i = 0; i < TileRenders.size(); i++)
 	{
+		const Entity& entity = TileRenders.entities[i];
 		if (InCurrentWorld(CurrentlyInFuture, entity))
 		{
 			// filter to entities that have a motion component
-			if (registry.positions.has(entity)) {
+			if (registry.positions.has(entity) && registry.tiles.has(entity)) {
 				// Note, its not very efficient to access elements indirectly via the entity
 				// albeit iterating through all Sprites in sequence. A good point to optimize
-				drawTexturedMesh(entity, projection_2D);
+				drawTexturedMesh(TileRenders.components[i], entity, projection_2D);
 			}
 		}
 		// draw grid lines separately, as they do not have motion but need to be rendered
 		else if (registry.gridLines.has(entity)) {
 			drawGridLine(entity, projection_2D);
 		}
+	}
+
+	// draw player after all tile textures
+	drawTexturedMesh(registry.PlayerRenderRequests.components[0], registry.PlayerRenderRequests.entities[0], projection_2D);
+	ComponentContainer<RenderRequest>& ParticleRenders = registry.ParticleRenderRequests;
+
+	// draw particles
+	if (CurrentlyInFuture)
+	{
+		drawParticles(projection_2D);
 	}
 
 	// draw framebuffer to screen

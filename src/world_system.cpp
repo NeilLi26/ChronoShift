@@ -157,15 +157,55 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	Player& Player = registry.players.components[0];
 	Entity& PlayerEntity = registry.players.entities[0];
 	Movement& PlayerMovement = registry.movements.get(PlayerEntity);
+	Position& PlayerPosition = registry.positions.get(PlayerEntity);
 
 	if (PlayerMovement.velocity.x != 0.0f)
 	{
 		Player.AnimState = PlayerState::WALKING;
+		bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
+
+		// waling particle spawning
+		if (time_since_last_particle <= 0.0f && CurrentlyInFuture && !Player.isJumping)
+		{
+			int numParticles = uniform_dist(rng) * 4 + 2;
+
+			for (int i = 0; i < numParticles; i++)
+			{
+				float angle = (uniform_dist(rng) * 3.14f * 0.25) + 3.14f * 0.225f; // can spawn particles up to an angle of 45 degrees
+				float velocityScale = -PlayerMovement.velocity.x * 5.0f / 1000.0f;
+				vec2 particleVelocity = vec2(velocityScale * std::cos(angle), -std::sin(angle) * std::abs(velocityScale));
+				float minY = PlayerPosition.position.y + (Player_BB_HEIGHT * 0.5f);
+				float sizeScale = 0.6f + (uniform_dist(rng) * 0.8f);
+				vec3 color = vec3(1.0f, 0.5f, 0.5f);
+
+				int randColor = uniform_dist(rng) * 10;
+
+				// choosing random color
+				if (randColor < 5)
+				{
+					// dust brown
+					color = vec3(157.0f, 144.0f, 134.0f) / 255.0f;
+				}
+				else if (randColor < 8)
+				{
+					// rust
+					color = vec3(158.0f, 67.0f, 6.0f) / 255.0f;
+				}
+				else
+				{
+					color = vec3(169.0f, 169.0f, 169.0f) / 255.0f;
+				}
+
+				createParticle(PlayerPosition.position + vec2(0.0f, (Player_BB_HEIGHT * 0.4f)), particleVelocity, minY, color, sizeScale);
+			}
+			time_since_last_particle = walking_particle_spawn_rate_ms;
+		}
 	}
 	else
 	{
 		Player.AnimState = PlayerState::Idle;
 	}
+	time_since_last_particle -= elapsed_ms_since_last_update;
 
 	// animation frame selection
 	for (int i = (int)registry.animations.size() - 1; i >= 0; --i)
@@ -193,15 +233,19 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	}
 	ScreenState& screen = registry.screenStates.components[0];
 
+	// shifting logic
 	if (Shifting)
 	{
 		if (screen.CurrShiftTime_MS < screen.MaxShiftTime_MS)
 		{
+			// add time to shifting
 			screen.CurrShiftTime_MS += elapsed_ms_since_last_update;
+			// linearly interpolate shift effect amount
 			screen.shiftamount = (screen.MaxShiftTime_MS - screen.CurrShiftTime_MS)/screen.MaxShiftTime_MS;
 		}
 		else
 		{
+			// reset shifting when time is up
 			Shifting = false;
 			screen.CurrShiftTime_MS = 0.0f;
 			screen.shiftamount = 0.0f;

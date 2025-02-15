@@ -72,10 +72,22 @@ struct DeathTimer
 };
 
 struct Particle {
-	float LifeTime_ms = 3000.0f;
-	float currTime = 0.0f;
+	float LifeTime_ms = 1200.0f;
+	float currTime_ms = 0.0f;
+
+	glm::vec3 pos, velocity;
+	float r, g, b = 0.0f; // Color
+	float a = 1.0f;
+	float size, angle, weight;
 
 	float minY = 0.0f;
+
+	float cameradistance; // *Squared* distance to the camera. if dead : -1.0f
+
+	bool operator<(const Particle& that) const {
+		// Sort in reverse order : far particles drawn first.
+		return this->cameradistance > that.cameradistance;
+	}
 };
 
 // Single Vertex Buffer element for non-textured meshes (coloured.vs.glsl & chicken.vs.glsl)
@@ -147,7 +159,8 @@ enum class EFFECT_ASSET_ID {
 	CHICKEN = EGG + 1,
 	TEXTURED = CHICKEN + 1,
 	VIGNETTE = TEXTURED + 1,
-	EFFECT_COUNT = VIGNETTE + 1
+	PARTICLES = VIGNETTE + 1,
+	EFFECT_COUNT = PARTICLES + 1
 };
 const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
 
@@ -157,7 +170,9 @@ enum class GEOMETRY_BUFFER_ID {
 	EGG = SPRITE + 1,
 	DEBUG_LINE = EGG + 1,
 	SCREEN_TRIANGLE = DEBUG_LINE + 1,
-	GEOMETRY_COUNT = SCREEN_TRIANGLE + 1
+	PARTICLE_POS_SIZE = SCREEN_TRIANGLE + 1,
+	PARTICLE_COLOR = PARTICLE_POS_SIZE + 1,
+	GEOMETRY_COUNT = PARTICLE_COLOR + 1
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 

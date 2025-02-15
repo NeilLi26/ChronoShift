@@ -80,6 +80,8 @@ private:
 	// Game state
 	RenderSystem* renderer;
 	float current_speed;
+	float time_since_last_particle = 0.0f;
+	float walking_particle_spawn_rate_ms = 200.0f;
 
 	// grid
 	std::vector<Entity> grid_lines;

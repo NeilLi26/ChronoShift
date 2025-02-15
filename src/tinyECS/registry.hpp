@@ -18,7 +18,9 @@ public:
 	ComponentContainer<Collision> collisions;
 	ComponentContainer<Player> players;
 	ComponentContainer<Mesh*> meshPtrs;
-	ComponentContainer<RenderRequest> renderRequests;
+	ComponentContainer<RenderRequest> TileRenderRequests;
+	ComponentContainer<RenderRequest> PlayerRenderRequests;
+	ComponentContainer<RenderRequest> ParticleRenderRequests;
 	ComponentContainer<Animation> animations;
 	ComponentContainer<ScreenState> screenStates;
 	ComponentContainer<Deadly> deadlys;
@@ -44,7 +46,10 @@ public:
 		registry_list.push_back(&collisions);
 		registry_list.push_back(&players);
 		registry_list.push_back(&meshPtrs);
-		registry_list.push_back(&renderRequests);
+		registry_list.push_back(&particles);
+		registry_list.push_back(&TileRenderRequests);
+		registry_list.push_back(&PlayerRenderRequests);
+		registry_list.push_back(&ParticleRenderRequests);
 		registry_list.push_back(&animations);
 		registry_list.push_back(&screenStates);
 		registry_list.push_back(&deadlys);
@@ -80,6 +85,10 @@ public:
 	void remove_all_components_of(Entity e) {
 		for (ContainerInterface* reg : registry_list)
 			reg->remove(e);
+	}
+
+	void SortParticles() {
+		std::sort(&particles.components[0], &particles.components[MaxParticles]);
 	}
 };
 
