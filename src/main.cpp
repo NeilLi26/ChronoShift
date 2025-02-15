@@ -8,7 +8,6 @@
 
 // internal
 #include "ai_system.hpp"
-#include "gravity_system.hpp"
 #include "physics_system.hpp"
 #include "render_system.hpp"
 #include "world_system.hpp"
@@ -22,7 +21,6 @@ int main()
 	AISystem	  ai_system;
 	WorldSystem   world_system;
 	RenderSystem  renderer_system;
-	GravitySystem gravity_system;
 	PhysicsSystem physics_system;
 
 	// initialize window
@@ -58,7 +56,6 @@ int main()
 		// CK: be mindful of the order of your systems and rearrange this list only if necessary
 		world_system.step(elapsed_ms);
 		ai_system.step(elapsed_ms);
-		gravity_system.step(elapsed_ms);
 		physics_system.step(elapsed_ms);
 		world_system.handle_collisions();
 
