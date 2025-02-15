@@ -27,8 +27,21 @@ bool collides(const Position& position1, const Position& position2)
 	return false;
 }
 
+// apply gravity to all entities that have a gravity component 
+void handleGravity(float step_seconds) {
+	for (auto& gravityEntity : registry.gravity.entities) {
+		Gravity& gravityComponent = registry.gravity.get(gravityEntity);
+		if (registry.positions.has(gravityEntity) && registry.movements.has(gravityEntity)) {
+			Position& position = registry.positions.get(gravityEntity);
+			Movement& movement = registry.movements.get(gravityEntity);
+			movement.velocity.y += GRAVITY * step_seconds;
+		}
+	}
+}
+
 void PhysicsSystem::step(float elapsed_ms)
 {
+	float step_seconds = elapsed_ms / 1000.f;
 	// Move each entity that has motion (invaders, projectiles, and even towers [they have 0 for velocity])
 	// based on how much time has passed, this is to (partially) avoid
 	// having entities move at different speed based on the machine.
@@ -40,7 +53,6 @@ void PhysicsSystem::step(float elapsed_ms)
 		Movement& movement = movement_registry.components[i];
 		Entity entity = movement_registry.entities[i];
 		Position& position = position_registry.get(entity);
-		float step_seconds = elapsed_ms / 1000.f;
 
 		if (registry.particles.has(entity))
 		{
@@ -83,6 +95,8 @@ void PhysicsSystem::step(float elapsed_ms)
 			}
 		}
 	}
+
+	handleGravity(step_seconds);
 
 	// Ensure player stays within window
 	Entity& PlayerEntity = registry.players.entities[0];
