@@ -54,24 +54,7 @@ void PhysicsSystem::step(float elapsed_ms)
 		Entity entity = movement_registry.entities[i];
 		Position& position = position_registry.get(entity);
 
-		if (registry.particles.has(entity))
-		{
-			position.position += step_seconds * movement.velocity;
-
-			if (position.position.y >= registry.particles.get(entity).minY)
-			{
-				movement.velocity.y = 0.0f;
-				movement.velocity.x *= 0.96f * 0.001f * elapsed_ms;
-			}
-			else
-			{
-				movement.velocity.y += 450.0f * 0.001f * elapsed_ms;
-			}
-		}
-		else 
-		{
-			position.position += step_seconds * movement.velocity;
-		}
+		position.position += step_seconds * movement.velocity;
 	}
 
 	// check for collisions between all moving entities

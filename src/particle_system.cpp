@@ -14,10 +14,9 @@ void ParticleSystem::init(RenderSystem* renderer_arg)
 
 void ParticleSystem::step(float elapsed_ms)
 {
-	(void)elapsed_ms; // placeholder to silence unused warning until implemented
 	auto& particle_registry = registry.particles;
 	auto& position_registry = registry.positions;
-
+	float step_seconds = elapsed_ms / 1000.f;
 	std::vector<Entity> ParticlesToRemove;
 
 	for (int i = 0; i < particle_registry.size(); i++)
@@ -34,15 +33,15 @@ void ParticleSystem::step(float elapsed_ms)
 		{
 			if (p.pos.y < p.minY)
 			{
-				p.velocity += vec3(0.0f, GRAVITY * elapsed_ms, 0.0f);
+				p.velocity += vec3(0.0f, GRAVITY * step_seconds * 0.001f, 0.0f);
 				p.pos += p.velocity * elapsed_ms;
-				float alpha = (p.LifeTime_ms - p.currTime_ms) / p.LifeTime_ms;
-				p.a = alpha;
 			}
 			else
 			{
 				p.velocity.y = 0.0f;
 			}
+			float alpha = (p.LifeTime_ms - p.currTime_ms) / p.LifeTime_ms;
+			p.a = alpha;
 		}
 	}
 
@@ -56,12 +55,13 @@ void ParticleSystem::step(float elapsed_ms)
 		Particle& p = particle_registry.components[i];
 
 		// Fill the GPU buffer
+		// offset of 0~3 for x,y,z position and size w
 		renderer->particle_position_size_data[4 * i + 0] = p.pos.x;
 		renderer->particle_position_size_data[4 * i + 1] = p.pos.y;
 		renderer->particle_position_size_data[4 * i + 2] = p.pos.z;
-
 		renderer->particle_position_size_data[4 * i + 3] = p.size;
 
+		//offset of 0~3 for r,g,b, color and alpha a
 		renderer->particle_color_data[4 * i + 0] = p.r;
 		renderer->particle_color_data[4 * i + 1] = p.g;
 		renderer->particle_color_data[4 * i + 2] = p.b;

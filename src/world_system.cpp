@@ -159,13 +159,14 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	Movement& PlayerMovement = registry.movements.get(PlayerEntity);
 	Position& PlayerPosition = registry.positions.get(PlayerEntity);
 
+	// actions to check if the player is moving
 	if (PlayerMovement.velocity.x != 0.0f)
 	{
 		Player.AnimState = PlayerState::WALKING;
 		bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
 
 		// waling particle spawning
-		if (time_since_last_particle <= 0.0f && CurrentlyInFuture && !Player.isJumping)
+		if (time_since_last_particle <= 0.0f && CurrentlyInFuture && Player.isOnGround)
 		{
 			int numParticles = uniform_dist(rng) * 4 + 2;
 
