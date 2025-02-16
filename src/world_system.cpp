@@ -329,17 +329,87 @@ void WorldSystem::restart_game() {
 	}
 
 	// creating tile map
-	// future world
+	/*
+	// LEVEL 000-SHFT00
+	//	- learn shift (past -> future)
+	// past world
 	for (int i = 0; i < NUM_GRIDS; i++)
 	{
-		TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)), ((i / NUM_GRIDS_HORIZONTAL) >= 6) || (i % NUM_GRIDS_HORIZONTAL == 3 && i / NUM_GRIDS_HORIZONTAL == 5), false));
+		TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
+			 i / NUM_GRIDS_HORIZONTAL <= 1 ||											// ceiling
+			 i / NUM_GRIDS_HORIZONTAL >= 8 ||											// floor
+			 i % NUM_GRIDS_HORIZONTAL <= 1 ||											// left wall
+			(i % NUM_GRIDS_HORIZONTAL >= 11 && 											// right wall
+				(i / NUM_GRIDS_HORIZONTAL <= 5 || i / NUM_GRIDS_HORIZONTAL >= 8) ||			// hallway
+				 i % NUM_GRIDS_HORIZONTAL == 12),											// door
+			false));
 	}
 
 	// future world
 	for (int i = 0; i < NUM_GRIDS; i++)
 	{
-		TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f))
-			, ((i / NUM_GRIDS_HORIZONTAL) >= 6) || (i % NUM_GRIDS_HORIZONTAL == 8 && i / NUM_GRIDS_HORIZONTAL == 5) || (i % NUM_GRIDS_HORIZONTAL == 8 && i / NUM_GRIDS_HORIZONTAL == 4), true));
+		TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
+			(i / NUM_GRIDS_HORIZONTAL == 0 &&												// ceiling topmost layer
+				(i % NUM_GRIDS_HORIZONTAL <= 4 || i % NUM_GRIDS_HORIZONTAL >= 11)) ||			// hole
+			(i / NUM_GRIDS_HORIZONTAL == 1 &&												// ceiling second layer
+				(i % NUM_GRIDS_HORIZONTAL <= 2 || i % NUM_GRIDS_HORIZONTAL >= 12)) ||			// hole
+			 i / NUM_GRIDS_HORIZONTAL >= 8 ||												// floor
+			 i % NUM_GRIDS_HORIZONTAL <= 1 ||												// left wall
+			(i % NUM_GRIDS_HORIZONTAL == 11 && 												// right wall third layer
+				 i / NUM_GRIDS_HORIZONTAL == 0) ||												// partial hole
+			(i % NUM_GRIDS_HORIZONTAL == 12 && 												// right wall second layer
+				 i / NUM_GRIDS_HORIZONTAL <= 2) ||												// partial hole
+			(i % NUM_GRIDS_HORIZONTAL == 13 && 												// right wall second layer
+				 i / NUM_GRIDS_HORIZONTAL <= 5),												// partial hole
+			true));
+	}
+	*/
+	
+
+	// LEVEL 001-JUMP00
+	//	- avoid rubble (future -> past)
+	//	- learn jump onto rubble (past -> future)
+	//	- learn jump + shift onto floor (future -> past)
+	//	- shift to pass door again (past -> future)
+	// past world
+	for (int i = 0; i < NUM_GRIDS; i++)
+	{
+		TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
+			 i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling (top hallway)
+			 i / NUM_GRIDS_HORIZONTAL == 4 ||											// floor (top hallway)
+			 i / NUM_GRIDS_HORIZONTAL >= 8 ||											// floor (bottom hallway)
+			(i % NUM_GRIDS_HORIZONTAL <= 1 &&											// left wall
+				(i / NUM_GRIDS_HORIZONTAL <= 5 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||		// left hallway
+			(i % NUM_GRIDS_HORIZONTAL >= 11 && 											// right wall
+				(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL == 4 ||			// upper hallway exit
+				 i / NUM_GRIDS_HORIZONTAL == 5 || i / NUM_GRIDS_HORIZONTAL >= 8 ||			// lower hallway exit
+				 i % NUM_GRIDS_HORIZONTAL == 12)),											// doors
+			false));
+	}
+
+	// future world
+	for (int i = 0; i < NUM_GRIDS; i++)
+	{
+		TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
+			(i / NUM_GRIDS_HORIZONTAL == 0 &&													// ceiling (top hallway)
+				(i % NUM_GRIDS_HORIZONTAL <= 4 || i % NUM_GRIDS_HORIZONTAL >= 9)) ||				// hole
+			(i / NUM_GRIDS_HORIZONTAL == 4 &&													// floor (top hallway)
+				(i % NUM_GRIDS_HORIZONTAL <= 3 || i % NUM_GRIDS_HORIZONTAL >= 11)) ||				// hole
+			(i / NUM_GRIDS_HORIZONTAL == 5 &&													// rubble top layer
+				i % NUM_GRIDS_HORIZONTAL >= 5 && i % NUM_GRIDS_HORIZONTAL <= 6) ||
+			(i / NUM_GRIDS_HORIZONTAL == 6 &&													// rubble middle layer
+				i % NUM_GRIDS_HORIZONTAL >= 4 && i % NUM_GRIDS_HORIZONTAL <= 7) ||
+			(i / NUM_GRIDS_HORIZONTAL == 7 &&													// rubble bottom layer
+				i % NUM_GRIDS_HORIZONTAL >= 4 && i % NUM_GRIDS_HORIZONTAL <= 8) ||
+			 i / NUM_GRIDS_HORIZONTAL >= 8 ||													// floor (bottom hallway)
+			(i % NUM_GRIDS_HORIZONTAL <= 1 &&													// left wall
+				(i / NUM_GRIDS_HORIZONTAL <= 5 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||				// left hallway
+			(i % NUM_GRIDS_HORIZONTAL >= 11 && 													// right wall
+				(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL == 4 ||					// upper hallway exit
+				 i / NUM_GRIDS_HORIZONTAL == 5 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||				// lower hallway exit
+			i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 12 ||					// lower hallway door top
+			i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 12,					// lower hallway door bottom
+			true));
 	}
 
 	registry.GlobalWorldCheck.emplace(Entity());
