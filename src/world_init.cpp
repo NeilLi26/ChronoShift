@@ -65,12 +65,12 @@ Entity CreateTile(vec2 position, bool collideAble, bool bIsFuture)
 	// future logic
 	if (bIsFuture)
 	{
-		color = vec3(0.2f, 0.2f, 1.0f);
+		color = vec3(1.0f, 0.2f, 0.2f);
 		registry.FutureWorldElements.emplace(entity);
 	}
 	else
 	{
-		color = vec3(1.0f, 0.2f, 0.2f);
+		color = vec3(0.2f, 0.2f, 1.0f);
 		registry.PastWorldElements.emplace(entity);
 	}
 
