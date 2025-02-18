@@ -62,7 +62,7 @@ private:
 
 	int next_invader_spawn;
 	int invader_spawn_rate_ms;	// see default value in common.hpp
-	bool GameOver;
+	bool LevelComplete;
 	bool Shifting = false;
 	// M1: jumping and gravity
 	std::unordered_map<int, bool> inputBuffer; 

@@ -14,7 +14,7 @@ WorldSystem::WorldSystem() :
 	points(0),
 	max_towers(MAX_TOWERS_START),
 	next_invader_spawn(0),
-	GameOver(false),
+	LevelComplete(false),
 	invader_spawn_rate_ms(INVADER_SPAWN_RATE_MS)
 {
 	// seeding rng with random device
@@ -220,18 +220,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			animation.elapsedTime -= TOTAL_ANIM_CYCLE_TIME;
 		}
 	}
-
-	// lightup effect countdown
-	if (registry.lightUps.components[0].LightupAmount > 0.0f)
-	{
-		registry.lightUps.components[0].LightupTime_ms += elapsed_ms_since_last_update;
-
-		if (registry.lightUps.components[0].LightupTime_ms >= registry.lightUps.components[0].MaxLightupTime_ms)
-		{
-			registry.lightUps.components[0].LightupAmount = 0.0f;
-			registry.lightUps.components[0].LightupTime_ms = 0.0f;
-		}
-	}
 	ScreenState& screen = registry.screenStates.components[0];
 
 	// shifting logic
@@ -242,7 +230,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			// add time to shifting
 			screen.CurrShiftTime_MS += elapsed_ms_since_last_update;
 			// linearly interpolate shift effect amount
-			screen.shiftamount = (screen.MaxShiftTime_MS - screen.CurrShiftTime_MS)/screen.MaxShiftTime_MS;
+			screen.shiftamount = LerpFloat(1.0f, 0.0f, screen.CurrShiftTime_MS, screen.MaxShiftTime_MS);
 		}
 		else
 		{
@@ -257,16 +245,26 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	handleInputBuffer();
 
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	// TODO A1: game over fade out
+	// level complete zoom in
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	if (GameOver)
+	if (LevelComplete)
 	{
 		assert(registry.screenStates.components.size() <= 1);
 
-		float min_counter_ms = 3000.f;
-
-		// reduce window brightness if invader has left
-		screen.darken_screen_factor += min(min_counter_ms, elapsed_ms_since_last_update) / 3000;
+		if (screen.Curr_Vignette_Time < screen.Max_Vignette_Time)
+		{
+			// iris zoom effect on completing a level
+			screen.Curr_Vignette_Time += elapsed_ms_since_last_update;
+			registry.lightUps.components[0].LightupAmount = 1.0f;
+			screen.vignetteScale = LerpFloat(0.0f, 1.0f, screen.Curr_Vignette_Time, screen.Max_Vignette_Time);
+			screen.vignetteCenter = LerpVec3(vec3(WINDOW_WIDTH_PX / 2.0f, WINDOW_HEIGHT_PX / 2.0f, 1.0f),
+				vec3(PlayerPosition.position.x, PlayerPosition.position.y, 1.0f), screen.Curr_Vignette_Time, screen.Max_Vignette_Time);
+		}
+		else
+		{
+			screen.vignetteScale = 1.0f;
+			screen.vignetteCenter = vec3(PlayerPosition.position.x, PlayerPosition.position.y, 1.0f);
+		}
 	}
 	
 	// get rid of all entities marked for deletion
@@ -344,9 +342,9 @@ void WorldSystem::restart_game() {
 
 	registry.GlobalWorldCheck.emplace(Entity());
 
-	GameOver = false;
+	LevelComplete = false;
 	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 });
-	registry.screenStates.components[0].darken_screen_factor = -1.0f;
+	registry.screenStates.components[0].vignetteScale = 0.0f;
 }
 
 // Compute collisions between entities
@@ -394,7 +392,9 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 		restart_game();
 	}
-
+	if (action == GLFW_RELEASE && key == GLFW_KEY_E) {
+		LevelComplete = true;
+	}
 	// referencing player
 	Player& Player = registry.players.components[0];
 	Entity& PlayerEntity = registry.players.entities[0];
@@ -507,7 +507,7 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	// TODO A1: Handle mouse clicking for invader and tower placement.
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	if (GameOver)
+	if (LevelComplete)
 		return;
 
 	// on button press
