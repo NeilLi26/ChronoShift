@@ -56,3 +56,15 @@ bool gl_has_errors()
 
 	return true;
 }
+
+vec3 LerpVec3(vec3 start, vec3 end, float currTime, float Maxtime)
+{
+	float t = currTime / Maxtime;
+	return start * (1.0f - t) + end * t;
+}
+
+float LerpFloat(float start, float end, float currTime, float Maxtime)
+{
+	float t = currTime / Maxtime;
+	return start * (1.0f - t) + end * t;
+}

@@ -1,34 +1,30 @@
 #version 330
 
 uniform sampler2D screen_texture;
-uniform float time;
-uniform float darken_screen_factor;
+uniform float vignette_scale;
 uniform float enableVignette = 0.0f;
 uniform float enableShiftEffect = 0.0f;
+uniform vec2 ZoomLocation;
 
 in vec2 texcoord;
 
 layout(location = 0) out vec4 color;
 
-vec4 vignette(vec4 in_color) 
+vec4 vignetteZoomIn(vec4 in_color)
 {
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	// TODO A1: HANDLE THE VIGNETTE EFFECT HERE
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	float xDist = (texcoord.x - 0.5f) * (texcoord.x - 0.5f);
-	float yDist = (texcoord.y - 0.5f) * (texcoord.y - 0.5f);
+	vec2 zoomCenter = (ZoomLocation.xy + 1) / 2.f;
+	float xDist = (texcoord.x - zoomCenter.x) * (texcoord.x - zoomCenter.x);
+	float yDist = (texcoord.y - zoomCenter.y) * (texcoord.y - zoomCenter.y);
 
-	float distInverse = 1.5f * (xDist + yDist);
-	color = mix(in_color,  vec4(1.0f, 0.0, 0.0, 1.0f), distInverse * enableVignette);
+	float distInverse = 3.5f * (xDist + yDist + vignette_scale * (1 / 3.5f));
+	color = mix(in_color,  vec4(0.0f, 0.0, 0.0, 0.0f), distInverse * enableVignette);
 
 	return color;
 }
 
+// chromatic shift effect for when the world is shifting
 vec4 WorldShift(vec4 in_color) 
 {
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	// TODO A1: HANDLE THE VIGNETTE EFFECT HERE
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	vec2 offsetScale = vec2(0.025, 0.0);
 	float r =  texture(screen_texture, texcoord - offsetScale * enableShiftEffect).x;
 	float g =  texture(screen_texture, texcoord).y;
@@ -37,17 +33,9 @@ vec4 WorldShift(vec4 in_color)
 	return shifted_color;
 }
 
-// darken the screen, i.e., fade to black
-vec4 fade_color(vec4 in_color) 
-{
-	if (darken_screen_factor > 0)
-		in_color -= darken_screen_factor * vec4(0.8, 0.8, 0.8, 0);
-	return in_color;
-}
-
 void main()
 {
     vec4 in_color = texture(screen_texture, texcoord);
-    color = fade_color(in_color);
 	color = WorldShift(color);
+	color = vignetteZoomIn(color);
 }

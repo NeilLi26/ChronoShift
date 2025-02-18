@@ -40,8 +40,7 @@ void ParticleSystem::step(float elapsed_ms)
 			{
 				p.velocity.y = 0.0f;
 			}
-			float alpha = (p.LifeTime_ms - p.currTime_ms) / p.LifeTime_ms;
-			p.a = alpha;
+			p.a = LerpFloat(1.0f, 0.0f, p.currTime_ms, p.LifeTime_ms);
 		}
 	}
 

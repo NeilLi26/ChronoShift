@@ -346,20 +346,25 @@ void RenderSystem::drawToScreen()
 	const GLuint vignette_program = effects[(GLuint)EFFECT_ASSET_ID::VIGNETTE];
 
 	// set clock
-	GLuint time_uloc       = glGetUniformLocation(vignette_program, "time");
-	GLuint dead_timer_uloc = glGetUniformLocation(vignette_program, "darken_screen_factor");
+	GLuint zoom_location_uloc       = glGetUniformLocation(vignette_program, "ZoomLocation");
+	GLuint vignette_scale_uloc = glGetUniformLocation(vignette_program, "vignette_scale");
+	gl_has_errors();
 
-	glUniform1f(time_uloc, (float)(glfwGetTime() * 10.0f));
+	ScreenState& screen = registry.screenStates.get(screen_state_entity);
+
+	glUniform2fv(zoom_location_uloc, 1, (float*)&screen.vignetteCenter);
 	
-	ScreenState &screen = registry.screenStates.get(screen_state_entity);
 	// std::cout << "screen.darken_screen_factor: " << screen.darken_screen_factor << " entity id: " << screen_state_entity << std::endl;
-	glUniform1f(dead_timer_uloc, screen.darken_screen_factor);
+	glUniform1f(vignette_scale_uloc, screen.vignetteScale);
 	gl_has_errors();
 
 	unsigned int VignetteEnabledLoc = glGetUniformLocation(vignette_program, "enableVignette");
 	glUniform1f(VignetteEnabledLoc, registry.lightUps.components[0].LightupAmount);
 	gl_has_errors();
 
+	float VignetteScaleLoc = glGetUniformLocation(vignette_program, "vignette_scale");
+	glUniform1f(VignetteScaleLoc, screen.vignetteScale);
+	gl_has_errors();
 
 	unsigned int ShiftEffectEnabledLoc = glGetUniformLocation(vignette_program, "enableShiftEffect");
 	glUniform1f(ShiftEffectEnabledLoc, screen.shiftamount);
@@ -447,6 +452,8 @@ void RenderSystem::draw()
 	{
 		drawParticles(projection_2D);
 	}
+	ScreenState& screen = registry.screenStates.get(screen_state_entity);
+	screen.vignetteCenter = projection_2D * screen.vignetteCenter;
 
 	// draw framebuffer to screen
 	// adding "vignette" effect when applied

@@ -97,5 +97,8 @@ struct Transform {
 	void rotate(float radians);
 	void translate(vec2 offset);
 };
+// lerping functions
+vec3 LerpVec3(vec3 start, vec3 end, float currTime, float Maxtime);
+float LerpFloat(float start, float end, float currTime, float Maxtime);
 
 bool gl_has_errors();
