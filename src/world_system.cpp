@@ -258,7 +258,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			registry.lightUps.components[0].LightupAmount = 1.0f;
 			screen.vignetteScale = LerpFloat(0.0f, 1.0f, screen.Curr_Vignette_Time, screen.Max_Vignette_Time);
 			screen.vignetteCenter = LerpVec3(vec3(WINDOW_WIDTH_PX / 2.0f, WINDOW_HEIGHT_PX / 2.0f, 1.0f),
-				vec3(PlayerPosition.position.x, PlayerPosition.position.y, 1.0f), screen.Curr_Vignette_Time, screen.Max_Vignette_Time);
+				vec3(PlayerPosition.position.x + (Player_BB_HEIGHT * 0.5f), PlayerPosition.position.y + (Player_BB_HEIGHT * 0.5f), 1.0f), screen.Curr_Vignette_Time, screen.Max_Vignette_Time);
 		}
 		else
 		{
