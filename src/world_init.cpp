@@ -129,7 +129,6 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 	auto& gravity = registry.gravity.emplace(entity);
 
 	auto& collisionState = registry.collisionStates.emplace(entity);
-	collisionState.state = COLLISION_STATE::NONE;
 
 	// create an (empty) Bug component to be able to refer to all bug
 	registry.PlayerRenderRequests.insert(

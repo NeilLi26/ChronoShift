@@ -236,18 +236,8 @@ struct Gravity {
 
 };
 
-// TODO: get rid of this
-enum class COLLISION_STATE {
-	TOP = 0,
-	LEFT = TOP + 1,
-	RIGHT = LEFT + 1,
-	BOTTOM = RIGHT + 1,
-	NONE = BOTTOM + 1
-};
-
+// M1: are there obstacles on left? right? top? bottom?
 struct CollisionState {
-	// refactor this out, use bools instead
-	COLLISION_STATE state;
 	bool left;
 	bool right;
 	bool top;
