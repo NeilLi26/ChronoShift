@@ -15,16 +15,28 @@ vec2 get_bounding_box(const Position& motion)
 // surely implement a more accurate detection
 bool collides(const Position& position1, const Position& position2)
 {
-	vec2 dp = position1.position - position2.position;
-	float dist_squared = dot(dp,dp);
-	const vec2 other_bonding_box = get_bounding_box(position1) / 2.f;
-	const float other_r_squared = dot(other_bonding_box, other_bonding_box);
-	const vec2 my_bonding_box = get_bounding_box(position2) / 2.f;
-	const float my_r_squared = dot(my_bonding_box, my_bonding_box);
-	const float r_squared = max(other_r_squared, my_r_squared);
-	if (dist_squared < r_squared)
-		return true;
-	return false;
+	//vec2 dp = position1.position - position2.position;
+	//float dist_squared = dot(dp,dp);
+	//const vec2 other_bonding_box = get_bounding_box(position1) / 2.f;
+	//const float other_r_squared = dot(other_bonding_box, other_bonding_box);
+	//const vec2 my_bonding_box = get_bounding_box(position2) / 2.f;
+	//const float my_r_squared = dot(my_bonding_box, my_bonding_box);
+	//const float r_squared = max(other_r_squared, my_r_squared);
+	//if (dist_squared < r_squared)
+	//	return true;
+	//return false;
+
+	// vertical horizontal overlap
+	vec2 half_size1 = get_bounding_box(position1) / 2.0f;
+	vec2 half_size2 = get_bounding_box(position2) / 2.0f;
+	vec2 min1 = position1.position - half_size1;
+	vec2 max1 = position1.position + half_size1;
+	vec2 min2 = position2.position - half_size2;
+	vec2 max2 = position2.position + half_size2;
+
+	if (max1.x < min2.x || min1.x > max2.x) return false;
+	if (max1.y < min2.y || min1.y > max2.y) return false;
+	return true;
 }
 
 // apply gravity to all entities that have a gravity component 
@@ -34,7 +46,10 @@ void handleGravity(float step_seconds) {
 		if (registry.positions.has(gravityEntity) && registry.movements.has(gravityEntity)) {
 			Position& position = registry.positions.get(gravityEntity);
 			Movement& movement = registry.movements.get(gravityEntity);
-			movement.velocity.y += GRAVITY * step_seconds;
+			if (registry.players.has(gravityEntity) &&
+				registry.collisionStates.get(gravityEntity).state != COLLISION_STATE::BOTTOM) {
+				movement.velocity.y += GRAVITY * step_seconds;
+			}
 		}
 	}
 }
