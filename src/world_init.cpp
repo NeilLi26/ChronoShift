@@ -110,7 +110,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 
 	// invader
 	Player& p = registry.players.emplace(entity);
-	p.maxSpeed = 60.0f;
+	p.maxSpeed = 200.0f;
 	p.acceleration = 30.0f;
 
 	// store a reference to the potentially re-used mesh object
@@ -127,6 +127,8 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 
 	// M1: add gravity to player
 	auto& gravity = registry.gravity.emplace(entity);
+
+	auto& collisionState = registry.collisionStates.emplace(entity);
 
 	// create an (empty) Bug component to be able to refer to all bug
 	registry.PlayerRenderRequests.insert(

@@ -227,3 +227,11 @@ struct World
 struct Gravity {
 
 };
+
+// M1: are there obstacles on left? right? top? bottom?
+struct CollisionState {
+	bool left;
+	bool right;
+	bool top;
+	bool bot;
+};

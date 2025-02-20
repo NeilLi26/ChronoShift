@@ -146,7 +146,12 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	// Updating window title with points
 	std::stringstream title_ss;
-	title_ss << "Points: " << points;
+	//title_ss << "Points: " << points;
+	// debug info
+	const auto& state = registry.collisionStates.get(registry.players.entities[0]);
+	title_ss << "Collision State: " << state.top << ", " << state.bot << ", " << state.left << ", " << state.right;
+
+	
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	// Remove debug info from the last step
@@ -173,7 +178,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			for (int i = 0; i < numParticles; i++)
 			{
 				float angle = (uniform_dist(rng) * 3.14f * 0.25) + 3.14f * 0.225f; // can spawn particles up to an angle of 45 degrees
-				float velocityScale = -PlayerMovement.velocity.x * 5.0f / 1000.0f;
+				float velocityScale = -PlayerMovement.velocity.x / 1000.0f;
 				vec2 particleVelocity = vec2(velocityScale * std::cos(angle), -std::sin(angle) * std::abs(velocityScale));
 				float minY = PlayerPosition.position.y + (Player_BB_HEIGHT * 0.5f);
 				float sizeScale = 0.6f + (uniform_dist(rng) * 0.8f);
@@ -436,49 +441,49 @@ void WorldSystem::restart_game() {
 	}
 	
 
-	/*
+	
 	// LEVEL0-MAP02: Branching Hallways
 	//	- shift past closed door while jumping (future -> past)
 	//	- ALT: shift when on rubble into lower hallway (future -> past)
 	// past world
-	for (int i = 0; i < NUM_GRIDS; i++)
-	{
-		TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
-			 i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling (top hallway)
-			(i / NUM_GRIDS_HORIZONTAL == 1 &&											// ceiling second layer (top hallway)
-					(i % NUM_GRIDS_HORIZONTAL >= 6 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||	// above top middle doorway
-			(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 7) ||			// top middle door top
-			(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 7) ||			// top middle door bottom
-			 i / NUM_GRIDS_HORIZONTAL == 4 ||											// floor (top hallway)
-			 i / NUM_GRIDS_HORIZONTAL >= 8 ||											// floor (bottom hallway)
-			(i % NUM_GRIDS_HORIZONTAL == 0 &&											// left wall
-				(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL == 4 ||			// top left hallway
-				 i / NUM_GRIDS_HORIZONTAL == 5 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||		// bottom left hallway
-			(i % NUM_GRIDS_HORIZONTAL >= 12 && 											// right wall
-				(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL == 4 ||			// upper hallway exit
-					i / NUM_GRIDS_HORIZONTAL == 5 || i / NUM_GRIDS_HORIZONTAL >= 8)),			// lower hallway exit
-			false));
-	}
+	//for (int i = 0; i < NUM_GRIDS; i++)
+	//{
+	//	TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
+	//		 i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling (top hallway)
+	//		(i / NUM_GRIDS_HORIZONTAL == 1 &&											// ceiling second layer (top hallway)
+	//				(i % NUM_GRIDS_HORIZONTAL >= 6 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||	// above top middle doorway
+	//		(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 7) ||			// top middle door top
+	//		(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 7) ||			// top middle door bottom
+	//		 i / NUM_GRIDS_HORIZONTAL == 4 ||											// floor (top hallway)
+	//		 i / NUM_GRIDS_HORIZONTAL >= 8 ||											// floor (bottom hallway)
+	//		(i % NUM_GRIDS_HORIZONTAL == 0 &&											// left wall
+	//			(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL == 4 ||			// top left hallway
+	//			 i / NUM_GRIDS_HORIZONTAL == 5 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||		// bottom left hallway
+	//		(i % NUM_GRIDS_HORIZONTAL >= 12 && 											// right wall
+	//			(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL == 4 ||			// upper hallway exit
+	//				i / NUM_GRIDS_HORIZONTAL == 5 || i / NUM_GRIDS_HORIZONTAL >= 8)),			// lower hallway exit
+	//		false));
+	//}
 
-	// future world
-	for (int i = 0; i < NUM_GRIDS; i++)
-	{
-		TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
-			(i / NUM_GRIDS_HORIZONTAL == 0 &&											// ceiling top layer
-				((i % NUM_GRIDS_HORIZONTAL >= 5 && i % NUM_GRIDS_HORIZONTAL <= 7) ||		// ceiling middle
-					i % NUM_GRIDS_HORIZONTAL >= 11)) ||											// above top right doorway
-			(i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 7) ||			// above top middle doorway
-			(i / NUM_GRIDS_HORIZONTAL == 4 &&											// rubble top layer
-				(i % NUM_GRIDS_HORIZONTAL <= 2 || i % NUM_GRIDS_HORIZONTAL >= 12)) ||		// left and right rubble
-			(i / NUM_GRIDS_HORIZONTAL == 5 &&											// rubble second layer
-				(i % NUM_GRIDS_HORIZONTAL <= 3 || i % NUM_GRIDS_HORIZONTAL >= 11 ||			// left and right rubble
-					i % NUM_GRIDS_HORIZONTAL == 6 || i % NUM_GRIDS_HORIZONTAL == 7)) ||		// middle rubble
-			(i / NUM_GRIDS_HORIZONTAL == 6 &&											// rubble third layer
-				(i % NUM_GRIDS_HORIZONTAL <= 8 || i % NUM_GRIDS_HORIZONTAL >= 11)) ||			// left and right rubble
-			 i / NUM_GRIDS_HORIZONTAL >= 7,												// rubble bottom layer
-			true));
-	}
-	
+	//// future world
+	//for (int i = 0; i < NUM_GRIDS; i++)
+	//{
+	//	TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
+	//		(i / NUM_GRIDS_HORIZONTAL == 0 &&											// ceiling top layer
+	//			((i % NUM_GRIDS_HORIZONTAL >= 5 && i % NUM_GRIDS_HORIZONTAL <= 7) ||		// ceiling middle
+	//				i % NUM_GRIDS_HORIZONTAL >= 11)) ||											// above top right doorway
+	//		(i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 7) ||			// above top middle doorway
+	//		(i / NUM_GRIDS_HORIZONTAL == 4 &&											// rubble top layer
+	//			(i % NUM_GRIDS_HORIZONTAL <= 2 || i % NUM_GRIDS_HORIZONTAL >= 12)) ||		// left and right rubble
+	//		(i / NUM_GRIDS_HORIZONTAL == 5 &&											// rubble second layer
+	//			(i % NUM_GRIDS_HORIZONTAL <= 3 || i % NUM_GRIDS_HORIZONTAL >= 11 ||			// left and right rubble
+	//				i % NUM_GRIDS_HORIZONTAL == 6 || i % NUM_GRIDS_HORIZONTAL == 7)) ||		// middle rubble
+	//		(i / NUM_GRIDS_HORIZONTAL == 6 &&											// rubble third layer
+	//			(i % NUM_GRIDS_HORIZONTAL <= 8 || i % NUM_GRIDS_HORIZONTAL >= 11)) ||			// left and right rubble
+	//		 i / NUM_GRIDS_HORIZONTAL >= 7,												// rubble bottom layer
+	//		true));
+	//}
+	/*
 
 	// LEVEL0-MAP03 Experiment Log Room
 	// OPTIONAL
@@ -602,7 +607,9 @@ void WorldSystem::restart_game() {
 	registry.GlobalWorldCheck.emplace(Entity());
 
 	LevelComplete = false;
-	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 });
+	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2});
+	//createPlayer(renderer, { WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 - GRID_CELL_HEIGHT_PX / 2 });
+
 	registry.screenStates.components[0].vignetteScale = 0.0f;
 }
 
@@ -612,13 +619,111 @@ void WorldSystem::handle_collisions() {
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	// TODO A1: Loop over all collisions detected by the physics system
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+	// reset collision state
+	for (auto& colState : registry.collisionStates.entities) {
+		CollisionState& collisionStateComponent = registry.collisionStates.get(colState);
+		collisionStateComponent.left = false;
+		collisionStateComponent.right = false;
+		collisionStateComponent.top = false;
+		collisionStateComponent.bot = false;
+	}
+
 	ComponentContainer<Collision>& collision_container = registry.collisions;
+	// boundary box scale
+	float bb_scale = 2.0f + 0.2f;
+
+	// loop over all collisions
 	for (uint i = 0; i < collision_container.components.size(); i++) {
+		const Entity& e = collision_container.entities[i];
+		Collision& c = collision_container.get(e);
+		const Entity& other = c.other;
 
-		if (registry.deadlys.has(collision_container.entities[i]))
-		{
+		if (registry.tiles.has(e) && registry.players.has(other) &&
+			// check if tileset matches timeline
+			registry.GlobalWorldCheck.components[0].InFuture == registry.FutureWorldElements.has(e)) {
+			Movement& movement = registry.movements.get(other);
+			CollisionState& colstate = registry.collisionStates.get(other);
 
+			// obstacle on bottom
+			if (registry.positions.get(other).position.y < registry.positions.get(e).position.y  &&
+				registry.positions.get(other).position.x - (abs(registry.positions.get(other).scale.x) / bb_scale) < registry.positions.get(e).position.x + (abs(registry.positions.get(e).scale.x) / bb_scale) &&
+				registry.positions.get(other).position.x + (abs(registry.positions.get(other).scale.x) / bb_scale) > registry.positions.get(e).position.x - (abs(registry.positions.get(e).scale.x) / bb_scale)) {
+				// falling
+				if (movement.velocity.y > 0) {
+					movement.velocity.y = 0;
+				}
+				colstate.bot = true;
+
+				if (registry.players.has(other))
+				{
+					registry.players.get(other).isOnGround = true;
+				}
+			}
+			// obstacle on left
+			if (registry.positions.get(other).position.x > registry.positions.get(e).position.x &&
+				registry.positions.get(other).position.y >= registry.positions.get(e).position.y - registry.positions.get(e).scale.y / 2 &&
+				registry.positions.get(other).position.y <= registry.positions.get(e).position.y + registry.positions.get(e).scale.y / 2) {
+				movement.velocity.x = 0;
+				colstate.left = true;
+			}
+			// obstacle on right
+			if (registry.positions.get(other).position.x < registry.positions.get(e).position.x &&
+				registry.positions.get(other).position.y >= registry.positions.get(e).position.y - registry.positions.get(e).scale.y / 2 &&
+				registry.positions.get(other).position.y <= registry.positions.get(e).position.y + registry.positions.get(e).scale.y / 2) {
+				movement.velocity.x = 0;
+				colstate.right = true;
+			}
+			// obstacle on top
+			if (registry.positions.get(other).position.y > registry.positions.get(e).position.y &&
+				registry.positions.get(other).position.x - (abs(registry.positions.get(other).scale.x) / bb_scale) < registry.positions.get(e).position.x + (abs(registry.positions.get(e).scale.x) / bb_scale) &&
+				registry.positions.get(other).position.x + (abs(registry.positions.get(other).scale.x) / bb_scale) > registry.positions.get(e).position.x - (abs(registry.positions.get(e).scale.x) / bb_scale)) {
+				if (movement.velocity.y < 0) {
+					movement.velocity.y = 0;
+				}
+				colstate.top = true;
+			}
 		}
+		else if (registry.tiles.has(other) && registry.players.has(e) &&
+			// check if tileset matches timeline
+			registry.GlobalWorldCheck.components[0].InFuture == registry.FutureWorldElements.has(e)) {
+			Movement& movement = registry.movements.get(e);
+			CollisionState& colstate = registry.collisionStates.get(e);
+			// obstacle on bottom
+			if (registry.positions.get(e).position.y < registry.positions.get(other).position.y  &&
+				registry.positions.get(e).position.x - abs(registry.positions.get(e).scale.x / bb_scale) < registry.positions.get(other).position.x + abs(registry.positions.get(other).scale.x / bb_scale) &&
+				registry.positions.get(e).position.x + abs(registry.positions.get(e).scale.x / bb_scale) > registry.positions.get(other).position.x - abs(registry.positions.get(other).scale.x / bb_scale)) {
+				// falling
+				if (movement.velocity.y > 0) {
+					movement.velocity.y = 0;
+				}
+				colstate.bot = true;
+			}
+			// obstacle on left
+			if (registry.positions.get(e).position.x > registry.positions.get(other).position.x &&
+				registry.positions.get(e).position.y >= registry.positions.get(other).position.y - registry.positions.get(other).scale.y / 2 &&
+				registry.positions.get(e).position.y <= registry.positions.get(other).position.y + registry.positions.get(other).scale.y / 2) {
+				movement.velocity.x = 0;
+				colstate.left = true;
+			}
+			// obstacle on right
+			if (registry.positions.get(e).position.x < registry.positions.get(other).position.x &&
+				registry.positions.get(e).position.y >= registry.positions.get(other).position.y - registry.positions.get(other).scale.y / 2 &&
+				registry.positions.get(e).position.y <= registry.positions.get(other).position.y + registry.positions.get(other).scale.y / 2) {
+				movement.velocity.x = 0;
+				colstate.right = true;
+			}
+			// obstacle on top
+			if (registry.positions.get(e).position.y > registry.positions.get(other).position.y &&
+				registry.positions.get(e).position.x - abs(registry.positions.get(e).scale.x / bb_scale) < registry.positions.get(other).position.x + abs(registry.positions.get(other).scale.x / bb_scale) &&
+				registry.positions.get(e).position.x + abs(registry.positions.get(e).scale.x / bb_scale) > registry.positions.get(other).position.x - abs(registry.positions.get(other).scale.x / bb_scale)) {
+				if (movement.velocity.y < 0) {
+					movement.velocity.y = 0;
+				}
+				colstate.top = true;
+			}
+		}
+
 	}
 
 	// get rid of all entities marked for deletion
@@ -703,6 +808,7 @@ void WorldSystem::handleInputBuffer() {
 	Entity& PlayerEntity = registry.players.entities[0];
 	Movement& PlayerMotion = registry.movements.get(PlayerEntity);
 	Position& PlayerPosition = registry.positions.get(PlayerEntity);
+	CollisionState& CollisionState = registry.collisionStates.get(PlayerEntity);
 
 	// reset input buffer based on how many frames have passed
 	for (auto& iterator = inputBufferFrameTracker.begin(); iterator != inputBufferFrameTracker.end(); ) {
@@ -724,9 +830,10 @@ void WorldSystem::handleInputBuffer() {
 		// jump
 		if (state
 			&& (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)
-			&& Player.isOnGround) {
+			&& CollisionState.bot && !CollisionState.top) {
 			PlayerMotion.velocity.y = JUMP_STRENGTH;
 			Player.isOnGround = false;
+			CollisionState.bot = false;
 			inputBuffer[key] = false;
 		}
 		// world shift
@@ -740,14 +847,16 @@ void WorldSystem::handleInputBuffer() {
 
 	// player goes right
 	// player is pressing D or Right arrow key
-	if ((!inputBuffer[GLFW_KEY_A] && !inputBuffer[GLFW_KEY_LEFT]) && (inputBuffer[GLFW_KEY_D] || inputBuffer[GLFW_KEY_RIGHT])) {
+	if ((!inputBuffer[GLFW_KEY_A] && !inputBuffer[GLFW_KEY_LEFT]) && (inputBuffer[GLFW_KEY_D] || inputBuffer[GLFW_KEY_RIGHT])
+		&& !CollisionState.right){
 		Player.dir = 1;
 		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
 		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x) * -1;
 	}
 	// player goes left
 	// player is pressing A or Left arrow key
-	if ((inputBuffer[GLFW_KEY_A] || inputBuffer[GLFW_KEY_LEFT]) && (!inputBuffer[GLFW_KEY_D]) && !inputBuffer[GLFW_KEY_RIGHT]) {
+	if ((inputBuffer[GLFW_KEY_A] || inputBuffer[GLFW_KEY_LEFT]) && (!inputBuffer[GLFW_KEY_D]) && !inputBuffer[GLFW_KEY_RIGHT] &&
+		!CollisionState.left) {
 		Player.dir = -1;
 		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
 		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x);
