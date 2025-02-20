@@ -41,7 +41,7 @@ WorldSystem::~WorldSystem() {
 
 // Debugging
 namespace {
-	void glfw_err_cb(int error, const char *desc) {
+	void glfw_err_cb(int error, const char* desc) {
 		std::cerr << error << ": " << desc << std::endl;
 	}
 }
@@ -93,7 +93,7 @@ GLFWwindow* WorldSystem::create_window() {
 	auto key_redirect = [](GLFWwindow* wnd, int _0, int _1, int _2, int _3) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_key(_0, _1, _2, _3); };
 	auto cursor_pos_redirect = [](GLFWwindow* wnd, double _0, double _1) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_mouse_move({ _0, _1 }); };
 	auto mouse_button_pressed_redirect = [](GLFWwindow* wnd, int _button, int _action, int _mods) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_mouse_button_pressed(_button, _action, _mods); };
-	
+
 	glfwSetKeyCallback(window, key_redirect);
 	glfwSetCursorPosCallback(window, cursor_pos_redirect);
 	glfwSetMouseButtonCallback(window, mouse_button_pressed_redirect);
@@ -102,7 +102,7 @@ GLFWwindow* WorldSystem::create_window() {
 }
 
 bool WorldSystem::start_and_load_sounds() {
-	
+
 	//////////////////////////////////////
 	// Loading music and sounds with SDL
 	if (SDL_Init(SDL_INIT_AUDIO) < 0) {
@@ -137,7 +137,7 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	Mix_PlayMusic(background_music, -1);
 
 	// Set all states to default
-    restart_game();
+	restart_game();
 }
 
 // Update our game world
@@ -152,7 +152,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	const auto& state = registry.collisionStates.get(registry.players.entities[0]);
 	title_ss << "Collision State: " << state.top << ", " << state.bot << ", " << state.left << ", " << state.right;
 
-	
+
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	// Remove debug info from the last step
@@ -229,7 +229,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			animation.elapsedTime = 0.0f;
 			animation.currFrame = 0;
 		}
-		
+
 		if (animation.elapsedTime >= TOTAL_ANIM_CYCLE_TIME)
 		{
 			animation.elapsedTime -= TOTAL_ANIM_CYCLE_TIME;
@@ -254,7 +254,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			screen.CurrShiftTime_MS = 0.0f;
 			screen.shiftamount = 0.0f;
 		}
-		
+
 	}
 
 	handleInputBuffer();
@@ -300,7 +300,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			screen.vignetteScale = 0.0f;
 		}
 	}
-	
+
 	// get rid of all entities marked for deletion
 	for (Entity e : EntitiesToRemove)
 	{
@@ -337,7 +337,7 @@ void WorldSystem::restart_game() {
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
 	while (registry.positions.entities.size() > 0)
-	    registry.remove_all_components_of(registry.positions.entities.back());
+		registry.remove_all_components_of(registry.positions.entities.back());
 
 	// debugging for memory/component leaks
 	registry.list_all_components();
@@ -453,9 +453,9 @@ void WorldSystem::restart_game() {
 			false));
 	}
 	
-	
 
-	
+
+
 	// LEVEL0-MAP02: Branching Hallways
 	//	- shift past closed door while jumping (future -> past)
 	//	- ALT: shift when on rubble into lower hallway (future -> past)
@@ -609,7 +609,7 @@ void WorldSystem::restart_game() {
 			false));
 	}
 	*/
-	
+
 
 	// LEVEL0-MAP005: Level Complete
 	// past world
@@ -621,6 +621,7 @@ void WorldSystem::restart_game() {
 			 i / NUM_GRIDS_HORIZONTAL == 9 ||											// bottom floor
 			(i % NUM_GRIDS_HORIZONTAL == 0 && i / NUM_GRIDS_HORIZONTAL <= 6) || 		// left wall
 			(i % NUM_GRIDS_HORIZONTAL == 13 && i / NUM_GRIDS_HORIZONTAL <= 6), 			// right wall
+			false,
 			false));
 	}
 
@@ -632,14 +633,15 @@ void WorldSystem::restart_game() {
 			 i / NUM_GRIDS_HORIZONTAL == 9 ||											// bottom floor
 			(i % NUM_GRIDS_HORIZONTAL == 0 && i / NUM_GRIDS_HORIZONTAL <= 6) || 		// left wall
 			(i % NUM_GRIDS_HORIZONTAL == 13 && i / NUM_GRIDS_HORIZONTAL <= 6), 			// right wall
-			true));
+			true,
+			false));
 	}
 	*/
 
 	registry.GlobalWorldCheck.emplace(Entity());
 
 	LevelComplete = false;
-	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2});
+	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 });
 	// createPlayer(renderer, { WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 - GRID_CELL_HEIGHT_PX / 2 });
 
 	registry.screenStates.components[0].vignetteScale = 0.0f;
@@ -678,7 +680,7 @@ void WorldSystem::handle_collisions() {
 			CollisionState& colstate = registry.collisionStates.get(other);
 
 			// obstacle on bottom
-			if (registry.positions.get(other).position.y < registry.positions.get(e).position.y  &&
+			if (registry.positions.get(other).position.y < registry.positions.get(e).position.y &&
 				registry.positions.get(other).position.x - (abs(registry.positions.get(other).scale.x) / bb_scale) < registry.positions.get(e).position.x + (abs(registry.positions.get(e).scale.x) / bb_scale) &&
 				registry.positions.get(other).position.x + (abs(registry.positions.get(other).scale.x) / bb_scale) > registry.positions.get(e).position.x - (abs(registry.positions.get(e).scale.x) / bb_scale)) {
 				// falling
@@ -722,7 +724,7 @@ void WorldSystem::handle_collisions() {
 			Movement& movement = registry.movements.get(e);
 			CollisionState& colstate = registry.collisionStates.get(e);
 			// obstacle on bottom
-			if (registry.positions.get(e).position.y < registry.positions.get(other).position.y  &&
+			if (registry.positions.get(e).position.y < registry.positions.get(other).position.y &&
 				registry.positions.get(e).position.x - abs(registry.positions.get(e).scale.x / bb_scale) < registry.positions.get(other).position.x + abs(registry.positions.get(other).scale.x / bb_scale) &&
 				registry.positions.get(e).position.x + abs(registry.positions.get(e).scale.x / bb_scale) > registry.positions.get(other).position.x - abs(registry.positions.get(other).scale.x / bb_scale)) {
 				// falling
@@ -880,7 +882,7 @@ void WorldSystem::handleInputBuffer() {
 	// player goes right
 	// player is pressing D or Right arrow key
 	if ((!inputBuffer[GLFW_KEY_A] && !inputBuffer[GLFW_KEY_LEFT]) && (inputBuffer[GLFW_KEY_D] || inputBuffer[GLFW_KEY_RIGHT])
-		&& !CollisionState.right){
+		&& !CollisionState.right) {
 		Player.dir = 1;
 		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
 		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x) * -1;
