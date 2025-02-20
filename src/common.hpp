@@ -70,8 +70,8 @@ const float TOWER_BB_WIDTH = (float)GRID_CELL_WIDTH_PX;
 const float TOWER_BB_HEIGHT = (float)GRID_CELL_HEIGHT_PX;
 
 // Animation Tech
-const float FRAME_DURATION = 250.0f;
-const int NUM_FRAMES = 3;
+const float FRAME_DURATION = 42.0f;
+const int NUM_FRAMES = 48;
 const int TOTAL_ANIM_CYCLE_TIME = FRAME_DURATION * NUM_FRAMES;
 
 // invaders are 64x64 px, but cells are 60x60
