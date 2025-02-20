@@ -57,10 +57,11 @@ int main()
 		t = now;
 
 		// CK: be mindful of the order of your systems and rearrange this list only if necessary
-		world_system.step(elapsed_ms);
-		ai_system.step(elapsed_ms);
 		physics_system.step(elapsed_ms);
 		world_system.handle_collisions();
+		world_system.step(elapsed_ms);
+		ai_system.step(elapsed_ms);
+		
 		particle_system.step(elapsed_ms);
 
 		renderer_system.draw();

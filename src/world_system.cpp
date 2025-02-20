@@ -582,7 +582,9 @@ void WorldSystem::restart_game() {
 	registry.GlobalWorldCheck.emplace(Entity());
 
 	LevelComplete = false;
-	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 });
+	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2});
+	//createPlayer(renderer, { WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 - GRID_CELL_HEIGHT_PX / 2 });
+
 	registry.screenStates.components[0].vignetteScale = 0.0f;
 }
 
@@ -603,8 +605,8 @@ void WorldSystem::handle_collisions() {
 	}
 
 	ComponentContainer<Collision>& collision_container = registry.collisions;
-	// debug boundary box
-	float test_val = 0.0f;
+	// boundary box scale
+	float bb_scale = 2.0f + 0.2f;
 
 	// loop over all collisions
 	for (uint i = 0; i < collision_container.components.size(); i++) {
@@ -619,33 +621,33 @@ void WorldSystem::handle_collisions() {
 			CollisionState& colstate = registry.collisionStates.get(other);
 
 			// obstacle on bottom
-			if (registry.positions.get(other).position.y < registry.positions.get(e).position.y &&
-				registry.positions.get(other).position.x + registry.positions.get(other).scale.x * test_val > registry.positions.get(e).position.x - registry.positions.get(e).scale.x / 2 &&
-				registry.positions.get(other).position.x - registry.positions.get(other).scale.x * test_val < registry.positions.get(e).position.x + registry.positions.get(e).scale.x / 2) {
+			if (registry.positions.get(other).position.y < registry.positions.get(e).position.y  &&
+				registry.positions.get(other).position.x - (abs(registry.positions.get(other).scale.x) / bb_scale) < registry.positions.get(e).position.x + (abs(registry.positions.get(e).scale.x) / bb_scale) &&
+				registry.positions.get(other).position.x + (abs(registry.positions.get(other).scale.x) / bb_scale) > registry.positions.get(e).position.x - (abs(registry.positions.get(e).scale.x) / bb_scale)) {
 				// falling
-				if (movement.velocity.y != 0) {
+				if (movement.velocity.y > 0) {
 					movement.velocity.y = 0;
 				}
 				colstate.bot = true;
 			}
 			// obstacle on left
 			if (registry.positions.get(other).position.x > registry.positions.get(e).position.x &&
-				registry.positions.get(other).position.y > registry.positions.get(e).position.y - registry.positions.get(e).scale.y / 2 &&
-				registry.positions.get(other).position.y < registry.positions.get(e).position.y + registry.positions.get(e).scale.y / 2) {
+				registry.positions.get(other).position.y >= registry.positions.get(e).position.y - registry.positions.get(e).scale.y / 2 &&
+				registry.positions.get(other).position.y <= registry.positions.get(e).position.y + registry.positions.get(e).scale.y / 2) {
 				movement.velocity.x = 0;
 				colstate.left = true;
 			}
 			// obstacle on right
 			if (registry.positions.get(other).position.x < registry.positions.get(e).position.x &&
-				registry.positions.get(other).position.y > registry.positions.get(e).position.y - registry.positions.get(e).scale.y / 2 &&
-				registry.positions.get(other).position.y < registry.positions.get(e).position.y + registry.positions.get(e).scale.y / 2) {
+				registry.positions.get(other).position.y >= registry.positions.get(e).position.y - registry.positions.get(e).scale.y / 2 &&
+				registry.positions.get(other).position.y <= registry.positions.get(e).position.y + registry.positions.get(e).scale.y / 2) {
 				movement.velocity.x = 0;
 				colstate.right = true;
 			}
 			// obstacle on top
 			if (registry.positions.get(other).position.y > registry.positions.get(e).position.y &&
-				registry.positions.get(other).position.x > registry.positions.get(e).position.x - registry.positions.get(e).scale.x / 2 &&
-				registry.positions.get(other).position.x < registry.positions.get(e).position.x + registry.positions.get(e).scale.x / 2) {
+				registry.positions.get(other).position.x - (abs(registry.positions.get(other).scale.x) / bb_scale) < registry.positions.get(e).position.x + (abs(registry.positions.get(e).scale.x) / bb_scale) &&
+				registry.positions.get(other).position.x + (abs(registry.positions.get(other).scale.x) / bb_scale) > registry.positions.get(e).position.x - (abs(registry.positions.get(e).scale.x) / bb_scale)) {
 				if (movement.velocity.y < 0) {
 					movement.velocity.y = 0;
 				}
@@ -658,33 +660,33 @@ void WorldSystem::handle_collisions() {
 			Movement& movement = registry.movements.get(e);
 			CollisionState& colstate = registry.collisionStates.get(e);
 			// obstacle on bottom
-			if (registry.positions.get(e).position.y < registry.positions.get(other).position.y &&
-				registry.positions.get(e).position.x + registry.positions.get(e).scale.x * test_val > registry.positions.get(other).position.x - registry.positions.get(other).scale.x / 2 &&
-				registry.positions.get(e).position.x - registry.positions.get(e).scale.x * test_val < registry.positions.get(other).position.x + registry.positions.get(other).scale.x / 2) {
+			if (registry.positions.get(e).position.y < registry.positions.get(other).position.y  &&
+				registry.positions.get(e).position.x - abs(registry.positions.get(e).scale.x / bb_scale) < registry.positions.get(other).position.x + abs(registry.positions.get(other).scale.x / bb_scale) &&
+				registry.positions.get(e).position.x + abs(registry.positions.get(e).scale.x / bb_scale) > registry.positions.get(other).position.x - abs(registry.positions.get(other).scale.x / bb_scale)) {
 				// falling
-				if (movement.velocity.y != 0) {
+				if (movement.velocity.y > 0) {
 					movement.velocity.y = 0;
 				}
 				colstate.bot = true;
 			}
 			// obstacle on left
 			if (registry.positions.get(e).position.x > registry.positions.get(other).position.x &&
-				registry.positions.get(e).position.y > registry.positions.get(other).position.y - registry.positions.get(other).scale.y / 2 &&
-				registry.positions.get(e).position.y < registry.positions.get(other).position.y + registry.positions.get(other).scale.y / 2) {
+				registry.positions.get(e).position.y >= registry.positions.get(other).position.y - registry.positions.get(other).scale.y / 2 &&
+				registry.positions.get(e).position.y <= registry.positions.get(other).position.y + registry.positions.get(other).scale.y / 2) {
 				movement.velocity.x = 0;
 				colstate.left = true;
 			}
 			// obstacle on right
 			if (registry.positions.get(e).position.x < registry.positions.get(other).position.x &&
-				registry.positions.get(e).position.y > registry.positions.get(other).position.y - registry.positions.get(other).scale.y / 2 &&
-				registry.positions.get(e).position.y < registry.positions.get(other).position.y + registry.positions.get(other).scale.y / 2) {
+				registry.positions.get(e).position.y >= registry.positions.get(other).position.y - registry.positions.get(other).scale.y / 2 &&
+				registry.positions.get(e).position.y <= registry.positions.get(other).position.y + registry.positions.get(other).scale.y / 2) {
 				movement.velocity.x = 0;
 				colstate.right = true;
 			}
 			// obstacle on top
 			if (registry.positions.get(e).position.y > registry.positions.get(other).position.y &&
-				registry.positions.get(e).position.x > registry.positions.get(other).position.x - registry.positions.get(other).scale.x / 2 &&
-				registry.positions.get(e).position.x < registry.positions.get(other).position.x + registry.positions.get(other).scale.x / 2) {
+				registry.positions.get(e).position.x - abs(registry.positions.get(e).scale.x / bb_scale) < registry.positions.get(other).position.x + abs(registry.positions.get(other).scale.x / bb_scale) &&
+				registry.positions.get(e).position.x + abs(registry.positions.get(e).scale.x / bb_scale) > registry.positions.get(other).position.x - abs(registry.positions.get(other).scale.x / bb_scale)) {
 				if (movement.velocity.y < 0) {
 					movement.velocity.y = 0;
 				}
@@ -798,12 +800,9 @@ void WorldSystem::handleInputBuffer() {
 		// jump
 		if (state
 			&& (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)
-			&& CollisionState.bot && !CollisionState.top
-			//&& Player.isOnGround == true
-			) {
+			&& CollisionState.bot && !CollisionState.top) {
 			PlayerMotion.velocity.y = JUMP_STRENGTH;
 			Player.isOnGround = false;
-			//colstate.state = COLLISION_STATE::NONE;
 			CollisionState.bot = false;
 			inputBuffer[key] = false;
 		}
