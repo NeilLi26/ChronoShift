@@ -213,8 +213,17 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	{
 		Animation& animation = registry.animations.components[i];
 
-		animation.elapsedTime += elapsed_ms_since_last_update;
-
+		if (Player.AnimState != PlayerState::Idle)
+		{
+			animation.elapsedTime += elapsed_ms_since_last_update;
+			animation.currFrame = animation.elapsedTime / TOTAL_ANIM_CYCLE_TIME * animation.totalFrames;
+		}
+		else
+		{
+			animation.elapsedTime = 0.0f;
+			animation.currFrame = 0;
+		}
+		
 		if (animation.elapsedTime >= TOTAL_ANIM_CYCLE_TIME)
 		{
 			animation.elapsedTime -= TOTAL_ANIM_CYCLE_TIME;
@@ -256,14 +265,30 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			// iris zoom effect on completing a level
 			screen.Curr_Vignette_Time += elapsed_ms_since_last_update;
 			registry.lightUps.components[0].LightupAmount = 1.0f;
-			screen.vignetteScale = LerpFloat(0.0f, 1.0f, screen.Curr_Vignette_Time, screen.Max_Vignette_Time);
+			screen.vignetteScale = LerpFloat(-1.5f, 1.0f, screen.Curr_Vignette_Time, screen.Max_Vignette_Time);
 			screen.vignetteCenter = LerpVec3(vec3(WINDOW_WIDTH_PX / 2.0f, WINDOW_HEIGHT_PX / 2.0f, 1.0f),
 				vec3(PlayerPosition.position.x + (Player_BB_HEIGHT * 0.5f), PlayerPosition.position.y + (Player_BB_HEIGHT * 0.5f), 1.0f), screen.Curr_Vignette_Time, screen.Max_Vignette_Time);
 		}
 		else
 		{
 			screen.vignetteScale = 1.0f;
-			screen.vignetteCenter = vec3(PlayerPosition.position.x, PlayerPosition.position.y, 1.0f);
+			screen.vignetteCenter = vec3(PlayerPosition.position.x + (Player_BB_HEIGHT * 0.5f), PlayerPosition.position.y + (Player_BB_HEIGHT * 0.5f), 1.0f);
+		}
+	}
+	else if (screen.vignetteScale >= -2.5f)
+	{
+		if (screen.Curr_Vignette_Time > -2.5f)
+		{
+			// iris zoom effect on completing a level
+			screen.Curr_Vignette_Time -= elapsed_ms_since_last_update;
+			screen.vignetteScale = LerpFloat(-1.5f, 1.0f, screen.Curr_Vignette_Time, screen.Max_Vignette_Time);
+			screen.vignetteCenter = LerpVec3(vec3(WINDOW_WIDTH_PX / 2.0f, WINDOW_HEIGHT_PX / 2.0f, 1.0f),
+				vec3(PlayerPosition.position.x + (Player_BB_HEIGHT * 0.5f), PlayerPosition.position.y + (Player_BB_HEIGHT * 0.5f), 1.0f), screen.Curr_Vignette_Time, screen.Max_Vignette_Time);
+		}
+		else
+		{
+			registry.lightUps.components[0].LightupAmount = 0.0f;
+			screen.vignetteScale = 0.0f;
 		}
 	}
 	
@@ -393,7 +418,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		restart_game();
 	}
 	if (action == GLFW_RELEASE && key == GLFW_KEY_E) {
-		LevelComplete = true;
+		LevelComplete = !LevelComplete;
 	}
 	// referencing player
 	Player& Player = registry.players.components[0];
@@ -484,14 +509,14 @@ void WorldSystem::handleInputBuffer() {
 	if ((!inputBuffer[GLFW_KEY_A] && !inputBuffer[GLFW_KEY_LEFT]) && (inputBuffer[GLFW_KEY_D] || inputBuffer[GLFW_KEY_RIGHT])) {
 		Player.dir = 1;
 		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
-		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x);
+		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x) * -1;
 	}
 	// player goes left
 	// player is pressing A or Left arrow key
 	if ((inputBuffer[GLFW_KEY_A] || inputBuffer[GLFW_KEY_LEFT]) && (!inputBuffer[GLFW_KEY_D]) && !inputBuffer[GLFW_KEY_RIGHT]) {
 		Player.dir = -1;
 		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
-		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x) * Player.dir;
+		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x);
 	}
 }
 

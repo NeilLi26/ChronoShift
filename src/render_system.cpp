@@ -146,15 +146,26 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 		glActiveTexture(GL_TEXTURE0);
 		gl_has_errors();
 
-		int CurrframeOffset = 0;
+		int Currframe = 0;
+		float frameOffset = 1.0f;
 
 		if (registry.animations.has(entity))
 		{
-			CurrframeOffset = registry.animations.get(entity).elapsedTime / FRAME_DURATION;
+			auto& anim = registry.animations.get(entity);
+			frameOffset = anim.frameOffset;
+			Currframe = anim.currFrame;
 		}
 
+		GLuint frameOffset_loc = glGetUniformLocation(program, "frameOffset");
+		glUniform1f(frameOffset_loc, frameOffset);
+		gl_has_errors();
+
+		GLuint currFrame_loc = glGetUniformLocation(program, "currFrame");
+		glUniform1i(currFrame_loc, Currframe);
+		gl_has_errors();
+
 		GLuint texture_id =
-			texture_gl_handles[(GLuint)render_request.used_texture + CurrframeOffset * (registry.players.components[0].AnimState != PlayerState::Idle)];
+			texture_gl_handles[(GLuint)render_request.used_texture];
 
 		glBindTexture(GL_TEXTURE_2D, texture_id);
 		gl_has_errors();
