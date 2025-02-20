@@ -141,18 +141,8 @@ struct Mesh
  */
 
 enum class TEXTURE_ASSET_ID {
-	INVADERFrame1 = 0,
-	INVADERFrame2 = INVADERFrame1 + 1,
-	INVADERFrame3 = INVADERFrame2 + 1,
-	TANKINVADERFRAME1 = INVADERFrame3 + 1,
-	TANKINVADERFRAME2 = TANKINVADERFRAME1 + 1,
-	TANKINVADERFRAME3 = TANKINVADERFRAME2 + 1, 
-	FASTINVADERFRAME1 = TANKINVADERFRAME3 + 1,
-	FASTINVADERFRAME2 = FASTINVADERFRAME1 + 1,
-	FASTINVADERFRAME3 = FASTINVADERFRAME2 + 1,
-	TOWER = FASTINVADERFRAME3 + 1,
-	PROJECTILE = TOWER + 1,
-	TEXTURE_COUNT = PROJECTILE + 1
+	PlayerAnim = 0,
+	TEXTURE_COUNT = PlayerAnim + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -195,7 +185,9 @@ struct RenderRequest {
 struct Animation
 {
 	float elapsedTime = 0.0f;
-
+	float frameOffset = 0.0f;
+	int totalFrames = 0;
+	int currFrame = 0;
 };
 
 // Player component
