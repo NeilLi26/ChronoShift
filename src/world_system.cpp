@@ -641,7 +641,7 @@ void WorldSystem::restart_game() {
 	registry.GlobalWorldCheck.emplace(Entity());
 
 	LevelComplete = false;
-	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 });
+	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2});
 	// createPlayer(renderer, { WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 - GRID_CELL_HEIGHT_PX / 2 });
 
 	registry.screenStates.components[0].vignetteScale = 0.0f;
