@@ -178,7 +178,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			for (int i = 0; i < numParticles; i++)
 			{
 				float angle = (uniform_dist(rng) * 3.14f * 0.25) + 3.14f * 0.225f; // can spawn particles up to an angle of 45 degrees
-				float velocityScale = -PlayerMovement.velocity.x * 5.0f / 1000.0f;
+				float velocityScale = -PlayerMovement.velocity.x / 1000.0f;
 				vec2 particleVelocity = vec2(velocityScale * std::cos(angle), -std::sin(angle) * std::abs(velocityScale));
 				float minY = PlayerPosition.position.y + (Player_BB_HEIGHT * 0.5f);
 				float sizeScale = 0.6f + (uniform_dist(rng) * 0.8f);
@@ -654,6 +654,11 @@ void WorldSystem::handle_collisions() {
 					movement.velocity.y = 0;
 				}
 				colstate.bot = true;
+
+				if (registry.players.has(other))
+				{
+					registry.players.get(other).isOnGround = true;
+				}
 			}
 			// obstacle on left
 			if (registry.positions.get(other).position.x > registry.positions.get(e).position.x &&
