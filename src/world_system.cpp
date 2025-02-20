@@ -15,7 +15,8 @@ WorldSystem::WorldSystem() :
 	max_towers(MAX_TOWERS_START),
 	next_invader_spawn(0),
 	LevelComplete(false),
-	invader_spawn_rate_ms(INVADER_SPAWN_RATE_MS)
+	invader_spawn_rate_ms(INVADER_SPAWN_RATE_MS),
+	platform_timer(0.0f)
 {
 	// seeding rng with random device
 	rng = std::default_random_engine(std::random_device()());
@@ -258,6 +259,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	handleInputBuffer();
 
+	// M1: update moving platforms
+	updateMovingPlatforms(elapsed_ms_since_last_update);
+
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	// level complete zoom in
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -321,9 +325,13 @@ void WorldSystem::restart_game() {
 	max_towers = MAX_TOWERS_START;
 	next_invader_spawn = 0;
 	invader_spawn_rate_ms = INVADER_SPAWN_RATE_MS;
+
 	// M1: reset input buffer and frame count
 	inputBuffer.clear();
 	currFrame = 0;
+
+	// M1: reset global timer for moving platforms
+	platform_timer = 0.0f;
 
 
 	// Remove all entities that we created
@@ -370,6 +378,7 @@ void WorldSystem::restart_game() {
 			(i % NUM_GRIDS_HORIZONTAL >= 11 && 											// right wall
 				(i / NUM_GRIDS_HORIZONTAL <= 5 || i / NUM_GRIDS_HORIZONTAL >= 8) ||			// hallway
 				 i % NUM_GRIDS_HORIZONTAL == 12),											// door
+			false,
 			false));
 	}
 
@@ -389,7 +398,8 @@ void WorldSystem::restart_game() {
 				 i / NUM_GRIDS_HORIZONTAL <= 2) ||												// partial hole
 			(i % NUM_GRIDS_HORIZONTAL == 13 && 												// right wall second layer
 				 i / NUM_GRIDS_HORIZONTAL <= 5),												// partial hole
-			true));
+			true,
+			false));
 	}
 	*/
 
@@ -400,6 +410,7 @@ void WorldSystem::restart_game() {
 	//	- learn jump + shift onto floor OR just jump (future -> past)
 	//	- shift to pass door again (past -> future)
 	// past world
+	/*
 	for (int i = 0; i < NUM_GRIDS; i++)
 	{
 		TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
@@ -412,6 +423,7 @@ void WorldSystem::restart_game() {
 				(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL == 4 ||			// upper hallway exit
 					i / NUM_GRIDS_HORIZONTAL == 5 || i / NUM_GRIDS_HORIZONTAL >= 8 ||			// lower hallway exit
 					i % NUM_GRIDS_HORIZONTAL == 12)),											// doors
+			false,
 			false));
 	}
 
@@ -437,8 +449,10 @@ void WorldSystem::restart_game() {
 					i / NUM_GRIDS_HORIZONTAL == 5 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||				// lower hallway exit
 			 i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 12 ||					// lower hallway door top
 			 i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 12,					// lower hallway door bottom
-			true));
+			true,
+			false));
 	}
+	*/
 	
 
 	
@@ -446,43 +460,46 @@ void WorldSystem::restart_game() {
 	//	- shift past closed door while jumping (future -> past)
 	//	- ALT: shift when on rubble into lower hallway (future -> past)
 	// past world
-	//for (int i = 0; i < NUM_GRIDS; i++)
-	//{
-	//	TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
-	//		 i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling (top hallway)
-	//		(i / NUM_GRIDS_HORIZONTAL == 1 &&											// ceiling second layer (top hallway)
-	//				(i % NUM_GRIDS_HORIZONTAL >= 6 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||	// above top middle doorway
-	//		(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 7) ||			// top middle door top
-	//		(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 7) ||			// top middle door bottom
-	//		 i / NUM_GRIDS_HORIZONTAL == 4 ||											// floor (top hallway)
-	//		 i / NUM_GRIDS_HORIZONTAL >= 8 ||											// floor (bottom hallway)
-	//		(i % NUM_GRIDS_HORIZONTAL == 0 &&											// left wall
-	//			(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL == 4 ||			// top left hallway
-	//			 i / NUM_GRIDS_HORIZONTAL == 5 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||		// bottom left hallway
-	//		(i % NUM_GRIDS_HORIZONTAL >= 12 && 											// right wall
-	//			(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL == 4 ||			// upper hallway exit
-	//				i / NUM_GRIDS_HORIZONTAL == 5 || i / NUM_GRIDS_HORIZONTAL >= 8)),			// lower hallway exit
-	//		false));
-	//}
+	/*
+	for (int i = 0; i < NUM_GRIDS; i++)
+	{
+		TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
+			 i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling (top hallway)
+			(i / NUM_GRIDS_HORIZONTAL == 1 &&											// ceiling second layer (top hallway)
+					(i % NUM_GRIDS_HORIZONTAL >= 6 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||	// above top middle doorway
+			(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 7) ||			// top middle door top
+			(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 7) ||			// top middle door bottom
+			 i / NUM_GRIDS_HORIZONTAL == 4 ||											// floor (top hallway)
+			 i / NUM_GRIDS_HORIZONTAL >= 8 ||											// floor (bottom hallway)
+			(i % NUM_GRIDS_HORIZONTAL == 0 &&											// left wall
+				(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL == 4 ||			// top left hallway
+				 i / NUM_GRIDS_HORIZONTAL == 5 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||		// bottom left hallway
+			(i % NUM_GRIDS_HORIZONTAL >= 12 && 											// right wall
+				(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL == 4 ||			// upper hallway exit
+					i / NUM_GRIDS_HORIZONTAL == 5 || i / NUM_GRIDS_HORIZONTAL >= 8)),			// lower hallway exit
+			false,
+			false));
+	}
 
-	//// future world
-	//for (int i = 0; i < NUM_GRIDS; i++)
-	//{
-	//	TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
-	//		(i / NUM_GRIDS_HORIZONTAL == 0 &&											// ceiling top layer
-	//			((i % NUM_GRIDS_HORIZONTAL >= 5 && i % NUM_GRIDS_HORIZONTAL <= 7) ||		// ceiling middle
-	//				i % NUM_GRIDS_HORIZONTAL >= 11)) ||											// above top right doorway
-	//		(i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 7) ||			// above top middle doorway
-	//		(i / NUM_GRIDS_HORIZONTAL == 4 &&											// rubble top layer
-	//			(i % NUM_GRIDS_HORIZONTAL <= 2 || i % NUM_GRIDS_HORIZONTAL >= 12)) ||		// left and right rubble
-	//		(i / NUM_GRIDS_HORIZONTAL == 5 &&											// rubble second layer
-	//			(i % NUM_GRIDS_HORIZONTAL <= 3 || i % NUM_GRIDS_HORIZONTAL >= 11 ||			// left and right rubble
-	//				i % NUM_GRIDS_HORIZONTAL == 6 || i % NUM_GRIDS_HORIZONTAL == 7)) ||		// middle rubble
-	//		(i / NUM_GRIDS_HORIZONTAL == 6 &&											// rubble third layer
-	//			(i % NUM_GRIDS_HORIZONTAL <= 8 || i % NUM_GRIDS_HORIZONTAL >= 11)) ||			// left and right rubble
-	//		 i / NUM_GRIDS_HORIZONTAL >= 7,												// rubble bottom layer
-	//		true));
-	//}
+	// future world
+	for (int i = 0; i < NUM_GRIDS; i++)
+	{
+		TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
+			(i / NUM_GRIDS_HORIZONTAL == 0 &&											// ceiling top layer
+				((i % NUM_GRIDS_HORIZONTAL >= 5 && i % NUM_GRIDS_HORIZONTAL <= 7) ||		// ceiling middle
+					i % NUM_GRIDS_HORIZONTAL >= 11)) ||											// above top right doorway
+			(i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 7) ||			// above top middle doorway
+			(i / NUM_GRIDS_HORIZONTAL == 4 &&											// rubble top layer
+				(i % NUM_GRIDS_HORIZONTAL <= 2 || i % NUM_GRIDS_HORIZONTAL >= 12)) ||		// left and right rubble
+			(i / NUM_GRIDS_HORIZONTAL == 5 &&											// rubble second layer
+				(i % NUM_GRIDS_HORIZONTAL <= 3 || i % NUM_GRIDS_HORIZONTAL >= 11 ||			// left and right rubble
+					i % NUM_GRIDS_HORIZONTAL == 6 || i % NUM_GRIDS_HORIZONTAL == 7)) ||		// middle rubble
+			(i / NUM_GRIDS_HORIZONTAL == 6 &&											// rubble third layer
+				(i % NUM_GRIDS_HORIZONTAL <= 8 || i % NUM_GRIDS_HORIZONTAL >= 11)) ||			// left and right rubble
+			 i / NUM_GRIDS_HORIZONTAL >= 7,												// rubble bottom layer
+			true,
+			false));
+	}
 	/*
 
 	// LEVEL0-MAP03 Experiment Log Room
@@ -490,6 +507,7 @@ void WorldSystem::restart_game() {
 	//	- shift to climb up the rubble (past -> future)
 	//  - shift while jumping to land on balcony (future -> past)
 	// past world
+	/*
 	for (int i = 0; i < NUM_GRIDS; i++)
 	{
 		TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
@@ -500,6 +518,7 @@ void WorldSystem::restart_game() {
 			 i % NUM_GRIDS_HORIZONTAL == 0 && 											// left wall
 				(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL >= 4) ||			// left doorway
 			 i % NUM_GRIDS_HORIZONTAL == 13, 											// right wall
+			false,
 			false));
 	}
 
@@ -521,8 +540,10 @@ void WorldSystem::restart_game() {
 			 i % NUM_GRIDS_HORIZONTAL == 0 && 											// left wall
 			(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL >= 4) ||			// left doorway
 			 i % NUM_GRIDS_HORIZONTAL == 13, 											// right wall
-			true));
+			true,
+			false));
 	}
+	*/
 
 
 	// LEVEL0-MAP04: Holding Chamber
@@ -532,56 +553,65 @@ void WorldSystem::restart_game() {
 	//  - shift into future, then jump and shift to land on balcony (future -> past)
 	//  ALT: fall down hole into LEVEL 003
 	// past world
-	for (int i = 0; i < NUM_GRIDS; i++)
-	{
-		TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
-			  i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling
-			 (i / NUM_GRIDS_HORIZONTAL == 4 && 											// middle floor top
-				 (i % NUM_GRIDS_HORIZONTAL >= 5 && i % NUM_GRIDS_HORIZONTAL <= 9)) ||
-			 (i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 0) ||		// balcony floor left
-			 (i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 1) ||		// balcony floor right
-			 (i / NUM_GRIDS_HORIZONTAL == 5 && i % NUM_GRIDS_HORIZONTAL == 0) ||		// balcony floor under
-			 (i / NUM_GRIDS_HORIZONTAL == 5 && i % NUM_GRIDS_HORIZONTAL >= 5) ||		// middle floor bottom
-			((i / NUM_GRIDS_HORIZONTAL >= 6 && i / NUM_GRIDS_HORIZONTAL <= 8) && 		// filled room
-				(i % NUM_GRIDS_HORIZONTAL >= 4 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||
-			  i / NUM_GRIDS_HORIZONTAL == 9 ||											// bottom floor
-			  i % NUM_GRIDS_HORIZONTAL == 4 || 											// middle wall
-			 (i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 8) ||		// middle doorway
-			 (i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 11) ||		// next to trapdoor
-			  i % NUM_GRIDS_HORIZONTAL >= 12, 											// right wall
-			false));
+for (int i = 0; i < NUM_GRIDS; i++)
+{
+	// tile position
+	vec2 tile_position = vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f));
+
+	// for moving platforms
+	if ((i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 0)) {			// balcony floor left)
+		Entity tile_entity = CreateTile(tile_position, true, false, true);
+		TileMap.push_back(tile_entity);
 	}
 
-	// future world
-	for (int i = 0; i < NUM_GRIDS; i++)
-	{
-		TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
-			(i / NUM_GRIDS_HORIZONTAL == 0 &&											// ceiling
-				(i % NUM_GRIDS_HORIZONTAL <= 1 || i % NUM_GRIDS_HORIZONTAL >= 5)) ||
-			(i / NUM_GRIDS_HORIZONTAL == 4 && 											// middle floor top
-				(i % NUM_GRIDS_HORIZONTAL >= 4 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||
-			(i / NUM_GRIDS_HORIZONTAL == 5 && 											// middle floor bottom
-				(i % NUM_GRIDS_HORIZONTAL >= 6 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||
-			(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 9) ||			// broken platform top
-			(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 10) ||		// broken platform bottom
-			(i / NUM_GRIDS_HORIZONTAL == 9 &&											// bottom floor
-				(i % NUM_GRIDS_HORIZONTAL <= 8 || i % NUM_GRIDS_HORIZONTAL >= 12)) ||	
-			(i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 8) ||			// middle doorway
-			(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 4) ||			// broken middle wall top
-			(i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 4) ||			// broken middle wall middle
-			(i / NUM_GRIDS_HORIZONTAL == 8 && i % NUM_GRIDS_HORIZONTAL == 4) ||			// broken middle wall bottom
-			(i % NUM_GRIDS_HORIZONTAL == 7 && 											// middle right rubble left
-				(i / NUM_GRIDS_HORIZONTAL == 2 || i / NUM_GRIDS_HORIZONTAL == 3)) ||
-			(i % NUM_GRIDS_HORIZONTAL == 8 && i / NUM_GRIDS_HORIZONTAL <= 3) ||			// middle right rubble right
-			(i % NUM_GRIDS_HORIZONTAL == 12 && 											// broken right wall
-				(i / NUM_GRIDS_HORIZONTAL <= 4 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||
-			i % NUM_GRIDS_HORIZONTAL == 13, 											// rightmost wall
-			true));
-	}
+	TileMap.push_back(CreateTile(tile_position,
+		i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling
+		(i / NUM_GRIDS_HORIZONTAL == 4 && 											// middle floor top
+			(i % NUM_GRIDS_HORIZONTAL >= 5 && i % NUM_GRIDS_HORIZONTAL <= 9)) ||
+		(i / NUM_GRIDS_HORIZONTAL == 5 && i % NUM_GRIDS_HORIZONTAL >= 5) ||		// middle floor bottom
+		((i / NUM_GRIDS_HORIZONTAL >= 6 && i / NUM_GRIDS_HORIZONTAL <= 8) && 		// filled room
+			(i % NUM_GRIDS_HORIZONTAL >= 4 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||
+		i / NUM_GRIDS_HORIZONTAL == 9 ||											// bottom floor
+		i % NUM_GRIDS_HORIZONTAL == 4 || 											// middle wall
+		(i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 8) ||		// middle doorway
+		(i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 11) ||		// next to trapdoor
+		i % NUM_GRIDS_HORIZONTAL >= 12, 											// right wall
+		false,
+		false));
+}
+
+// future world
+for (int i = 0; i < NUM_GRIDS; i++)
+{
+	TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
+		(i / NUM_GRIDS_HORIZONTAL == 0 &&											// ceiling
+			(i % NUM_GRIDS_HORIZONTAL <= 1 || i % NUM_GRIDS_HORIZONTAL >= 5)) ||
+		(i / NUM_GRIDS_HORIZONTAL == 4 && 											// middle floor top
+			(i % NUM_GRIDS_HORIZONTAL >= 4 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||
+		(i / NUM_GRIDS_HORIZONTAL == 5 && 											// middle floor bottom
+			(i % NUM_GRIDS_HORIZONTAL >= 6 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||
+		(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 9) ||			// broken platform top
+		(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 10) ||		// broken platform bottom
+		(i / NUM_GRIDS_HORIZONTAL == 9 &&											// bottom floor
+			(i % NUM_GRIDS_HORIZONTAL <= 8 || i % NUM_GRIDS_HORIZONTAL >= 12)) ||
+		(i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 8) ||			// middle doorway
+		(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 4) ||			// broken middle wall top
+		(i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 4) ||			// broken middle wall middle
+		(i / NUM_GRIDS_HORIZONTAL == 8 && i % NUM_GRIDS_HORIZONTAL == 4) ||			// broken middle wall bottom
+		(i % NUM_GRIDS_HORIZONTAL == 7 && 											// middle right rubble left
+			(i / NUM_GRIDS_HORIZONTAL == 2 || i / NUM_GRIDS_HORIZONTAL == 3)) ||
+		(i % NUM_GRIDS_HORIZONTAL == 8 && i / NUM_GRIDS_HORIZONTAL <= 3) ||			// middle right rubble right
+		(i % NUM_GRIDS_HORIZONTAL == 12 && 											// broken right wall
+			(i / NUM_GRIDS_HORIZONTAL <= 4 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||
+		i % NUM_GRIDS_HORIZONTAL == 13, 											// rightmost wall
+		true,
+		false));
+}
 	
 
 	// LEVEL0-MAP005: Level Complete
 	// past world
+	/*
 	for (int i = 0; i < NUM_GRIDS; i++)
 	{
 		TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
@@ -608,7 +638,7 @@ void WorldSystem::restart_game() {
 
 	LevelComplete = false;
 	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2});
-	//createPlayer(renderer, { WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 - GRID_CELL_HEIGHT_PX / 2 });
+	// createPlayer(renderer, { WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 - GRID_CELL_HEIGHT_PX / 2 });
 
 	registry.screenStates.components[0].vignetteScale = 0.0f;
 }
@@ -860,6 +890,28 @@ void WorldSystem::handleInputBuffer() {
 		Player.dir = -1;
 		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
 		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x);
+	}
+}
+
+// M1: hard-coded action of a visible entity independent of keyboard/mouse controls
+void WorldSystem::updateMovingPlatforms(float elapsed_ms_since_last_update) {
+	// move back and forth in 2.5s
+	float cycle_time = 2.5f;
+
+	// using sin wave for smooth back and forth
+	float t = 0.5f * (1.0f + sin(platform_timer * M_PI / cycle_time));
+
+	// update accumulated time
+	platform_timer += elapsed_ms_since_last_update / 1000.f;
+
+	for (uint i = 0; i < registry.movingPlatforms.size(); i++) {
+		Entity& tile_entity = registry.movingPlatforms.entities[i];
+		Position& tile_position = registry.positions.get(tile_entity);
+		Tile& tile = registry.tiles.get(tile_entity);
+
+		// use mix interpolation for smooth back and forth movement
+		vec2 newPos = mix(tile.startPos, tile.endPos, t);
+		tile_position.position = vec2(newPos.x, newPos.y);
 	}
 }
 
