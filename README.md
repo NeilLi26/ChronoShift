@@ -13,3 +13,10 @@ Basic Features:
 **1. Basic physics**
 - Added a system that applies gravity to all entities that have a Gravity component.
 - Implementation is found in [`physics_system.cpp`](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/16abbb3f5b09ec47983b8370d52eaa818df66528/src/physics_system.cpp#L30-L40)
+  
+**2. Simple Rendering Effects**
+- Added a [chromatic abberation effect](https://en.wikipedia.org/wiki/Chromatic_aberration) for whenever a player shifts between the past world and the future world.
+- Implementation is found in the new `WorldShift` function in the vignette.fs.glsl
+
+## Do Not Grade: ##
+We have implemented a basic particle system so far, but we do not wish to have it graded yet for this milestone.

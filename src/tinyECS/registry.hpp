@@ -35,6 +35,7 @@ public:
 	ComponentContainer<FutureWorld> FutureWorldElements;
 	ComponentContainer<PastWorld> PastWorldElements;
 	ComponentContainer<Gravity> gravity;
+	ComponentContainer<CollisionState> collisionStates;
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
@@ -61,6 +62,8 @@ public:
 		registry_list.push_back(&GlobalWorldCheck);
 		registry_list.push_back(&FutureWorldElements);
 		registry_list.push_back(&PastWorldElements);
+		registry_list.push_back(&gravity);
+		registry_list.push_back(&collisionStates);
 	}
 
 	void clear_all_components() {
