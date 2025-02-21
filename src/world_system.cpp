@@ -15,7 +15,8 @@ WorldSystem::WorldSystem() :
 	max_towers(MAX_TOWERS_START),
 	next_invader_spawn(0),
 	LevelComplete(false),
-	invader_spawn_rate_ms(INVADER_SPAWN_RATE_MS)
+	invader_spawn_rate_ms(INVADER_SPAWN_RATE_MS),
+	platform_timer(0.0f)
 {
 	// seeding rng with random device
 	rng = std::default_random_engine(std::random_device()());
@@ -40,7 +41,7 @@ WorldSystem::~WorldSystem() {
 
 // Debugging
 namespace {
-	void glfw_err_cb(int error, const char *desc) {
+	void glfw_err_cb(int error, const char* desc) {
 		std::cerr << error << ": " << desc << std::endl;
 	}
 }
@@ -92,7 +93,7 @@ GLFWwindow* WorldSystem::create_window() {
 	auto key_redirect = [](GLFWwindow* wnd, int _0, int _1, int _2, int _3) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_key(_0, _1, _2, _3); };
 	auto cursor_pos_redirect = [](GLFWwindow* wnd, double _0, double _1) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_mouse_move({ _0, _1 }); };
 	auto mouse_button_pressed_redirect = [](GLFWwindow* wnd, int _button, int _action, int _mods) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_mouse_button_pressed(_button, _action, _mods); };
-	
+
 	glfwSetKeyCallback(window, key_redirect);
 	glfwSetCursorPosCallback(window, cursor_pos_redirect);
 	glfwSetMouseButtonCallback(window, mouse_button_pressed_redirect);
@@ -101,7 +102,7 @@ GLFWwindow* WorldSystem::create_window() {
 }
 
 bool WorldSystem::start_and_load_sounds() {
-	
+
 	//////////////////////////////////////
 	// Loading music and sounds with SDL
 	if (SDL_Init(SDL_INIT_AUDIO) < 0) {
@@ -136,7 +137,7 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	Mix_PlayMusic(background_music, -1);
 
 	// Set all states to default
-    restart_game();
+	restart_game();
 }
 
 
@@ -537,30 +538,40 @@ void WorldSystem::load_map(int map) {
 				else if ((i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) || (i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 0)) {
 					next_map = 5;
 				}
+        
+        ///////////////////////////
+        for (int i = 0; i < NUM_GRIDS; i++)
+          {
+            // tile position
+            vec2 tile_position = vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f));
 
-				TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
-					i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling
-					(i / NUM_GRIDS_HORIZONTAL == 4 && 											// middle floor top
-						(i % NUM_GRIDS_HORIZONTAL >= 5 && i % NUM_GRIDS_HORIZONTAL <= 9)) ||
-					(i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 0) ||		// balcony floor left
-					(i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 1) ||		// balcony floor right
-					(i / NUM_GRIDS_HORIZONTAL == 5 && i % NUM_GRIDS_HORIZONTAL == 0) ||		// balcony floor under
-					(i / NUM_GRIDS_HORIZONTAL == 5 && i % NUM_GRIDS_HORIZONTAL >= 5) ||		// middle floor bottom
-					((i / NUM_GRIDS_HORIZONTAL >= 6 && i / NUM_GRIDS_HORIZONTAL <= 8) && 		// filled room
-						(i % NUM_GRIDS_HORIZONTAL >= 4 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||
-					i / NUM_GRIDS_HORIZONTAL == 9 ||											// bottom floor
-					i % NUM_GRIDS_HORIZONTAL == 4 || 											// middle wall
-					(i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 8) ||		// middle doorway
-					(i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 11) ||		// next to trapdoor
-					i % NUM_GRIDS_HORIZONTAL >= 12 || 										// right wall
+            // for moving platforms
+            if ((i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 0)) {			// balcony floor left)
+                Entity tile_entity = CreateTile(tile_position, true, false, -1, true);
+                TileMap.push_back(tile_entity);
+            }
 
-					// invisible goal tiles				
-					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 0) ||		// bottom left to level 2
-					(i / NUM_GRIDS_HORIZONTAL == 8 && i % NUM_GRIDS_HORIZONTAL == 0) ||
-					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) ||		// top left to level 5
-					(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 0),
-					false,
-					next_map));
+				    TileMap.push_back(CreateTile(tile_position,
+					    i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling
+					    (i / NUM_GRIDS_HORIZONTAL == 4 && 											// middle floor top
+						  (i % NUM_GRIDS_HORIZONTAL >= 5 && i % NUM_GRIDS_HORIZONTAL <= 9)) ||
+					    (i / NUM_GRIDS_HORIZONTAL == 5 && i % NUM_GRIDS_HORIZONTAL >= 5) ||		// middle floor bottom
+					    ((i / NUM_GRIDS_HORIZONTAL >= 6 && i / NUM_GRIDS_HORIZONTAL <= 8) && 		// filled room
+						  (i % NUM_GRIDS_HORIZONTAL >= 4 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||
+					    i / NUM_GRIDS_HORIZONTAL == 9 ||											// bottom floor
+					    i % NUM_GRIDS_HORIZONTAL == 4 || 											// middle wall
+					    (i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 8) ||		// middle doorway
+					    (i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 11) ||		// next to trapdoor
+					    i % NUM_GRIDS_HORIZONTAL >= 12 || 										// right wall
+
+					    // invisible goal tiles				
+					    (i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 0) ||		// bottom left to level 2
+					    (i / NUM_GRIDS_HORIZONTAL == 8 && i % NUM_GRIDS_HORIZONTAL == 0) ||
+					    (i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) ||		// top left to level 5
+					    (i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 0),
+					    false,
+					    next_map,
+              false));
 			}
 
 			// future world
@@ -703,7 +714,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	title_ss << "Collision State: " << state.top << ", " << state.bot << ", " << state.left << ", " << state.right
 		<< "In Future World: " << registry.GlobalWorldCheck.components[0].InFuture;
 
-	
+
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	// Remove debug info from the last step
@@ -780,7 +791,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			animation.elapsedTime = 0.0f;
 			animation.currFrame = 0;
 		}
-		
+
 		if (animation.elapsedTime >= TOTAL_ANIM_CYCLE_TIME)
 		{
 			animation.elapsedTime -= TOTAL_ANIM_CYCLE_TIME;
@@ -805,10 +816,13 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			screen.CurrShiftTime_MS = 0.0f;
 			screen.shiftamount = 0.0f;
 		}
-		
+
 	}
 
 	handleInputBuffer();
+
+	// M1: update moving platforms
+	updateMovingPlatforms(elapsed_ms_since_last_update);
 
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	// level complete zoom in
@@ -848,7 +862,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			screen.vignetteScale = 0.0f;
 		}
 	}
-	
+
 	// get rid of all entities marked for deletion
 	for (Entity e : EntitiesToRemove)
 	{
@@ -873,15 +887,19 @@ void WorldSystem::restart_game() {
 	max_towers = MAX_TOWERS_START;
 	next_invader_spawn = 0;
 	invader_spawn_rate_ms = INVADER_SPAWN_RATE_MS;
+
 	// M1: reset input buffer and frame count
 	inputBuffer.clear();
 	currFrame = 0;
+
+	// M1: reset global timer for moving platforms
+	platform_timer = 0.0f;
 
 
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
 	while (registry.positions.entities.size() > 0)
-	    registry.remove_all_components_of(registry.positions.entities.back());
+		registry.remove_all_components_of(registry.positions.entities.back());
 
 	// debugging for memory/component leaks
 	registry.list_all_components();
@@ -912,7 +930,7 @@ void WorldSystem::restart_game() {
 
 	LevelComplete = false;
 	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2});
-	//createPlayer(renderer, { WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 - GRID_CELL_HEIGHT_PX / 2 });
+	// createPlayer(renderer, { WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 - GRID_CELL_HEIGHT_PX / 2 });
 
 	// creating tile map
 	load_map(currMap);
@@ -1202,7 +1220,7 @@ void WorldSystem::handleInputBuffer() {
 	// player goes right
 	// player is pressing D or Right arrow key
 	if ((!inputBuffer[GLFW_KEY_A] && !inputBuffer[GLFW_KEY_LEFT]) && (inputBuffer[GLFW_KEY_D] || inputBuffer[GLFW_KEY_RIGHT])
-		&& !CollisionState.right){
+		&& !CollisionState.right) {
 		Player.dir = 1;
 		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
 		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x) * -1;
@@ -1214,6 +1232,28 @@ void WorldSystem::handleInputBuffer() {
 		Player.dir = -1;
 		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
 		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x);
+	}
+}
+
+// M1: hard-coded action of a visible entity independent of keyboard/mouse controls
+void WorldSystem::updateMovingPlatforms(float elapsed_ms_since_last_update) {
+	// move back and forth in 2.5s
+	float cycle_time = 2.5f;
+
+	// using sin wave for smooth back and forth
+	float t = 0.5f * (1.0f + sin(platform_timer * M_PI / cycle_time));
+
+	// update accumulated time
+	platform_timer += elapsed_ms_since_last_update / 1000.f;
+
+	for (uint i = 0; i < registry.movingPlatforms.size(); i++) {
+		Entity& tile_entity = registry.movingPlatforms.entities[i];
+		Position& tile_position = registry.positions.get(tile_entity);
+		Tile& tile = registry.tiles.get(tile_entity);
+
+		// use mix interpolation for smooth back and forth movement
+		vec2 newPos = mix(tile.startPos, tile.endPos, t);
+		tile_position.position = vec2(newPos.x, newPos.y);
 	}
 }
 

@@ -32,8 +32,7 @@ Entity createGridLine(vec2 start_pos, vec2 end_pos)
 
 	return entity;
 }
-
-Entity CreateTile(vec2 position, bool collideAble, bool bIsFuture, int moveToNextMap)
+Entity CreateTile(vec2 position, bool collideAble, bool bIsFuture, int moveToNextMap, bool isMoving)
 {
 	auto entity = Entity();
 
@@ -75,6 +74,14 @@ Entity CreateTile(vec2 position, bool collideAble, bool bIsFuture, int moveToNex
 	{
 		color = vec3(0.2f, 0.2f, 1.0f);
 		registry.PastWorldElements.emplace(entity);
+	}
+
+	// M1: moving platform logic
+	t.isMoving = isMoving;
+	if (t.isMoving) {
+		t.startPos = position;
+		t.endPos = { position.x + (GRID_CELL_WIDTH_PX * 3), position.y };  // moves 3 tiles right
+		registry.movingPlatforms.emplace(entity);
 	}
 
 	return entity;

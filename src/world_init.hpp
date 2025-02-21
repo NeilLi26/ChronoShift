@@ -16,4 +16,4 @@ Particle& createParticle(vec2 position, vec2 velocity = vec2(0.0, 0.0), float mi
 Entity createGridLine(vec2 start_pos, vec2 end_pos);
 
 // Tile creation
-Entity CreateTile(vec2 position, bool collideAble, bool bIsFuture, int moveToNextMap = -1);
+Entity CreateTile(vec2 position, bool collideAble, bool bIsFuture, int moveToNextMap = -1, bool isMoving = false);
