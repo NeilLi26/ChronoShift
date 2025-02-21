@@ -89,7 +89,7 @@ private:
 	// grid
 	std::vector<Entity> grid_lines;
 	std::vector<Entity> TileMap;
-	int currMap = 0;
+	int currMap = 1;
 
 	// music references
 	Mix_Music* background_music;

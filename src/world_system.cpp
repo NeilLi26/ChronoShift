@@ -700,7 +700,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	//title_ss << "Points: " << points;
 	// debug info
 	const auto& state = registry.collisionStates.get(registry.players.entities[0]);
-	title_ss << "Collision State: " << state.top << ", " << state.bot << ", " << state.left << ", " << state.right;
+	title_ss << "Collision State: " << state.top << ", " << state.bot << ", " << state.left << ", " << state.right
+		<< "In Future World: " << registry.GlobalWorldCheck.components[0].InFuture;
 
 	
 	glfwSetWindowTitle(window, title_ss.str().c_str());
@@ -1014,9 +1015,9 @@ void WorldSystem::handle_collisions() {
 				}
 			}
 		}
-		else if (registry.tiles.has(other) && registry.players.has(e) &&
+		if (registry.tiles.has(other) && registry.players.has(e) &&
 			// check if tileset matches timeline
-			registry.GlobalWorldCheck.components[0].InFuture == registry.FutureWorldElements.has(e)) {
+			registry.GlobalWorldCheck.components[0].InFuture == registry.FutureWorldElements.has(other)) {
 			Movement& movement = registry.movements.get(e);
 			if (registry.tiles.get(other).MoveToNextMap == -1) {
 				CollisionState& colstate = registry.collisionStates.get(e);
