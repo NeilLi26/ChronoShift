@@ -24,3 +24,4 @@ Basic Features:
 
 ## Do Not Grade: ##
 We have implemented a basic particle system so far, but we do not wish to have it graded yet for this milestone.
+We have also created an input buffer so that player inputs a few frames before the input is valid are still considered (pressing jump a few frames before being on the ground will make the player jump the first frame they are on the ground). We have not checked if this can serve as a bonus feature yet, so we do not wish for this feature to be graded for this milestone.
