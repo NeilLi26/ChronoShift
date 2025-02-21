@@ -204,6 +204,7 @@ struct Tile
 {
 	TEXTURE_ASSET_ID TileGraphics;
 	bool Collidable;
+	int MoveToNextMap = -1;
 	int GridX;
 	int GridY;
 };
