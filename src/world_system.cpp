@@ -678,6 +678,7 @@ void WorldSystem::load_map(int map) {
 				default:
 					registry.positions.get(registry.players.entities[0]).position.x = 13 * GRID_CELL_WIDTH_PX + 0.5 * GRID_CELL_WIDTH_PX;
 					registry.positions.get(registry.players.entities[0]).position.y = 8 * GRID_CELL_HEIGHT_PX + 0.5 * GRID_CELL_HEIGHT_PX;
+					LevelComplete = true;
 				}
 			break;
 
