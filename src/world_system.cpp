@@ -652,6 +652,23 @@ void WorldSystem::load_map(int map) {
 					(i % NUM_GRIDS_HORIZONTAL == 0 && i / NUM_GRIDS_HORIZONTAL <= 6) || 		// left wall
 					(i % NUM_GRIDS_HORIZONTAL == 13 && i / NUM_GRIDS_HORIZONTAL <= 6) || 		// right wall
 
+					(i % NUM_GRIDS_HORIZONTAL == 2 &&											// left of E
+						i / NUM_GRIDS_HORIZONTAL >= 2 && i / NUM_GRIDS_HORIZONTAL <= 6) ||
+					(i % NUM_GRIDS_HORIZONTAL == 3 && i / NUM_GRIDS_HORIZONTAL == 2) ||			// top right of E
+					(i % NUM_GRIDS_HORIZONTAL == 3 && i / NUM_GRIDS_HORIZONTAL == 4) ||			// middle right of E
+					(i % NUM_GRIDS_HORIZONTAL == 3 && i / NUM_GRIDS_HORIZONTAL == 6) ||			// bottom right of E
+					(i % NUM_GRIDS_HORIZONTAL == 5 &&											// left of N
+						i / NUM_GRIDS_HORIZONTAL >= 2 && i / NUM_GRIDS_HORIZONTAL <= 6) ||
+					(i % NUM_GRIDS_HORIZONTAL == 6 && i / NUM_GRIDS_HORIZONTAL == 2) ||			// middle of N
+					(i % NUM_GRIDS_HORIZONTAL == 7 &&											// right of N
+						i / NUM_GRIDS_HORIZONTAL >= 3 && i / NUM_GRIDS_HORIZONTAL <= 6) ||
+					(i % NUM_GRIDS_HORIZONTAL == 9 &&											// left of D
+						i / NUM_GRIDS_HORIZONTAL >= 2 && i / NUM_GRIDS_HORIZONTAL <= 6) ||
+					(i % NUM_GRIDS_HORIZONTAL == 10 && i / NUM_GRIDS_HORIZONTAL == 2) ||		// top middle of D
+					(i % NUM_GRIDS_HORIZONTAL == 10 && i / NUM_GRIDS_HORIZONTAL == 6) ||		// bottom middle of D
+					(i % NUM_GRIDS_HORIZONTAL == 11 &&											// right of D
+						i / NUM_GRIDS_HORIZONTAL >= 3 && i / NUM_GRIDS_HORIZONTAL <= 5) ||
+
 					// invisible goal tiles
 					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13) ||		// bottom right to level 4
 					(i / NUM_GRIDS_HORIZONTAL == 8 && i % NUM_GRIDS_HORIZONTAL == 13),
@@ -673,6 +690,18 @@ void WorldSystem::load_map(int map) {
 					 i / NUM_GRIDS_HORIZONTAL == 9 ||											// bottom floor
 					(i % NUM_GRIDS_HORIZONTAL == 0 && i / NUM_GRIDS_HORIZONTAL <= 6) || 		// left wall
 					(i % NUM_GRIDS_HORIZONTAL == 13 && i / NUM_GRIDS_HORIZONTAL <= 6) || 		// right wall
+
+					(i% NUM_GRIDS_HORIZONTAL == 2 &&											// left of left L
+						i / NUM_GRIDS_HORIZONTAL >= 2 && i / NUM_GRIDS_HORIZONTAL <= 6) ||
+					(i % NUM_GRIDS_HORIZONTAL == 3 && i / NUM_GRIDS_HORIZONTAL == 6) ||			// bottom right of left L
+					(i % NUM_GRIDS_HORIZONTAL == 5 &&											// left of V
+						i / NUM_GRIDS_HORIZONTAL >= 2 && i / NUM_GRIDS_HORIZONTAL <= 5) ||
+					(i % NUM_GRIDS_HORIZONTAL == 6 && i / NUM_GRIDS_HORIZONTAL == 6) ||			// middle of V
+					(i % NUM_GRIDS_HORIZONTAL == 7 &&											// right of V
+						i / NUM_GRIDS_HORIZONTAL >= 2 && i / NUM_GRIDS_HORIZONTAL <= 5) ||
+					(i % NUM_GRIDS_HORIZONTAL == 9 &&											// left of right L
+						i / NUM_GRIDS_HORIZONTAL >= 2 && i / NUM_GRIDS_HORIZONTAL <= 6) ||
+					(i % NUM_GRIDS_HORIZONTAL == 10 && i / NUM_GRIDS_HORIZONTAL == 6) ||		// bottom of right L
 
 					// invisible goal tiles
 					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13) ||		// bottom right to level 4
