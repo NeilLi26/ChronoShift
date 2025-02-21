@@ -204,8 +204,14 @@ struct Tile
 {
 	TEXTURE_ASSET_ID TileGraphics;
 	bool Collidable;
+	int MoveToNextMap = -1;
 	int GridX;
 	int GridY;
+
+	// M1: moving platform properties
+	bool isMoving = false;
+	vec2 startPos;
+	vec2 endPos;
 };
 
 struct FutureWorld

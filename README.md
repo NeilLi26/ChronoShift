@@ -7,6 +7,10 @@
 - Jump using the W key, the up arrow key, or SPACE
 - [Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/28edb8f70d6f0167e448384486ef4d1b36796b7d/src/world_system.cpp#L337-L439)
 
+**[5] Random/coded action**
+- Moving platform in `MAP0-LEVEL-04`
+- [Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/fe93f4d5e2c1519d44e3f6f404f7c60f183f69d6/src/world_system.cpp#L900-L920)
+
 ## Creative Elements:
 Basic Features:
 
@@ -20,3 +24,4 @@ Basic Features:
 
 ## Do Not Grade: ##
 We have implemented a basic particle system so far, but we do not wish to have it graded yet for this milestone.
+We have also created an input buffer so that player inputs a few frames before the input is valid are still considered (pressing jump a few frames before being on the ground will make the player jump the first frame they are on the ground). We have not checked if this can serve as a bonus feature yet, so we do not wish for this feature to be graded for this milestone.
