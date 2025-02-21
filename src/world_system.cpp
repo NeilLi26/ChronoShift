@@ -157,12 +157,12 @@ void WorldSystem::load_map(int map) {
 			for (int i = 0; i < NUM_GRIDS; i++)
 			{
 				TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
-				 	i / NUM_GRIDS_HORIZONTAL <= 1 ||												// ceiling
-					i / NUM_GRIDS_HORIZONTAL >= 8 ||												// floor
-					i % NUM_GRIDS_HORIZONTAL <= 1 ||												// left wall
+				 	 i / NUM_GRIDS_HORIZONTAL <= 1 ||												// ceiling
+					 i / NUM_GRIDS_HORIZONTAL >= 8 ||												// floor
+					 i % NUM_GRIDS_HORIZONTAL <= 1 ||												// left wall
 					(i % NUM_GRIDS_HORIZONTAL >= 11 && 												// right wall
 						(i / NUM_GRIDS_HORIZONTAL <= 5 || i / NUM_GRIDS_HORIZONTAL >= 8) ||				// hallway
-						i % NUM_GRIDS_HORIZONTAL == 12) ||												// door
+						 i % NUM_GRIDS_HORIZONTAL == 12) ||												// door
 
 					// invisible goal tiles
 					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) ||			// bottom right to level 1
@@ -181,14 +181,14 @@ void WorldSystem::load_map(int map) {
 						(i % NUM_GRIDS_HORIZONTAL <= 4 || i % NUM_GRIDS_HORIZONTAL >= 11)) ||			// hole
 					(i / NUM_GRIDS_HORIZONTAL == 1 &&												// ceiling second layer
 						(i % NUM_GRIDS_HORIZONTAL <= 2 || i % NUM_GRIDS_HORIZONTAL >= 12)) ||			// hole
-					i / NUM_GRIDS_HORIZONTAL >= 8 ||												// floor
-					i % NUM_GRIDS_HORIZONTAL <= 1 ||												// left wall
+					 i / NUM_GRIDS_HORIZONTAL >= 8 ||												// floor
+					 i % NUM_GRIDS_HORIZONTAL <= 1 ||												// left wall
 					(i % NUM_GRIDS_HORIZONTAL == 11 && 												// right wall third layer
-						i / NUM_GRIDS_HORIZONTAL == 0) ||												// partial hole
+						 i / NUM_GRIDS_HORIZONTAL == 0) ||												// partial hole
 					(i % NUM_GRIDS_HORIZONTAL == 12 && 												// right wall second layer
-						i / NUM_GRIDS_HORIZONTAL <= 2) ||												// partial hole
+						 i / NUM_GRIDS_HORIZONTAL <= 2) ||												// partial hole
 					(i % NUM_GRIDS_HORIZONTAL == 13 && 												// right wall second layer
-						i / NUM_GRIDS_HORIZONTAL <= 5) ||											// partial hole
+						 i / NUM_GRIDS_HORIZONTAL <= 5) ||												// partial hole
 
 					// invisible goal tiles
 					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) ||			// bottom right to level 1
@@ -235,9 +235,9 @@ void WorldSystem::load_map(int map) {
 				}
 
 				TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
-					i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling (top hallway)
-					i / NUM_GRIDS_HORIZONTAL == 4 ||											// floor (top hallway)
-					i / NUM_GRIDS_HORIZONTAL >= 8 ||											// floor (bottom hallway)
+					 i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling (top hallway)
+					 i / NUM_GRIDS_HORIZONTAL == 4 ||											// floor (top hallway)
+					 i / NUM_GRIDS_HORIZONTAL >= 8 ||											// floor (bottom hallway)
 					(i % NUM_GRIDS_HORIZONTAL <= 1 &&											// left wall
 						(i / NUM_GRIDS_HORIZONTAL <= 5 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||		// left hallway
 					(i % NUM_GRIDS_HORIZONTAL >= 11 && 											// right wall
@@ -246,11 +246,11 @@ void WorldSystem::load_map(int map) {
 							i % NUM_GRIDS_HORIZONTAL == 12)) ||											// doors
 
 					// invisible goal tiles
-					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 0) ||					// bottom left to level 0
+					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// bottom left to level 0
 					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 0) ||
-					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 13) ||				// top right to level 2
+					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 13) ||		// top right to level 2
 					(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 13) ||
-					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) ||				// bottom right to level 2
+					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) ||		// bottom right to level 2
 					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13),
 
 					false,
@@ -280,19 +280,19 @@ void WorldSystem::load_map(int map) {
 					(i / NUM_GRIDS_HORIZONTAL == 4 &&													// floor (top hallway)
 						(i % NUM_GRIDS_HORIZONTAL <= 3 || i % NUM_GRIDS_HORIZONTAL >= 11)) ||				// hole
 					(i / NUM_GRIDS_HORIZONTAL == 5 &&													// rubble top layer
-						i % NUM_GRIDS_HORIZONTAL >= 5 && i % NUM_GRIDS_HORIZONTAL <= 6) ||
+						 i % NUM_GRIDS_HORIZONTAL >= 5 && i % NUM_GRIDS_HORIZONTAL <= 6) ||
 					(i / NUM_GRIDS_HORIZONTAL == 6 &&													// rubble middle layer
-						i % NUM_GRIDS_HORIZONTAL >= 4 && i % NUM_GRIDS_HORIZONTAL <= 7) ||
+						 i % NUM_GRIDS_HORIZONTAL >= 4 && i % NUM_GRIDS_HORIZONTAL <= 7) ||
 					(i / NUM_GRIDS_HORIZONTAL == 7 &&													// rubble bottom layer
-						i % NUM_GRIDS_HORIZONTAL >= 4 && i % NUM_GRIDS_HORIZONTAL <= 8) ||
-					i / NUM_GRIDS_HORIZONTAL >= 8 ||													// floor (bottom hallway)
+						 i % NUM_GRIDS_HORIZONTAL >= 4 && i % NUM_GRIDS_HORIZONTAL <= 8) ||
+					 i / NUM_GRIDS_HORIZONTAL >= 8 ||													// floor (bottom hallway)
 					(i % NUM_GRIDS_HORIZONTAL <= 1 &&													// left wall
 						(i / NUM_GRIDS_HORIZONTAL <= 5 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||				// left hallway
 					(i % NUM_GRIDS_HORIZONTAL >= 11 && 													// right wall
 						(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL == 4 ||					// upper hallway exit
-							i / NUM_GRIDS_HORIZONTAL == 5 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||				// lower hallway exit
-					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 12) ||					// lower hallway door top
-					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 12) ||					// lower hallway door bottom
+						 i / NUM_GRIDS_HORIZONTAL == 5 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||				// lower hallway exit
+					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 12) ||				// lower hallway door top
+					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 12) ||				// lower hallway door bottom
 
 					// invisible goal tiles
 					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 0) ||					// bottom left to level 0
@@ -351,28 +351,28 @@ void WorldSystem::load_map(int map) {
 				}
 
 				TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
-					i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling (top hallway)
+					 i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling (top hallway)
 					(i / NUM_GRIDS_HORIZONTAL == 1 &&											// ceiling second layer (top hallway)
-						(i % NUM_GRIDS_HORIZONTAL >= 6 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||	// above top middle doorway
+						(i % NUM_GRIDS_HORIZONTAL >= 6 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||		// above top middle doorway
 					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 7) ||			// top middle door top
 					(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 7) ||			// top middle door bottom
-					i / NUM_GRIDS_HORIZONTAL == 4 ||											// floor (top hallway)
-					i / NUM_GRIDS_HORIZONTAL >= 8 ||											// floor (bottom hallway)
+					 i / NUM_GRIDS_HORIZONTAL == 4 ||											// floor (top hallway)
+					 i / NUM_GRIDS_HORIZONTAL >= 8 ||											// floor (bottom hallway)
 					(i % NUM_GRIDS_HORIZONTAL == 0 &&											// left wall
 						(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL == 4 ||			// top left hallway
-							i / NUM_GRIDS_HORIZONTAL == 5 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||		// bottom left hallway
+						 i / NUM_GRIDS_HORIZONTAL == 5 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||		// bottom left hallway
 					(i % NUM_GRIDS_HORIZONTAL >= 12 && 											// right wall
 						(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL == 4 ||			// upper hallway exit
 						 i / NUM_GRIDS_HORIZONTAL == 5 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||		// lower hallway exit
 
 					// invisible goal tiles
-					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) ||					// top left to level 1
+					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// top left to level 1
 					(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 0) ||
-					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 0) ||					// bottom left to level 1
+					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// bottom left to level 1
 					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 0) ||
-					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 13) ||				// top right to level 4
+					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 13) ||		// top right to level 4
 					(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 13) ||
-					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) ||				// bottom right to level 3
+					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) ||		// bottom right to level 3
 					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13),
 					false,
 					next_map));
@@ -398,22 +398,22 @@ void WorldSystem::load_map(int map) {
 				TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
 					(i / NUM_GRIDS_HORIZONTAL == 0 &&											// ceiling top layer
 						((i % NUM_GRIDS_HORIZONTAL >= 5 && i % NUM_GRIDS_HORIZONTAL <= 7) ||		// ceiling middle
-							i % NUM_GRIDS_HORIZONTAL >= 11)) ||											// above top right doorway
+						  i % NUM_GRIDS_HORIZONTAL >= 11)) ||										// above top right doorway
 					(i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 7) ||			// above top middle doorway
 					(i / NUM_GRIDS_HORIZONTAL == 4 &&											// rubble top layer
 						(i % NUM_GRIDS_HORIZONTAL <= 2 || i % NUM_GRIDS_HORIZONTAL >= 12)) ||		// left and right rubble
 					(i / NUM_GRIDS_HORIZONTAL == 5 &&											// rubble second layer
 						(i % NUM_GRIDS_HORIZONTAL <= 3 || i % NUM_GRIDS_HORIZONTAL >= 11 ||			// left and right rubble
-							i % NUM_GRIDS_HORIZONTAL == 6 || i % NUM_GRIDS_HORIZONTAL == 7)) ||		// middle rubble
+						 i % NUM_GRIDS_HORIZONTAL == 6 || i % NUM_GRIDS_HORIZONTAL == 7)) ||		// middle rubble
 					(i / NUM_GRIDS_HORIZONTAL == 6 &&											// rubble third layer
-						(i % NUM_GRIDS_HORIZONTAL <= 8 || i % NUM_GRIDS_HORIZONTAL >= 11)) ||			// left and right rubble
-					i / NUM_GRIDS_HORIZONTAL >= 7 ||											// rubble bottom layer
+						(i % NUM_GRIDS_HORIZONTAL <= 8 || i % NUM_GRIDS_HORIZONTAL >= 11)) ||		// left and right rubble
+					 i / NUM_GRIDS_HORIZONTAL >= 7 ||											// rubble bottom layer
 
 					// invisible goal tiles				
-					(i / NUM_GRIDS_HORIZONTAL <= 3 && i % NUM_GRIDS_HORIZONTAL == 0) ||					// left to level 1
-					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 13) ||				// top right to level 4
+					(i / NUM_GRIDS_HORIZONTAL <= 3 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// left to level 1
+					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 13) ||		// top right to level 4
 					(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 13) ||
-					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) ||				// bottom right to level 3
+					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) ||		// bottom right to level 3
 					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13),
 					true,
 					next_map));
@@ -460,13 +460,13 @@ void WorldSystem::load_map(int map) {
 				}
 
 				TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
-					i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling
+					 i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling
 					(i / NUM_GRIDS_HORIZONTAL == 4 && (i % NUM_GRIDS_HORIZONTAL <= 4)) ||		// balcony floor
-					i / NUM_GRIDS_HORIZONTAL == 9 ||											// floor
+					 i / NUM_GRIDS_HORIZONTAL == 9 ||											// floor
 					(i % NUM_GRIDS_HORIZONTAL == 4 && (i / NUM_GRIDS_HORIZONTAL <= 4)) ||		// balcony wall
-					i % NUM_GRIDS_HORIZONTAL == 0 && 											// left wall
+					 i % NUM_GRIDS_HORIZONTAL == 0 && 											// left wall
 					(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL >= 4) ||			// left doorway
-					i % NUM_GRIDS_HORIZONTAL == 13 || 											// right wall
+					 i % NUM_GRIDS_HORIZONTAL == 13 || 											// right wall
 
 					// invisible goal tiles
 					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// top left to level 2
@@ -485,7 +485,7 @@ void WorldSystem::load_map(int map) {
 				}
 
 				TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
-					i / NUM_GRIDS_HORIZONTAL == 0 && (i % NUM_GRIDS_HORIZONTAL <= 7) ||		// ceiling
+					 i / NUM_GRIDS_HORIZONTAL == 0 && (i % NUM_GRIDS_HORIZONTAL <= 7) ||		// ceiling
 					(i / NUM_GRIDS_HORIZONTAL == 5 &&											// rubble top layer
 						(i % NUM_GRIDS_HORIZONTAL == 4 || i % NUM_GRIDS_HORIZONTAL == 5)) ||
 					(i / NUM_GRIDS_HORIZONTAL == 6 &&											// rubble second layer
@@ -494,11 +494,11 @@ void WorldSystem::load_map(int map) {
 						(i % NUM_GRIDS_HORIZONTAL >= 3 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||
 					(i / NUM_GRIDS_HORIZONTAL == 8 &&											// rubble last layer
 						(i % NUM_GRIDS_HORIZONTAL >= 3 && i % NUM_GRIDS_HORIZONTAL <= 9)) ||
-					i / NUM_GRIDS_HORIZONTAL == 9 ||											// floor
+					 i / NUM_GRIDS_HORIZONTAL == 9 ||											// floor
 					(i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 4) ||			// broken balcony wall
-					i % NUM_GRIDS_HORIZONTAL == 0 && 											// left wall
+					 i % NUM_GRIDS_HORIZONTAL == 0 && 											// left wall
 					(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL >= 4) ||			// left doorway
-					i % NUM_GRIDS_HORIZONTAL == 13 || 											// right wall
+					 i % NUM_GRIDS_HORIZONTAL == 13 || 											// right wall
 
 					// invisible goal tiles
 					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// top left to level 2
@@ -549,23 +549,23 @@ void WorldSystem::load_map(int map) {
 				}
 
 				TileMap.push_back(CreateTile(tile_position,
-					i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling
-					(i / NUM_GRIDS_HORIZONTAL == 4 && 											// middle floor top
+					  i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling
+					 (i / NUM_GRIDS_HORIZONTAL == 4 && 											// middle floor top
 						(i % NUM_GRIDS_HORIZONTAL >= 5 && i % NUM_GRIDS_HORIZONTAL <= 9)) ||
-					(i / NUM_GRIDS_HORIZONTAL == 5 && i % NUM_GRIDS_HORIZONTAL >= 5) ||		// middle floor bottom
+					 (i / NUM_GRIDS_HORIZONTAL == 5 && i % NUM_GRIDS_HORIZONTAL >= 5) ||		// middle floor bottom
 					((i / NUM_GRIDS_HORIZONTAL >= 6 && i / NUM_GRIDS_HORIZONTAL <= 8) && 		// filled room
 						(i % NUM_GRIDS_HORIZONTAL >= 4 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||
-					i / NUM_GRIDS_HORIZONTAL == 9 ||											// bottom floor
-					(i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 0) ||		// above left doorway
-					i % NUM_GRIDS_HORIZONTAL == 4 || 											// middle wall
-					(i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 8) ||		// middle doorway
-					(i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 11) ||		// next to trapdoor
-					i % NUM_GRIDS_HORIZONTAL >= 12 || 										// right wall
+					  i / NUM_GRIDS_HORIZONTAL == 9 ||											// bottom floor
+					 (i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 0) ||		// above left doorway
+					  i % NUM_GRIDS_HORIZONTAL == 4 || 											// middle wall
+					 (i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 8) ||		// middle doorway
+					 (i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 11) ||		// next to trapdoor
+					  i % NUM_GRIDS_HORIZONTAL >= 12 || 										// right wall
 
 					// invisible goal tiles				
-					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 0) ||		// bottom left to level 2
+					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// bottom left to level 2
 					(i / NUM_GRIDS_HORIZONTAL == 8 && i % NUM_GRIDS_HORIZONTAL == 0) ||
-					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) ||		// top left to level 5
+					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// top left to level 5
 					(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 0),
 					false,
 					next_map,
@@ -609,15 +609,15 @@ void WorldSystem::load_map(int map) {
 					(i % NUM_GRIDS_HORIZONTAL == 8 && i / NUM_GRIDS_HORIZONTAL <= 3) ||			// middle right rubble right
 					(i % NUM_GRIDS_HORIZONTAL == 12 && 											// broken right wall
 						(i / NUM_GRIDS_HORIZONTAL <= 4 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||
-					i % NUM_GRIDS_HORIZONTAL == 13 || 											// rightmost wall
+					 i % NUM_GRIDS_HORIZONTAL == 13 || 											// rightmost wall
 
 					// invisible goal tiles	
-					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 0) ||		// bottom left to level 2
+					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// bottom left to level 2
 					(i / NUM_GRIDS_HORIZONTAL == 8 && i % NUM_GRIDS_HORIZONTAL == 0) ||
-					(i / NUM_GRIDS_HORIZONTAL == 9 && i % NUM_GRIDS_HORIZONTAL == 9) ||		// bottom pitfall to level 3
+					(i / NUM_GRIDS_HORIZONTAL == 9 && i % NUM_GRIDS_HORIZONTAL == 9) ||			// bottom pitfall to level 3
 					(i / NUM_GRIDS_HORIZONTAL == 9 && i % NUM_GRIDS_HORIZONTAL == 10) ||
 					(i / NUM_GRIDS_HORIZONTAL == 9 && i % NUM_GRIDS_HORIZONTAL == 11) ||
-					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) ||		// top left to level 5
+					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// top left to level 5
 					(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 0),
 					true,
 					next_map));
@@ -647,8 +647,8 @@ void WorldSystem::load_map(int map) {
 				}
 
 				TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
-					i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling
-					i / NUM_GRIDS_HORIZONTAL == 9 ||											// bottom floor
+					 i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling
+					 i / NUM_GRIDS_HORIZONTAL == 9 ||											// bottom floor
 					(i % NUM_GRIDS_HORIZONTAL == 0 && i / NUM_GRIDS_HORIZONTAL <= 6) || 		// left wall
 					(i % NUM_GRIDS_HORIZONTAL == 13 && i / NUM_GRIDS_HORIZONTAL <= 6) || 		// right wall
 
@@ -669,8 +669,8 @@ void WorldSystem::load_map(int map) {
 				}
 
 				TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)),
-					i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling
-					i / NUM_GRIDS_HORIZONTAL == 9 ||											// bottom floor
+					 i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling
+					 i / NUM_GRIDS_HORIZONTAL == 9 ||											// bottom floor
 					(i % NUM_GRIDS_HORIZONTAL == 0 && i / NUM_GRIDS_HORIZONTAL <= 6) || 		// left wall
 					(i % NUM_GRIDS_HORIZONTAL == 13 && i / NUM_GRIDS_HORIZONTAL <= 6) || 		// right wall
 
