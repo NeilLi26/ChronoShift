@@ -687,13 +687,13 @@ void WorldSystem::load_map(int map) {
 				default:
 					registry.positions.get(registry.players.entities[0]).position.x = 13 * GRID_CELL_WIDTH_PX + 0.5 * GRID_CELL_WIDTH_PX;
 					registry.positions.get(registry.players.entities[0]).position.y = 8 * GRID_CELL_HEIGHT_PX + 0.5 * GRID_CELL_HEIGHT_PX;
-					LevelComplete = true;
 				}
 			break;
 
 		default:
 			break;
 	}
+	LevelComplete = true;
 	currMap = map;
 }
 
@@ -841,6 +841,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 		else
 		{
+			LevelComplete = false; // reverse the effect
 			screen.vignetteScale = 1.0f;
 			screen.vignetteCenter = vec3(PlayerPosition.position.x + (Player_BB_HEIGHT * 0.5f), PlayerPosition.position.y + (Player_BB_HEIGHT * 0.5f), 1.0f);
 		}
