@@ -556,6 +556,7 @@ void WorldSystem::load_map(int map) {
 					((i / NUM_GRIDS_HORIZONTAL >= 6 && i / NUM_GRIDS_HORIZONTAL <= 8) && 		// filled room
 						(i % NUM_GRIDS_HORIZONTAL >= 4 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||
 					i / NUM_GRIDS_HORIZONTAL == 9 ||											// bottom floor
+					(i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 0) ||		// above left doorway
 					i % NUM_GRIDS_HORIZONTAL == 4 || 											// middle wall
 					(i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 8) ||		// middle doorway
 					(i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 11) ||		// next to trapdoor
@@ -599,8 +600,8 @@ void WorldSystem::load_map(int map) {
 					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 10) ||		// broken platform bottom
 					(i / NUM_GRIDS_HORIZONTAL == 9 &&											// bottom floor
 						(i % NUM_GRIDS_HORIZONTAL <= 8 || i % NUM_GRIDS_HORIZONTAL >= 12)) ||
+					(i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// above left doorway
 					(i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 8) ||			// middle doorway
-					(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 4) ||			// broken middle wall top
 					(i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 4) ||			// broken middle wall middle
 					(i / NUM_GRIDS_HORIZONTAL == 8 && i % NUM_GRIDS_HORIZONTAL == 4) ||			// broken middle wall bottom
 					(i % NUM_GRIDS_HORIZONTAL == 7 && 											// middle right rubble left
