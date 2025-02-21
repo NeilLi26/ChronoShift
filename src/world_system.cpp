@@ -538,40 +538,37 @@ void WorldSystem::load_map(int map) {
 				else if ((i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) || (i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 0)) {
 					next_map = 5;
 				}
-        
-        ///////////////////////////
-        for (int i = 0; i < NUM_GRIDS; i++)
-          {
-            // tile position
-            vec2 tile_position = vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f));
 
-            // for moving platforms
-            if ((i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 0)) {			// balcony floor left)
-                Entity tile_entity = CreateTile(tile_position, true, false, -1, true);
-                TileMap.push_back(tile_entity);
-            }
+				// tile position
+				vec2 tile_position = vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f));
 
-				    TileMap.push_back(CreateTile(tile_position,
-					    i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling
-					    (i / NUM_GRIDS_HORIZONTAL == 4 && 											// middle floor top
-						  (i % NUM_GRIDS_HORIZONTAL >= 5 && i % NUM_GRIDS_HORIZONTAL <= 9)) ||
-					    (i / NUM_GRIDS_HORIZONTAL == 5 && i % NUM_GRIDS_HORIZONTAL >= 5) ||		// middle floor bottom
-					    ((i / NUM_GRIDS_HORIZONTAL >= 6 && i / NUM_GRIDS_HORIZONTAL <= 8) && 		// filled room
-						  (i % NUM_GRIDS_HORIZONTAL >= 4 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||
-					    i / NUM_GRIDS_HORIZONTAL == 9 ||											// bottom floor
-					    i % NUM_GRIDS_HORIZONTAL == 4 || 											// middle wall
-					    (i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 8) ||		// middle doorway
-					    (i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 11) ||		// next to trapdoor
-					    i % NUM_GRIDS_HORIZONTAL >= 12 || 										// right wall
+				// for moving platforms
+				if (i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 0) {			// balcony floor left)
+					Entity tile_entity = CreateTile(tile_position, true, false, -1, true);
+					TileMap.push_back(tile_entity);
+				}
 
-					    // invisible goal tiles				
-					    (i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 0) ||		// bottom left to level 2
-					    (i / NUM_GRIDS_HORIZONTAL == 8 && i % NUM_GRIDS_HORIZONTAL == 0) ||
-					    (i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) ||		// top left to level 5
-					    (i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 0),
-					    false,
-					    next_map,
-              false));
+				TileMap.push_back(CreateTile(tile_position,
+					i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling
+					(i / NUM_GRIDS_HORIZONTAL == 4 && 											// middle floor top
+						(i % NUM_GRIDS_HORIZONTAL >= 5 && i % NUM_GRIDS_HORIZONTAL <= 9)) ||
+					(i / NUM_GRIDS_HORIZONTAL == 5 && i % NUM_GRIDS_HORIZONTAL >= 5) ||		// middle floor bottom
+					((i / NUM_GRIDS_HORIZONTAL >= 6 && i / NUM_GRIDS_HORIZONTAL <= 8) && 		// filled room
+						(i % NUM_GRIDS_HORIZONTAL >= 4 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||
+					i / NUM_GRIDS_HORIZONTAL == 9 ||											// bottom floor
+					i % NUM_GRIDS_HORIZONTAL == 4 || 											// middle wall
+					(i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 8) ||		// middle doorway
+					(i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 11) ||		// next to trapdoor
+					i % NUM_GRIDS_HORIZONTAL >= 12 || 										// right wall
+
+					// invisible goal tiles				
+					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 0) ||		// bottom left to level 2
+					(i / NUM_GRIDS_HORIZONTAL == 8 && i % NUM_GRIDS_HORIZONTAL == 0) ||
+					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) ||		// top left to level 5
+					(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 0),
+					false,
+					next_map,
+					false));
 			}
 
 			// future world
@@ -698,6 +695,7 @@ void WorldSystem::load_map(int map) {
 	}
 	currMap = map;
 }
+
 
 
 
