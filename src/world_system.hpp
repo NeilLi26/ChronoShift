@@ -29,6 +29,9 @@ public:
 	// call to close the window
 	void close_window();
 
+	// removes all current tiles and loads the specified map
+	void load_map(int map);
+
 	// starts the game
 	void init(RenderSystem* renderer);
 
@@ -89,6 +92,7 @@ private:
 	// grid
 	std::vector<Entity> grid_lines;
 	std::vector<Entity> TileMap;
+	int currMap = 0;
 
 	// music references
 	Mix_Music* background_music;
