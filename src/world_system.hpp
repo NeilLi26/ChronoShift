@@ -106,6 +106,10 @@ private:
 	// Enemy Spawning
 	int CurrWeightSum = 0;
 
+	// next map loading
+	bool bShouldLoadNextMap = false;
+	int NextMap = -1;
+
 	// helper functions
 	void handleInputBuffer();
 
