@@ -13,7 +13,7 @@
 - The player character and tile sizes are based on specified size (scale)
 - [Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/2ee8be3b8a98b65902322eb60e8245c2147880e7/src/render_system.cpp#L104-L107)
 
-- **[3] Key-frame/state interpolation**
+**[3] Key-frame/state interpolation**
 - Two Linear interpolation function defined to take in two values, and lerp between them.
 -  - [Code][(https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/006305ad3f1491a76ed593cee9a2e08429a540bc/src/common.cpp#L60-L70)
 - Linear interpolation functions are used to lerp between the vignette zoom in location and the vignette zoom in size when you complete a level.
