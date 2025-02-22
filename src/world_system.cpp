@@ -652,6 +652,23 @@ void WorldSystem::load_map(int map) {
 					(i % NUM_GRIDS_HORIZONTAL == 0 && i / NUM_GRIDS_HORIZONTAL <= 6) || 		// left wall
 					(i % NUM_GRIDS_HORIZONTAL == 13 && i / NUM_GRIDS_HORIZONTAL <= 6) || 		// right wall
 
+					(i % NUM_GRIDS_HORIZONTAL == 2 &&											// left of E
+						i / NUM_GRIDS_HORIZONTAL >= 2 && i / NUM_GRIDS_HORIZONTAL <= 6) ||
+					(i % NUM_GRIDS_HORIZONTAL == 3 && i / NUM_GRIDS_HORIZONTAL == 2) ||			// top right of E
+					(i % NUM_GRIDS_HORIZONTAL == 3 && i / NUM_GRIDS_HORIZONTAL == 4) ||			// middle right of E
+					(i % NUM_GRIDS_HORIZONTAL == 3 && i / NUM_GRIDS_HORIZONTAL == 6) ||			// bottom right of E
+					(i % NUM_GRIDS_HORIZONTAL == 5 &&											// left of N
+						i / NUM_GRIDS_HORIZONTAL >= 2 && i / NUM_GRIDS_HORIZONTAL <= 6) ||
+					(i % NUM_GRIDS_HORIZONTAL == 6 && i / NUM_GRIDS_HORIZONTAL == 2) ||			// middle of N
+					(i % NUM_GRIDS_HORIZONTAL == 7 &&											// right of N
+						i / NUM_GRIDS_HORIZONTAL >= 3 && i / NUM_GRIDS_HORIZONTAL <= 6) ||
+					(i % NUM_GRIDS_HORIZONTAL == 9 &&											// left of D
+						i / NUM_GRIDS_HORIZONTAL >= 2 && i / NUM_GRIDS_HORIZONTAL <= 6) ||
+					(i % NUM_GRIDS_HORIZONTAL == 10 && i / NUM_GRIDS_HORIZONTAL == 2) ||		// top middle of D
+					(i % NUM_GRIDS_HORIZONTAL == 10 && i / NUM_GRIDS_HORIZONTAL == 6) ||		// bottom middle of D
+					(i % NUM_GRIDS_HORIZONTAL == 11 &&											// right of D
+						i / NUM_GRIDS_HORIZONTAL >= 3 && i / NUM_GRIDS_HORIZONTAL <= 5) ||
+
 					// invisible goal tiles
 					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13) ||		// bottom right to level 4
 					(i / NUM_GRIDS_HORIZONTAL == 8 && i % NUM_GRIDS_HORIZONTAL == 13),
@@ -674,6 +691,18 @@ void WorldSystem::load_map(int map) {
 					(i % NUM_GRIDS_HORIZONTAL == 0 && i / NUM_GRIDS_HORIZONTAL <= 6) || 		// left wall
 					(i % NUM_GRIDS_HORIZONTAL == 13 && i / NUM_GRIDS_HORIZONTAL <= 6) || 		// right wall
 
+					(i% NUM_GRIDS_HORIZONTAL == 2 &&											// left of left L
+						i / NUM_GRIDS_HORIZONTAL >= 2 && i / NUM_GRIDS_HORIZONTAL <= 6) ||
+					(i % NUM_GRIDS_HORIZONTAL == 3 && i / NUM_GRIDS_HORIZONTAL == 6) ||			// bottom right of left L
+					(i % NUM_GRIDS_HORIZONTAL == 5 &&											// left of V
+						i / NUM_GRIDS_HORIZONTAL >= 2 && i / NUM_GRIDS_HORIZONTAL <= 5) ||
+					(i % NUM_GRIDS_HORIZONTAL == 6 && i / NUM_GRIDS_HORIZONTAL == 6) ||			// middle of V
+					(i % NUM_GRIDS_HORIZONTAL == 7 &&											// right of V
+						i / NUM_GRIDS_HORIZONTAL >= 2 && i / NUM_GRIDS_HORIZONTAL <= 5) ||
+					(i % NUM_GRIDS_HORIZONTAL == 9 &&											// left of right L
+						i / NUM_GRIDS_HORIZONTAL >= 2 && i / NUM_GRIDS_HORIZONTAL <= 6) ||
+					(i % NUM_GRIDS_HORIZONTAL == 10 && i / NUM_GRIDS_HORIZONTAL == 6) ||		// bottom of right L
+
 					// invisible goal tiles
 					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13) ||		// bottom right to level 4
 					(i / NUM_GRIDS_HORIZONTAL == 8 && i % NUM_GRIDS_HORIZONTAL == 13),
@@ -687,7 +716,6 @@ void WorldSystem::load_map(int map) {
 				default:
 					registry.positions.get(registry.players.entities[0]).position.x = 13 * GRID_CELL_WIDTH_PX + 0.5 * GRID_CELL_WIDTH_PX;
 					registry.positions.get(registry.players.entities[0]).position.y = 8 * GRID_CELL_HEIGHT_PX + 0.5 * GRID_CELL_HEIGHT_PX;
-					LevelComplete = true;
 				}
 			break;
 
@@ -841,6 +869,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 		else
 		{
+			LevelComplete = false; // reverse the effect
+			load_map(NextMap);
 			screen.vignetteScale = 1.0f;
 			screen.vignetteCenter = vec3(PlayerPosition.position.x + (Player_BB_HEIGHT * 0.5f), PlayerPosition.position.y + (Player_BB_HEIGHT * 0.5f), 1.0f);
 		}
@@ -1024,22 +1054,26 @@ void WorldSystem::handle_collisions() {
 				// path on right side of map
 				if (tilePosition.position.x > WINDOW_WIDTH_PX * 0.95 &&
 					movement.velocity.x > 0) {
-					load_map(registry.tiles.get(e).MoveToNextMap);
+					LevelComplete = true;
+					NextMap = registry.tiles.get(e).MoveToNextMap;
 				}
 				// path on left side of map
 				else if (tilePosition.position.x < WINDOW_WIDTH_PX * 0.1 &&
 					movement.velocity.x < 0) {
-					load_map(registry.tiles.get(e).MoveToNextMap);
+					LevelComplete = true;
+					NextMap = registry.tiles.get(e).MoveToNextMap;
 				}
 				// path on bottom side of map
 				else if (tilePosition.position.y < WINDOW_HEIGHT_PX * 0.1 &&
 					movement.velocity.y < 0) {
-					load_map(registry.tiles.get(e).MoveToNextMap);
+					LevelComplete = true;
+					NextMap = registry.tiles.get(e).MoveToNextMap;
 				}
 				// path on top side of map
 				else if (tilePosition.position.y > WINDOW_HEIGHT_PX * 0.9 &&
 					movement.velocity.y > 0) {
-					load_map(registry.tiles.get(e).MoveToNextMap);
+					LevelComplete = true;
+					NextMap = registry.tiles.get(e).MoveToNextMap;
 				}
 			}
 		}
@@ -1148,9 +1182,9 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 		restart_game();
 	}
-	if (action == GLFW_RELEASE && key == GLFW_KEY_E) {
+	/*if (action == GLFW_RELEASE && key == GLFW_KEY_E) {
 		LevelComplete = !LevelComplete;
-	}
+	}*/
 	// referencing player
 	Player& Player = registry.players.components[0];
 	Entity& PlayerEntity = registry.players.entities[0];
