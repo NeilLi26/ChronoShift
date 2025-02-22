@@ -17,7 +17,7 @@
 - Two Linear interpolation function defined to take in two values, and lerp between them.
 -  - [Code][(https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/006305ad3f1491a76ed593cee9a2e08429a540bc/src/common.cpp#L60-L70)
 - Linear interpolation functions are used to lerp between the vignette zoom in location and the vignette zoom in size when you complete a level.
-- -[Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/006305ad3f1491a76ed593cee9a2e08429a540bc/src/world_system.cpp#L854-L893)
+- - [Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/006305ad3f1491a76ed593cee9a2e08429a540bc/src/world_system.cpp#L854-L893)
 
 **[4] Keyboard/mouse control**
 - Move left using the A key or the left arrow key
