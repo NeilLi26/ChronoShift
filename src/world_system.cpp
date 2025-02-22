@@ -998,141 +998,162 @@ void WorldSystem::handle_collisions() {
 			registry.GlobalWorldCheck.components[0].InFuture == registry.FutureWorldElements.has(e)) {
 			Movement& movement = registry.movements.get(other);
 			if (registry.tiles.get(e).MoveToNextMap == -1) {
-				CollisionState& colstate = registry.collisionStates.get(other);
+				CollisionState& collisionState = registry.collisionStates.get(other);
+				Position& playerPosition = registry.positions.get(other);
+				Position& tilePosition = registry.positions.get(e);
 
 				// obstacle on bottom
-				if (registry.positions.get(other).position.y < registry.positions.get(e).position.y  &&
-					registry.positions.get(other).position.x - (abs(registry.positions.get(other).scale.x) / bb_scale) < registry.positions.get(e).position.x + (abs(registry.positions.get(e).scale.x) / bb_scale) &&
-					registry.positions.get(other).position.x + (abs(registry.positions.get(other).scale.x) / bb_scale) > registry.positions.get(e).position.x - (abs(registry.positions.get(e).scale.x) / bb_scale)) {
+				if (playerPosition.position.y < tilePosition.position.y  &&
+					playerPosition.position.x - (abs(playerPosition.scale.x) / bb_scale) < tilePosition.position.x + (abs(tilePosition.scale.x) / bb_scale) &&
+					playerPosition.position.x + (abs(playerPosition.scale.x) / bb_scale) > tilePosition.position.x - (abs(tilePosition.scale.x) / bb_scale)) {
 					// falling
 					if (movement.velocity.y > 0) {
 						movement.velocity.y = 0;
 					}
-					colstate.bot = true;
-
-					if (registry.players.has(other))
-					{
-						registry.players.get(other).isOnGround = true;
-					}
+					collisionState.bot = true;
+					registry.players.get(other).isOnGround = true;
+					playerPosition.position.y = tilePosition.position.y - abs(tilePosition.scale.y);
 				}
 				// obstacle on left
-				if (registry.positions.get(other).position.x > registry.positions.get(e).position.x &&
-					registry.positions.get(other).position.y >= registry.positions.get(e).position.y - registry.positions.get(e).scale.y / 2 &&
-					registry.positions.get(other).position.y <= registry.positions.get(e).position.y + registry.positions.get(e).scale.y / 2) {
+				if (playerPosition.position.x > tilePosition.position.x &&
+					playerPosition.position.y >= tilePosition.position.y - tilePosition.scale.y / 2 &&
+					playerPosition.position.y <= tilePosition.position.y + tilePosition.scale.y / 2) {
 					movement.velocity.x = 0;
-					colstate.left = true;
+					collisionState.left = true;
 				}
 				// obstacle on right
-				if (registry.positions.get(other).position.x < registry.positions.get(e).position.x &&
-					registry.positions.get(other).position.y >= registry.positions.get(e).position.y - registry.positions.get(e).scale.y / 2 &&
-					registry.positions.get(other).position.y <= registry.positions.get(e).position.y + registry.positions.get(e).scale.y / 2) {
+				if (playerPosition.position.x < tilePosition.position.x &&
+					playerPosition.position.y >= tilePosition.position.y - tilePosition.scale.y / 2 &&
+					playerPosition.position.y <= tilePosition.position.y + tilePosition.scale.y / 2) {
 					movement.velocity.x = 0;
-					colstate.right = true;
+					collisionState.right = true;
 				}
 				// obstacle on top
-				if (registry.positions.get(other).position.y > registry.positions.get(e).position.y &&
-					registry.positions.get(other).position.x - (abs(registry.positions.get(other).scale.x) / bb_scale) < registry.positions.get(e).position.x + (abs(registry.positions.get(e).scale.x) / bb_scale) &&
-					registry.positions.get(other).position.x + (abs(registry.positions.get(other).scale.x) / bb_scale) > registry.positions.get(e).position.x - (abs(registry.positions.get(e).scale.x) / bb_scale)) {
+				if (playerPosition.position.y > tilePosition.position.y &&
+					playerPosition.position.x - (abs(playerPosition.scale.x) / bb_scale) < tilePosition.position.x + (abs(tilePosition.scale.x) / bb_scale) &&
+					playerPosition.position.x + (abs(playerPosition.scale.x) / bb_scale) > tilePosition.position.x - (abs(tilePosition.scale.x) / bb_scale)) {
 					if (movement.velocity.y < 0) {
 						movement.velocity.y = 0;
 					}
-					colstate.top = true;
+					collisionState.top = true;
+				}
+
+				// inside obstacle
+				if (playerPosition.position.x - (abs(playerPosition.scale.x) / bb_scale) < tilePosition.position.x + (abs(tilePosition.scale.x) / bb_scale) &&
+					playerPosition.position.x + (abs(playerPosition.scale.x) / bb_scale) > tilePosition.position.x - (abs(tilePosition.scale.x) / bb_scale) &&
+					playerPosition.position.y >= tilePosition.position.y - tilePosition.scale.y / 2 &&
+					playerPosition.position.y <= tilePosition.position.y + tilePosition.scale.y / 2) {
+					movement.velocity.x = 0;
+					collisionState.left = true;
+					collisionState.right = true;
 				}
 			}
 			else {
+				Position& tilePosition = registry.positions.get(e);
+
 				// path on right side of map
-				if (registry.positions.get(e).position.x > WINDOW_WIDTH_PX * 0.9 &&
+				if (tilePosition.position.x > WINDOW_WIDTH_PX * 0.95 &&
 					movement.velocity.x > 0) {
 					LevelComplete = true;
 					NextMap = registry.tiles.get(e).MoveToNextMap;
 				}
 				// path on left side of map
-				else if (registry.positions.get(e).position.x < WINDOW_WIDTH_PX * 0.1 &&
+				else if (tilePosition.position.x < WINDOW_WIDTH_PX * 0.1 &&
 					movement.velocity.x < 0) {
 					LevelComplete = true;
 					NextMap = registry.tiles.get(e).MoveToNextMap;
 				}
 				// path on bottom side of map
-				else if (registry.positions.get(e).position.y < WINDOW_HEIGHT_PX * 0.1 &&
+				else if (tilePosition.position.y < WINDOW_HEIGHT_PX * 0.1 &&
 					movement.velocity.y < 0) {
 					LevelComplete = true;
 					NextMap = registry.tiles.get(e).MoveToNextMap;
 				}
 				// path on top side of map
-				else if (registry.positions.get(e).position.y > WINDOW_HEIGHT_PX * 0.9 &&
+				else if (tilePosition.position.y > WINDOW_HEIGHT_PX * 0.9 &&
 					movement.velocity.y > 0) {
 					LevelComplete = true;
 					NextMap = registry.tiles.get(e).MoveToNextMap;
 				}
 			}
 		}
-		if (registry.tiles.has(other) && registry.players.has(e) &&
-			// check if tileset matches timeline
-			registry.GlobalWorldCheck.components[0].InFuture == registry.FutureWorldElements.has(other)) {
-			Movement& movement = registry.movements.get(e);
-			if (registry.tiles.get(other).MoveToNextMap == -1) {
-				CollisionState& colstate = registry.collisionStates.get(e);
-				// obstacle on bottom
-				if (registry.positions.get(e).position.y < registry.positions.get(other).position.y &&
-					registry.positions.get(e).position.x - abs(registry.positions.get(e).scale.x / bb_scale) < registry.positions.get(other).position.x + abs(registry.positions.get(other).scale.x / bb_scale) &&
-					registry.positions.get(e).position.x + abs(registry.positions.get(e).scale.x / bb_scale) > registry.positions.get(other).position.x - abs(registry.positions.get(other).scale.x / bb_scale)) {
-					// falling
-					if (movement.velocity.y > 0) {
-						movement.velocity.y = 0;
-					}
-					colstate.bot = true;
-				}
-				// obstacle on left
-				if (registry.positions.get(e).position.x > registry.positions.get(other).position.x &&
-					registry.positions.get(e).position.y >= registry.positions.get(other).position.y - registry.positions.get(other).scale.y / 2 &&
-					registry.positions.get(e).position.y <= registry.positions.get(other).position.y + registry.positions.get(other).scale.y / 2) {
-					movement.velocity.x = 0;
-					colstate.left = true;
-				}
-				// obstacle on right
-				if (registry.positions.get(e).position.x < registry.positions.get(other).position.x &&
-					registry.positions.get(e).position.y >= registry.positions.get(other).position.y - registry.positions.get(other).scale.y / 2 &&
-					registry.positions.get(e).position.y <= registry.positions.get(other).position.y + registry.positions.get(other).scale.y / 2) {
-					movement.velocity.x = 0;
-					colstate.right = true;
-				}
-				// obstacle on top
-				if (registry.positions.get(e).position.y > registry.positions.get(other).position.y &&
-					registry.positions.get(e).position.x - abs(registry.positions.get(e).scale.x / bb_scale) < registry.positions.get(other).position.x + abs(registry.positions.get(other).scale.x / bb_scale) &&
-					registry.positions.get(e).position.x + abs(registry.positions.get(e).scale.x / bb_scale) > registry.positions.get(other).position.x - abs(registry.positions.get(other).scale.x / bb_scale)) {
-					if (movement.velocity.y < 0) {
-						movement.velocity.y = 0;
-					}
-					colstate.top = true;
-				}
-			}
-			else {
-				// path on right side of map
-				if (registry.positions.get(other).position.x > WINDOW_WIDTH_PX * 0.9 &&
-					movement.velocity.x > 0) {
-					LevelComplete = true;
-					NextMap = registry.tiles.get(other).MoveToNextMap;
-				}
-				// path on left side of map
-				else if (registry.positions.get(other).position.x < WINDOW_WIDTH_PX * 0.1 &&
-					movement.velocity.x < 0) {
-					LevelComplete = true;
-					NextMap = registry.tiles.get(other).MoveToNextMap;
-				}
-				// path on bottom side of map
-				else if (registry.positions.get(other).position.y < WINDOW_HEIGHT_PX * 0.1 &&
-					movement.velocity.y < 0) {
-					LevelComplete = true;
-					NextMap = registry.tiles.get(other).MoveToNextMap;
-				}
-				// path on top side of map
-				else if (registry.positions.get(other).position.y > WINDOW_HEIGHT_PX * 0.9 &&
-					movement.velocity.y > 0) {
-					LevelComplete = true;
-					NextMap = registry.tiles.get(other).MoveToNextMap;
-				}
-			}
-		}
+
+		// perhaps unnecessary to check same pair of collisions
+		// 
+		//if (registry.tiles.has(other) && registry.players.has(e) &&
+		//	// check if tileset matches timeline
+		//	registry.GlobalWorldCheck.components[0].InFuture == registry.FutureWorldElements.has(other)) {
+		//	Movement& movement = registry.movements.get(e);
+		//	if (registry.tiles.get(other).MoveToNextMap == -1) {
+		//		CollisionState& collisionState = registry.collisionStates.get(e);
+		//		Position& playerPosition = registry.positions.get(e);
+		//		Position& tilePosition = registry.positions.get(other);
+
+		//		// obstacle on bottom
+		//		if (playerPosition.position.y < tilePosition.position.y &&
+		//			playerPosition.position.x - abs(playerPosition.scale.x / bb_scale) < tilePosition.position.x + abs(tilePosition.scale.x / bb_scale) &&
+		//			playerPosition.position.x + abs(playerPosition.scale.x / bb_scale) > tilePosition.position.x - abs(tilePosition.scale.x / bb_scale)) {
+		//			// falling
+		//			if (movement.velocity.y > 0) {
+		//				movement.velocity.y = 0;
+		//			}
+		//			collisionState.bot = true;
+		//			registry.players.get(e).isOnGround = true;
+		//			playerPosition.position.y = tilePosition.position.y - abs(tilePosition.scale.y);
+		//		}
+		//		// obstacle on left
+		//		if (playerPosition.position.x > tilePosition.position.x &&
+		//			playerPosition.position.y >= tilePosition.position.y - tilePosition.scale.y / 2 &&
+		//			playerPosition.position.y <= tilePosition.position.y + tilePosition.scale.y / 2) {
+		//			movement.velocity.x = 0;
+		//			collisionState.left = true;
+		//		}
+		//		// obstacle on right
+		//		if (playerPosition.position.x < tilePosition.position.x &&
+		//			playerPosition.position.y >= tilePosition.position.y - tilePosition.scale.y / 2 &&
+		//			playerPosition.position.y <= tilePosition.position.y + tilePosition.scale.y / 2) {
+		//			movement.velocity.x = 0;
+		//			collisionState.right = true;
+		//		}
+		//		// obstacle on top
+		//		if (playerPosition.position.y > tilePosition.position.y &&
+		//			playerPosition.position.x - abs(playerPosition.scale.x / bb_scale) < tilePosition.position.x + abs(tilePosition.scale.x / bb_scale) &&
+		//			playerPosition.position.x + abs(playerPosition.scale.x / bb_scale) > tilePosition.position.x - abs(tilePosition.scale.x / bb_scale)) {
+		//			if (movement.velocity.y < 0) {
+		//				movement.velocity.y = 0;
+		//			}
+		//			collisionState.top = true;
+		//		}
+		//	}
+		//	else {
+		//		Position& tilePosition = registry.positions.get(other);
+
+		//		// path on right side of map
+		//		if (tilePosition.position.x > WINDOW_WIDTH_PX * 0.95 &&
+		//			movement.velocity.x > 0) {
+		//			LevelComplete = true;
+		//			NextMap = (registry.tiles.get(other).MoveToNextMap);
+		//		}
+		//		// path on left side of map
+		//		else if (tilePosition.position.x < WINDOW_WIDTH_PX * 0.1 &&
+		//			movement.velocity.x < 0) {
+		//			LevelComplete = true;
+		//			NextMap = (registry.tiles.get(other).MoveToNextMap);
+		//		}
+		//		// path on bottom side of map
+		//		else if (tilePosition.position.y < WINDOW_HEIGHT_PX * 0.1 &&
+		//			movement.velocity.y < 0) {
+		//			LevelComplete = true;
+		//			NextMap = (registry.tiles.get(other).MoveToNextMap);
+		//		}
+		//		// path on top side of map
+		//		else if (tilePosition.position.y > WINDOW_HEIGHT_PX * 0.9 &&
+		//			movement.velocity.y > 0) {
+		//			LevelComplete = true;
+		//			NextMap = (registry.tiles.get(other).MoveToNextMap);
+		//		}
+		//	}
+		//}
 	}
 
 	// get rid of all entities marked for deletion
