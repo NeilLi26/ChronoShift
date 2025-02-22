@@ -842,7 +842,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		{
 			// add time to shifting
 			screen.CurrShiftTime_MS += elapsed_ms_since_last_update;
-			// linearly interpolate shift effect amount
+			//M1 interpolation implementation
 			screen.shiftamount = LerpFloat(1.0f, 0.0f, screen.CurrShiftTime_MS, screen.MaxShiftTime_MS);
 		}
 		else
@@ -872,6 +872,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			// iris zoom effect on completing a level
 			screen.Curr_Vignette_Time += elapsed_ms_since_last_update;
 			registry.lightUps.components[0].LightupAmount = 1.0f;
+			//M1 interpolation implementation
 			screen.vignetteScale = LerpFloat(-1.5f, 1.0f, screen.Curr_Vignette_Time, screen.Max_Vignette_Time);
 			screen.vignetteCenter = LerpVec3(vec3(WINDOW_WIDTH_PX / 2.0f, WINDOW_HEIGHT_PX / 2.0f, 1.0f),
 				vec3(PlayerPosition.position.x + (Player_BB_HEIGHT * 0.5f), PlayerPosition.position.y + (Player_BB_HEIGHT * 0.5f), 1.0f), screen.Curr_Vignette_Time, screen.Max_Vignette_Time);
@@ -890,6 +891,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		{
 			// iris zoom effect on completing a level
 			screen.Curr_Vignette_Time -= elapsed_ms_since_last_update;
+			//M1 interpolation implementation
 			screen.vignetteScale = LerpFloat(-1.5f, 1.0f, screen.Curr_Vignette_Time, screen.Max_Vignette_Time);
 			screen.vignetteCenter = LerpVec3(vec3(WINDOW_WIDTH_PX / 2.0f, WINDOW_HEIGHT_PX / 2.0f, 1.0f),
 				vec3(PlayerPosition.position.x + (Player_BB_HEIGHT * 0.5f), PlayerPosition.position.y + (Player_BB_HEIGHT * 0.5f), 1.0f), screen.Curr_Vignette_Time, screen.Max_Vignette_Time);
