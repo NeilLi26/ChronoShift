@@ -1039,8 +1039,8 @@ void WorldSystem::handle_collisions() {
 				}
 
 				// inside obstacle
-				if (playerPosition.position.x - (abs(playerPosition.scale.x) / bb_scale) < tilePosition.position.x + (abs(tilePosition.scale.x) / 2) &&
-					playerPosition.position.x + (abs(playerPosition.scale.x) / bb_scale) > tilePosition.position.x - (abs(tilePosition.scale.x) / 2) &&
+				if (playerPosition.position.x - (abs(playerPosition.scale.x) / bb_scale) < tilePosition.position.x + (abs(tilePosition.scale.x) / bb_scale) &&
+					playerPosition.position.x + (abs(playerPosition.scale.x) / bb_scale) > tilePosition.position.x - (abs(tilePosition.scale.x) / bb_scale) &&
 					playerPosition.position.y >= tilePosition.position.y - tilePosition.scale.y / 2 &&
 					playerPosition.position.y <= tilePosition.position.y + tilePosition.scale.y / 2) {
 					movement.velocity.x = 0;
@@ -1131,22 +1131,26 @@ void WorldSystem::handle_collisions() {
 		//		// path on right side of map
 		//		if (tilePosition.position.x > WINDOW_WIDTH_PX * 0.95 &&
 		//			movement.velocity.x > 0) {
-		//			load_map(registry.tiles.get(other).MoveToNextMap);
+		//			LevelComplete = true;
+		//			NextMap = (registry.tiles.get(other).MoveToNextMap);
 		//		}
 		//		// path on left side of map
 		//		else if (tilePosition.position.x < WINDOW_WIDTH_PX * 0.1 &&
 		//			movement.velocity.x < 0) {
-		//			load_map(registry.tiles.get(other).MoveToNextMap);
+		//			LevelComplete = true;
+		//			NextMap = (registry.tiles.get(other).MoveToNextMap);
 		//		}
 		//		// path on bottom side of map
 		//		else if (tilePosition.position.y < WINDOW_HEIGHT_PX * 0.1 &&
 		//			movement.velocity.y < 0) {
-		//			load_map(registry.tiles.get(other).MoveToNextMap);
+		//			LevelComplete = true;
+		//			NextMap = (registry.tiles.get(other).MoveToNextMap);
 		//		}
 		//		// path on top side of map
 		//		else if (tilePosition.position.y > WINDOW_HEIGHT_PX * 0.9 &&
 		//			movement.velocity.y > 0) {
-		//			load_map(registry.tiles.get(other).MoveToNextMap);
+		//			LevelComplete = true;
+		//			NextMap = (registry.tiles.get(other).MoveToNextMap);
 		//		}
 		//	}
 		//}
