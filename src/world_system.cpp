@@ -741,7 +741,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	title_ss << "Collision State: " << state.top << ", " << state.bot << ", " << state.left << ", " << state.right
 		<< "In Future World: " << registry.GlobalWorldCheck.components[0].InFuture;
 
-
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	// Remove debug info from the last step
@@ -753,6 +752,16 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	Entity& PlayerEntity = registry.players.entities[0];
 	Movement& PlayerMovement = registry.movements.get(PlayerEntity);
 	Position& PlayerPosition = registry.positions.get(PlayerEntity);
+
+	// checking if player is falling
+	if (state.bot)
+	{
+		Player.isOnGround = true;
+	}
+	else
+	{
+		Player.isOnGround = false;
+	}
 
 	// actions to check if the player is moving
 	if (PlayerMovement.velocity.x != 0.0f)
