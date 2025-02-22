@@ -722,7 +722,6 @@ void WorldSystem::load_map(int map) {
 		default:
 			break;
 	}
-	LevelComplete = true;
 	currMap = map;
 }
 
@@ -871,6 +870,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		else
 		{
 			LevelComplete = false; // reverse the effect
+			load_map(NextMap);
 			screen.vignetteScale = 1.0f;
 			screen.vignetteCenter = vec3(PlayerPosition.position.x + (Player_BB_HEIGHT * 0.5f), PlayerPosition.position.y + (Player_BB_HEIGHT * 0.5f), 1.0f);
 		}
@@ -1043,22 +1043,26 @@ void WorldSystem::handle_collisions() {
 				// path on right side of map
 				if (registry.positions.get(e).position.x > WINDOW_WIDTH_PX * 0.9 &&
 					movement.velocity.x > 0) {
-					load_map(registry.tiles.get(e).MoveToNextMap);
+					LevelComplete = true;
+					NextMap = registry.tiles.get(e).MoveToNextMap;
 				}
 				// path on left side of map
 				else if (registry.positions.get(e).position.x < WINDOW_WIDTH_PX * 0.1 &&
 					movement.velocity.x < 0) {
-					load_map(registry.tiles.get(e).MoveToNextMap);
+					LevelComplete = true;
+					NextMap = registry.tiles.get(e).MoveToNextMap;
 				}
 				// path on bottom side of map
 				else if (registry.positions.get(e).position.y < WINDOW_HEIGHT_PX * 0.1 &&
 					movement.velocity.y < 0) {
-					load_map(registry.tiles.get(e).MoveToNextMap);
+					LevelComplete = true;
+					NextMap = registry.tiles.get(e).MoveToNextMap;
 				}
 				// path on top side of map
 				else if (registry.positions.get(e).position.y > WINDOW_HEIGHT_PX * 0.9 &&
 					movement.velocity.y > 0) {
-					load_map(registry.tiles.get(e).MoveToNextMap);
+					LevelComplete = true;
+					NextMap = registry.tiles.get(e).MoveToNextMap;
 				}
 			}
 		}
@@ -1106,22 +1110,26 @@ void WorldSystem::handle_collisions() {
 				// path on right side of map
 				if (registry.positions.get(other).position.x > WINDOW_WIDTH_PX * 0.9 &&
 					movement.velocity.x > 0) {
-					load_map(registry.tiles.get(other).MoveToNextMap);
+					LevelComplete = true;
+					NextMap = registry.tiles.get(other).MoveToNextMap;
 				}
 				// path on left side of map
 				else if (registry.positions.get(other).position.x < WINDOW_WIDTH_PX * 0.1 &&
 					movement.velocity.x < 0) {
-					load_map(registry.tiles.get(other).MoveToNextMap);
+					LevelComplete = true;
+					NextMap = registry.tiles.get(other).MoveToNextMap;
 				}
 				// path on bottom side of map
 				else if (registry.positions.get(other).position.y < WINDOW_HEIGHT_PX * 0.1 &&
 					movement.velocity.y < 0) {
-					load_map(registry.tiles.get(other).MoveToNextMap);
+					LevelComplete = true;
+					NextMap = registry.tiles.get(other).MoveToNextMap;
 				}
 				// path on top side of map
 				else if (registry.positions.get(other).position.y > WINDOW_HEIGHT_PX * 0.9 &&
 					movement.velocity.y > 0) {
-					load_map(registry.tiles.get(other).MoveToNextMap);
+					LevelComplete = true;
+					NextMap = registry.tiles.get(other).MoveToNextMap;
 				}
 			}
 		}
@@ -1157,9 +1165,9 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 		restart_game();
 	}
-	if (action == GLFW_RELEASE && key == GLFW_KEY_E) {
+	/*if (action == GLFW_RELEASE && key == GLFW_KEY_E) {
 		LevelComplete = !LevelComplete;
-	}
+	}*/
 	// referencing player
 	Player& Player = registry.players.components[0];
 	Entity& PlayerEntity = registry.players.entities[0];
