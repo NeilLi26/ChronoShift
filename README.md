@@ -1,5 +1,12 @@
 # team-02
 
+# How to play game
+- Use WASD, or arrow keys to move
+- W, Up arrow key, or SPACE to jump
+- Left-Shift to switch worlds
+- Goal of game is to go through the different maps and make it to the end of the level
+
+# Milestone 1:
 ## Required Elements:
 **[1] Textured geometry**
 - Player character is rendered as a textured geometry
@@ -23,6 +30,7 @@
 - Move left using the A key or the left arrow key
 - Move right using the D key or the right arrow key
 - Jump using the W key, the up arrow key, or SPACE
+- Switch worlds using Left-Shift
 - [Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/28edb8f70d6f0167e448384486ef4d1b36796b7d/src/world_system.cpp#L337-L439)
 
 **[5] Random/coded action**
