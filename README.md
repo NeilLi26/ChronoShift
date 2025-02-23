@@ -1,6 +1,24 @@
 # team-02
 
 ## Required Elements:
+**[1] Textured geometry**
+- Player character is rendered as a textured geometry
+- Texture is read and loaded in [Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/2ee8be3b8a98b65902322eb60e8245c2147880e7/src/render_system_init.cpp#L66-L92)
+- Texture is binded to the shaders in [Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/2ee8be3b8a98b65902322eb60e8245c2147880e7/src/render_system.cpp#L167-L170)
+- Rendered using the shaders `textured.fs.glsl` and `textured.vs.glsl`
+
+**[2] Basic 2D transformations**
+- The player character entity can move around (translation)
+- The tile entities can be placed at set location (translation)
+- The player character and tile sizes are based on specified size (scale)
+- [Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/2ee8be3b8a98b65902322eb60e8245c2147880e7/src/render_system.cpp#L104-L107)
+
+**[3] Key-frame/state interpolation**
+- Two Linear interpolation function defined to take in two values, and lerp between them.
+-  - [Code][(https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/006305ad3f1491a76ed593cee9a2e08429a540bc/src/common.cpp#L60-L70)
+- Linear interpolation functions are used to lerp between the vignette zoom in location and the vignette zoom in size when you complete a level.
+- - [Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/006305ad3f1491a76ed593cee9a2e08429a540bc/src/world_system.cpp#L854-L893)
+
 **[4] Keyboard/mouse control**
 - Move left using the A key or the left arrow key
 - Move right using the D key or the right arrow key
@@ -12,6 +30,10 @@
 - Moving platform added to `MAP0-LEVEL-04`
 - [Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/fe93f4d5e2c1519d44e3f6f404f7c60f183f69d6/src/world_system.cpp#L900-L920)
 
+**[6] Well-defined game-space boundaries**
+- Player won't walk off the screen or fall through the level
+- [Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/ba5c9fe2c292d079fcebb1cdb0c4d7085b93d3b4/src/physics_system.cpp#L89-L107)
+
 ## Creative Elements:
 Basic Features:
 
@@ -21,7 +43,7 @@ Basic Features:
   
 **2. Simple Rendering Effects**
 - Added a [chromatic abberation effect](https://en.wikipedia.org/wiki/Chromatic_aberration) for whenever a player shifts between the past world and the future world.
-- Implementation is found in the new `WorldShift` function in the vignette.fs.glsl
+- Implementation is found in the new `WorldShift` function in the [vignette.fs.glsl](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/2ee8be3b8a98b65902322eb60e8245c2147880e7/shaders/vignette.fs.glsl#L26-L34)
 
 ## Do Not Grade: ##
 We have implemented a basic particle system so far, but we do not wish to have it graded yet for this milestone.
