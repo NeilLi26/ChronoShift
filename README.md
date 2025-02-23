@@ -48,6 +48,23 @@
 - [Detection Code] https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/f2b0a3c1f1e51c047faf5b53457c137ce0bf6979/src/physics_system.cpp#L16-L30
 - [Resolution Code] https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/f2b0a3c1f1e51c047faf5b53457c137ce0bf6979/src/world_system.cpp#L981-L1178
 
+**[8] Stable frame rate and minimal game lag.**
+- Tests were conducted on different system settings on RenderDoc.
+- 144 fps on max local system settings (using gpu, allowing full clock speed of cpu) (capped by vsync) with no drops in frame rate
+- 30 fps on minimum local system settings (no gpu, battery eco–mode) with no drops in frame rate
+
+**[9]	No crashes, glitches, or unpredictable behaviour.**
+- a part of our bug reporting and fixing efforts, for more details check: team-02/docs/bug-report.xlsx
+
+**[10]	Test plan - a list of player or game actions and their excepted outcomes.**
+- found in: team-02/docs/test-plan.docx
+
+**[11] Bug list (preliminary) - Google Sheets or Microsoft Excel spreadsheet.**
+- found in: team-02/docs/bug-report.xlsx
+
+**[12] Demonstration video (3 min. max) showcasing assignment required and creative features.**
+-
+
 ## Creative Elements:
 Basic Features:
 
