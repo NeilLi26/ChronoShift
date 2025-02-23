@@ -34,6 +34,12 @@
 - Player won't walk off the screen or fall through the level
 - [Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/ba5c9fe2c292d079fcebb1cdb0c4d7085b93d3b4/src/physics_system.cpp#L89-L107)
 
+**[7] Simple collision detection & resolution (e.g. between square sprites)**
+- Player stays on ground and platforms
+- Player stops moving when colliding with obstacles
+- [Detection Code] https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/f2b0a3c1f1e51c047faf5b53457c137ce0bf6979/src/physics_system.cpp#L16-L30
+- [Resolution Code] https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/f2b0a3c1f1e51c047faf5b53457c137ce0bf6979/src/world_system.cpp#L981-L1178
+
 ## Creative Elements:
 Basic Features:
 
