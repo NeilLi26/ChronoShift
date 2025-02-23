@@ -32,7 +32,7 @@
 
 **[6] Well-defined game-space boundaries**
 - Player won't walk off the screen or fall through the level
-- [Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/e3642b8d7b7e774f97393942ff69cc1475db0de5/src/physics_system.cpp#L89-L108)
+- [Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/ba5c9fe2c292d079fcebb1cdb0c4d7085b93d3b4/src/physics_system.cpp#L89-L107)
 
 ## Creative Elements:
 Basic Features:
