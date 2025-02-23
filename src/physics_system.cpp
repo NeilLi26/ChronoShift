@@ -98,8 +98,7 @@ void PhysicsSystem::step(float elapsed_ms)
 	if (playerPosition.position.y < Player_BB_HEIGHT / 2) {
 		playerPosition.position.y = Player_BB_HEIGHT / 2;
 	}
-	// TODO M1: player has reached the floor, reset jump
-	// TODO M1: will need to reset jump based on collisions instead of this
+	// player has reached the floor, reset jump
 	if (playerPosition.position.y > (WINDOW_HEIGHT_PX - Player_BB_HEIGHT / 2)) {
 		playerPosition.position.y = (WINDOW_HEIGHT_PX - Player_BB_HEIGHT / 2);
 		registry.players.get(PlayerEntity).isOnGround = true;
