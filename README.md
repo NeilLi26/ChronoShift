@@ -30,6 +30,10 @@
 - Moving platform added to `MAP0-LEVEL-04`
 - [Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/fe93f4d5e2c1519d44e3f6f404f7c60f183f69d6/src/world_system.cpp#L900-L920)
 
+**[6] Well-defined game-space boundaries**
+- Player won't walk off the screen or fall through the level
+- [Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/e3642b8d7b7e774f97393942ff69cc1475db0de5/src/physics_system.cpp#L89-L108)
+
 ## Creative Elements:
 Basic Features:
 
