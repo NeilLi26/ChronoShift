@@ -63,7 +63,7 @@
 - found in: team-02/docs/bug-report.xlsx
 
 **[12] Demonstration video (3 min. max) showcasing assignment required and creative features.**
--
+- Uploaded mp4 to canvas
 
 ## Creative Elements:
 Basic Features:
