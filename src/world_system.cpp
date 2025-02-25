@@ -1281,7 +1281,7 @@ void WorldSystem::handleInputBuffer() {
 		// jump
 		if (state
 			&& (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)
-			&& CollisionState.bot && !CollisionState.top) {
+			&& CollisionState.bot && !CollisionState.top && !Player.stuckInWall) {
 			PlayerMotion.velocity.y = JUMP_STRENGTH;
 			Player.isOnGround = false;
 			CollisionState.bot = false;

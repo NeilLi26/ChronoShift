@@ -33,7 +33,7 @@ inline std::string mesh_path(const std::string& name) {return data_path() + "/me
 //
 // game constants
 //
-const float WINDOW_SCALE_PX = 1.0f;
+const float WINDOW_SCALE_PX = 1.5f;
 const int WINDOW_WIDTH_PX = 840 * WINDOW_SCALE_PX;
 const int WINDOW_HEIGHT_PX = 600 * WINDOW_SCALE_PX;
 
