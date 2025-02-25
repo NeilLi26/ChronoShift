@@ -79,7 +79,7 @@ const float Projectile_BB_RAD = (float)GRID_CELL_WIDTH_PX / 2.0f;
 
 // gravity and jump strength
 const float GRAVITY = 1098.0f;
-const float JUMP_STRENGTH = -550.0f;
+const float JUMP_STRENGTH = -400.0f;
 
 // particles
 constexpr int MaxParticles = 1000;

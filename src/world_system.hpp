@@ -29,6 +29,9 @@ public:
 	// call to close the window
 	void close_window();
 
+	// removes all current tiles and loads the specified map
+	void load_map(int map);
+
 	// starts the game
 	void init(RenderSystem* renderer);
 
@@ -75,6 +78,9 @@ private:
 	// Number of invaders stopped by the towers, displayed in the window title
 	unsigned int points;
 
+	// timer that keeps track of accumulated time for moving platforms
+	float platform_timer;
+
 	int numGridsVertical = (int)((WINDOW_HEIGHT_PX - GRID_CELL_HEIGHT_PX) / GRID_CELL_HEIGHT_PX);
 	int numGridsHorizontal = (int)((WINDOW_WIDTH_PX - GRID_CELL_WIDTH_PX) / GRID_CELL_WIDTH_PX);
 	// Game state
@@ -86,6 +92,7 @@ private:
 	// grid
 	std::vector<Entity> grid_lines;
 	std::vector<Entity> TileMap;
+	int currMap = 0;
 
 	// music references
 	Mix_Music* background_music;
@@ -99,6 +106,13 @@ private:
 	// Enemy Spawning
 	int CurrWeightSum = 0;
 
+	// next map loading
+	bool bShouldLoadNextMap = false;
+	int NextMap = -1;
+
 	// helper functions
 	void handleInputBuffer();
+
+	// updates moving platforms
+	void updateMovingPlatforms(float elapsed_ms_since_last_update);
 };

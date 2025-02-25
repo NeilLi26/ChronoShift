@@ -32,8 +32,7 @@ Entity createGridLine(vec2 start_pos, vec2 end_pos)
 
 	return entity;
 }
-
-Entity CreateTile(vec2 position, bool collideAble, bool bIsFuture)
+Entity CreateTile(vec2 position, bool collideAble, bool bIsFuture, int moveToNextMap, bool isMoving)
 {
 	auto entity = Entity();
 
@@ -41,6 +40,7 @@ Entity CreateTile(vec2 position, bool collideAble, bool bIsFuture)
 	// Done
 	Tile& t = registry.tiles.emplace(entity);
 	t.Collidable = collideAble;
+	t.MoveToNextMap = moveToNextMap;
 	vec3& color = registry.colors.emplace(entity);
 
 	if (collideAble)
@@ -50,15 +50,17 @@ Entity CreateTile(vec2 position, bool collideAble, bool bIsFuture)
 		transform.position = position;
 		transform.scale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX });
 
-		// re-use the "DEBUG_LINE" renderRequest
-		registry.TileRenderRequests.insert(
-			entity,
-			{
-				TEXTURE_ASSET_ID::TEXTURE_COUNT,
-				EFFECT_ASSET_ID::EGG,
-				GEOMETRY_BUFFER_ID::DEBUG_LINE
-			}
-		);
+		if (moveToNextMap == -1) {
+			// re-use the "DEBUG_LINE" renderRequest
+			registry.TileRenderRequests.insert(
+				entity,
+				{
+					TEXTURE_ASSET_ID::TEXTURE_COUNT,
+					EFFECT_ASSET_ID::EGG,
+					GEOMETRY_BUFFER_ID::DEBUG_LINE
+				}
+			);
+		}
 
 	}
 
@@ -72,6 +74,14 @@ Entity CreateTile(vec2 position, bool collideAble, bool bIsFuture)
 	{
 		color = vec3(0.2f, 0.2f, 1.0f);
 		registry.PastWorldElements.emplace(entity);
+	}
+
+	// M1: moving platform logic
+	t.isMoving = isMoving;
+	if (t.isMoving) {
+		t.startPos = position;
+		t.endPos = { position.x + (GRID_CELL_WIDTH_PX * 3), position.y };  // moves 3 tiles right
+		registry.movingPlatforms.emplace(entity);
 	}
 
 	return entity;

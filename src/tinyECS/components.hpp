@@ -50,7 +50,7 @@ struct ScreenState
 	float vignetteScale = 0.0f;
 	vec3 vignetteCenter = vec3(0.0f, 0.0f, 1.0f);
 	float Curr_Vignette_Time = 0.0f;
-	float Max_Vignette_Time = 2000.0f;
+	float Max_Vignette_Time = 550.0f;
 	float shiftamount = 0.0f;
 	float CurrShiftTime_MS = 0.0f;
 	float MaxShiftTime_MS = 150.0f;
@@ -204,8 +204,14 @@ struct Tile
 {
 	TEXTURE_ASSET_ID TileGraphics;
 	bool Collidable;
+	int MoveToNextMap = -1;
 	int GridX;
 	int GridY;
+
+	// M1: moving platform properties
+	bool isMoving = false;
+	vec2 startPos;
+	vec2 endPos;
 };
 
 struct FutureWorld
