@@ -54,6 +54,7 @@ struct ScreenState
 	float shiftamount = 0.0f;
 	float CurrShiftTime_MS = 0.0f;
 	float MaxShiftTime_MS = 150.0f;
+	bool stuckInWall = false;
 };
 
 // A struct to refer to debugging graphics in the ECS
@@ -198,6 +199,7 @@ struct Player
 	float acceleration;
 	float maxSpeed;
 	bool isOnGround = false;
+	bool stuckInWall = false;
 };
 
 struct Tile

@@ -37,7 +37,8 @@ void handleGravity(float step_seconds) {
 			Position& position = registry.positions.get(gravityEntity);
 			Movement& movement = registry.movements.get(gravityEntity);
 			// is the player in the air?
-			if (registry.players.has(gravityEntity) && !registry.collisionStates.get(gravityEntity).bot) {
+			if (registry.players.has(gravityEntity) && !registry.collisionStates.get(gravityEntity).bot && !(registry.collisionStates.get(gravityEntity).left && registry.collisionStates.get(gravityEntity).right)) 
+			{
 				movement.velocity.y += GRAVITY * step_seconds;
 			}
 		}
