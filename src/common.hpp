@@ -33,12 +33,13 @@ inline std::string mesh_path(const std::string& name) {return data_path() + "/me
 //
 // game constants
 //
-const int WINDOW_WIDTH_PX = 840;
-const int WINDOW_HEIGHT_PX = 600;
+const float WINDOW_SCALE_PX = 1.0f;
+const int WINDOW_WIDTH_PX = 840 * WINDOW_SCALE_PX;
+const int WINDOW_HEIGHT_PX = 600 * WINDOW_SCALE_PX;
 
-const int GRID_CELL_WIDTH_PX = 60;
-const int GRID_CELL_HEIGHT_PX = 60;
-const int GRID_LINE_WIDTH_PX = 2;
+const int GRID_CELL_WIDTH_PX = 60 * WINDOW_SCALE_PX;
+const int GRID_CELL_HEIGHT_PX = 60 * WINDOW_SCALE_PX;
+const int GRID_LINE_WIDTH_PX = 2 * WINDOW_SCALE_PX;
 
 const int NUM_GRIDS_HORIZONTAL = WINDOW_WIDTH_PX / GRID_CELL_WIDTH_PX;
 const int NUM_GRIDS_VERTICAL = WINDOW_HEIGHT_PX / GRID_CELL_HEIGHT_PX;
@@ -78,8 +79,8 @@ const int TOTAL_ANIM_CYCLE_TIME = FRAME_DURATION * NUM_FRAMES;
 const float Projectile_BB_RAD = (float)GRID_CELL_WIDTH_PX / 2.0f;
 
 // gravity and jump strength
-const float GRAVITY = 1098.0f;
-const float JUMP_STRENGTH = -400.0f;
+const float GRAVITY = 1098.0f * WINDOW_SCALE_PX;
+const float JUMP_STRENGTH = -400.0f * WINDOW_SCALE_PX;
 
 // particles
 constexpr int MaxParticles = 1000;

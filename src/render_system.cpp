@@ -377,10 +377,14 @@ void RenderSystem::drawToScreen()
 	glUniform1f(VignetteScaleLoc, screen.vignetteScale);
 	gl_has_errors();
 
+	unsigned int StuckInWallLoc = glGetUniformLocation(vignette_program, "StuckInWall");
+	glUniform1i(StuckInWallLoc, screen.stuckInWall);
+	gl_has_errors();
+	
 	unsigned int ShiftEffectEnabledLoc = glGetUniformLocation(vignette_program, "enableShiftEffect");
 	glUniform1f(ShiftEffectEnabledLoc, screen.shiftamount);
 	gl_has_errors();
-	
+
 	// Set the vertex position and vertex texture coordinates (both stored in the
 	// same VBO)
 	GLint in_position_loc = glGetAttribLocation(vignette_program, "in_position");

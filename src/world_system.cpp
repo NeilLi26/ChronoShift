@@ -739,7 +739,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// debug info
 	const auto& state = registry.collisionStates.get(registry.players.entities[0]);
 	title_ss << "Collision State: " << state.top << ", " << state.bot << ", " << state.left << ", " << state.right
-		<< "In Future World: " << registry.GlobalWorldCheck.components[0].InFuture;
+		<< "   In Future World: " << registry.GlobalWorldCheck.components[0].InFuture << "   FPS: " << (int) (1000.0f / elapsed_ms_since_last_update);
 
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
@@ -761,6 +761,15 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	else
 	{
 		Player.isOnGround = false;
+	}
+
+	if (state.left && state.right)
+	{
+		Player.stuckInWall = true;
+	}
+	else
+	{
+		Player.stuckInWall = false;
 	}
 
 	// actions to check if the player is moving
@@ -834,6 +843,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 	}
 	ScreenState& screen = registry.screenStates.components[0];
+	screen.stuckInWall = Player.stuckInWall;
 
 	// shifting logic
 	if (Shifting)
@@ -1233,7 +1243,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	// M1: jump with space/w/up
-	if (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP) {
+	if (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP && !Player.stuckInWall) {
 		if (action == GLFW_PRESS) {
 			inputBuffer[key] = true;
 		}

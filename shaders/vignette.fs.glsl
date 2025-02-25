@@ -5,10 +5,30 @@ uniform float vignette_scale;
 uniform float enableVignette = 0.0f;
 uniform float enableShiftEffect = 0.0f;
 uniform vec2 ZoomLocation;
+uniform bool StuckInWall = false;
 
 in vec2 texcoord;
 
 layout(location = 0) out vec4 color;
+
+const int indexMatrix4x4[16] = int[](0,  8,  2,  10,
+                                     12, 4,  14, 6,
+                                     3,  11, 1,  9,
+                                     15, 7,  13, 5);
+
+float indexValue() {
+    int x = int(mod(gl_FragCoord.x * 0.75, 4));
+    int y = int(mod(gl_FragCoord.y * 0.75, 4));
+    return indexMatrix4x4[(x + y * 4)] / 16.0;
+}
+
+float dither(float color) {
+    float closestColor = (color < 0.5) ? 0 : 1;
+    float secondClosestColor = 1 - closestColor;
+    float d = indexValue();
+    float distance = abs(closestColor - color);
+    return (distance < d) ? closestColor : secondClosestColor;
+}
 
 vec4 vignetteZoomIn(vec4 in_color)
 {
@@ -38,4 +58,5 @@ void main()
     vec4 in_color = texture(screen_texture, texcoord);
 	color = WorldShift(color);
 	color = vignetteZoomIn(color);
+	color = StuckInWall ? vec4(vec3(dither((color.r + color.g + color.b) / 3.0)), color.a) : color;
 }
