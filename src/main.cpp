@@ -55,6 +55,7 @@ int main()
 		float elapsed_ms =
 			(float)(std::chrono::duration_cast<std::chrono::microseconds>(now - t)).count() / 1000;
 		t = now;
+		GAME_SCREEN_ID game_screen = world_system.get_game_screen();
 
 		// CK: be mindful of the order of your systems and rearrange this list only if necessary
 		physics_system.step(elapsed_ms);
@@ -64,7 +65,7 @@ int main()
 		
 		particle_system.step(elapsed_ms);
 
-		renderer_system.draw();
+		renderer_system.draw(game_screen);
 	}
 
 	return EXIT_SUCCESS;

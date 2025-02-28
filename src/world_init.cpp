@@ -32,7 +32,7 @@ Entity createGridLine(vec2 start_pos, vec2 end_pos)
 
 	return entity;
 }
-Entity CreateTile(vec2 position, bool collideAble, bool bIsFuture, int moveToNextMap, bool isMoving)
+Entity CreateTile(vec2 position, vec2 exitlocation, vec2 starPos, vec2 endPos, bool collideAble, bool bIsFuture, int moveToNextMap, bool isMoving)
 {
 	auto entity = Entity();
 
@@ -40,8 +40,14 @@ Entity CreateTile(vec2 position, bool collideAble, bool bIsFuture, int moveToNex
 	// Done
 	Tile& t = registry.tiles.emplace(entity);
 	t.Collidable = collideAble;
-	t.MoveToNextMap = moveToNextMap;
 	vec3& color = registry.colors.emplace(entity);
+
+	if (moveToNextMap != -1)
+	{
+		ExitTile& exit = registry.exitTiles.emplace(entity);
+		exit.MoveToNextMap = moveToNextMap;
+		exit.outPos = exitlocation;
+	}
 
 	if (collideAble)
 	{
@@ -79,10 +85,37 @@ Entity CreateTile(vec2 position, bool collideAble, bool bIsFuture, int moveToNex
 	// M1: moving platform logic
 	t.isMoving = isMoving;
 	if (t.isMoving) {
-		t.startPos = position;
-		t.endPos = { position.x + (GRID_CELL_WIDTH_PX * 3), position.y };  // moves 3 tiles right
+		t.startPos = starPos;
+		t.endPos = endPos;  // moves 3 tiles right
 		registry.movingPlatforms.emplace(entity);
 	}
+
+	return entity;
+}
+
+Entity CreateSelectableTile(vec2 position, vec3 InColor, SELECT_TILE_ID select_id)
+{
+	auto entity = Entity();
+
+	vec3& color = registry.colors.emplace(entity);
+	color = InColor;
+
+	auto& transform = registry.positions.emplace(entity);
+	transform.angle = 0.f;
+	transform.position = position;
+	transform.scale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX });
+
+	Selectable& s = registry.selectables.emplace(entity);
+	s.tile_id = select_id;
+
+	registry.TileRenderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::TEXTURE_COUNT,
+			EFFECT_ASSET_ID::EGG,
+			GEOMETRY_BUFFER_ID::DEBUG_LINE
+		}
+	);
 
 	return entity;
 }
