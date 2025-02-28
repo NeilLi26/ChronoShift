@@ -150,8 +150,7 @@ const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 enum class SELECT_TILE_ID {
 	BASE_TILE = 0,
 	MOVING_TILE = BASE_TILE + 1,
-	STARTING_TILE = MOVING_TILE + 1,
-	END_TILE = STARTING_TILE + 1,
+	END_TILE = MOVING_TILE + 1,
 	TILE_COUNT = END_TILE + 1
 };
 const int select_count = (int)SELECT_TILE_ID::TILE_COUNT;

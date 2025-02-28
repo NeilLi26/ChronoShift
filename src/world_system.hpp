@@ -93,6 +93,8 @@ private:
 	GAME_SCREEN_ID game_screen = GAME_SCREEN_ID::PLAYING;
 	SELECT_TILE_ID SelectedTile = (SELECT_TILE_ID)select_count;
 	bool placingSecondTile = false;
+	vec2 FirstTilePos = vec2();
+	vec2 SecondTilePos = vec2();
 	vec2 NextLocation = vec2(7.5f * GRID_CELL_WIDTH_PX, 7.5f * GRID_CELL_HEIGHT_PX);
 
 	float current_speed;

@@ -1045,8 +1045,7 @@ void WorldSystem::restart_game() {
 		// TODO A2: create the selectable tiles for the tile-selector screen
 		CreateSelectableTile(vec2(0.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(1.0f, 0.2f, 0.2f), SELECT_TILE_ID::BASE_TILE);
 		CreateSelectableTile(vec2(1.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.0f, 0.2f, 1.0f), SELECT_TILE_ID::MOVING_TILE);
-		CreateSelectableTile(vec2(2.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.8f, 0.8f, 0.2f), SELECT_TILE_ID::STARTING_TILE);
-		CreateSelectableTile(vec2(3.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.0f, 0.8f, 0.8f), SELECT_TILE_ID::END_TILE);
+		CreateSelectableTile(vec2(2.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.0f, 0.8f, 0.8f), SELECT_TILE_ID::END_TILE);
 	}
 
 	// creating tile map
@@ -1297,9 +1296,10 @@ bool WorldSystem::save_level(const std::string& filename) {
 				ExitPosition = registry.exitTiles.get(e).outPos;
 				ExitWorld = registry.exitTiles.get(e).MoveToNextMap;
 			}
-			SaveFile << "tile " << p.position.x << " " << p.position.y << " " //tile position
-				<< ExitWorld << " " << ExitPosition.x << " " << ExitPosition.y << " " // if it is world transition tile
-				<< (int)t.isMoving << " " << (int)isInFuture << "\n"; // if it is moving tile
+			SaveFile << "tile " << (int)(p.position.x / GRID_CELL_WIDTH_PX) << " " << (int) (p.position.y / GRID_CELL_HEIGHT_PX) << " " //tile position
+				<< ExitWorld << " " << (int)(ExitPosition.x / GRID_CELL_WIDTH_PX) << " " << (int)(ExitPosition.y / GRID_CELL_HEIGHT_PX) << " " // if it is world transition tile
+				<< (int)t.isMoving << " " << (int)(t.startPos.x / GRID_CELL_HEIGHT_PX) << " " << (int)(t.startPos.y / GRID_CELL_HEIGHT_PX) << " " << 
+				(int)(t.endPos.x / GRID_CELL_HEIGHT_PX) << " " << (int)(t.endPos.y / GRID_CELL_HEIGHT_PX) << " " << (int)isInFuture << "\n"; // if it is moving tile
 		}
 	}
 
@@ -1333,6 +1333,10 @@ bool WorldSystem::load_level(const std::string& filename) {
 		int exit_x;
 		int exit_y;
 		bool moving;
+		int move_start_x;
+		int move_start_y;
+		int move_end_x;
+		int move_end_y;
 		bool inFuture;
 
 		while (!level_file.eof())
@@ -1347,14 +1351,23 @@ bool WorldSystem::load_level(const std::string& filename) {
 			exit_x = 0;
 			exit_y = 0;
 			moving = 0;
+			move_start_x = 0;
+			move_start_y = 0;
+			move_end_x = 0;
+			move_end_y = 0;
 			inFuture = 0;
 
 			if (line.length() > 0)
 			{
 				std::stringstream ss_line(line);
-				ss_line >> tile >> tile_x >> tile_y >> NextMap >> exit_x >> exit_y >> moving >> inFuture;
+				ss_line >> tile >> tile_x >> tile_y >> NextMap >> exit_x >> exit_y >> moving >> move_start_x >> move_start_y >> move_end_x >> move_end_y >> inFuture;
+				//ss_line >> tile >> tile_x >> tile_y >> NextMap >> exit_x >> exit_y >> moving >> inFuture;
 				//std::cout << "tile x: " << tile_x << "     tile y: " << tile_y << "     tile texture: " << tile_texture << std::endl;
-				CreateTile(vec2(tile_x, tile_y), vec2(exit_x, exit_y), vec2(), vec2(), NextMap, inFuture, NextMap, moving);
+				//CreateTile(vec2(tile_x, tile_y), vec2(exit_x, exit_y), vec2(), vec2(), NextMap, inFuture, NextMap, moving);
+				CreateTile(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX),
+					vec2((exit_x + 0.5f) * GRID_CELL_WIDTH_PX, (exit_y + 0.5f) * GRID_CELL_HEIGHT_PX),
+					vec2((move_start_x + 0.5f) * GRID_CELL_WIDTH_PX, (move_start_y + 0.5f) * GRID_CELL_HEIGHT_PX),
+					vec2((move_end_x + 0.5f) * GRID_CELL_WIDTH_PX, (move_end_y + 0.5f) * GRID_CELL_HEIGHT_PX), NextMap, inFuture, NextMap, moving);
 			}
 		}
 		level_file.close();
@@ -1613,20 +1626,32 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 			//
 			if (game_screen == GAME_SCREEN_ID::PLAYING && SelectedTile != (SELECT_TILE_ID)select_count)
 			{
-				std::cout << "spawnnig" << std::endl;
-				if (SelectedTile == (SELECT_TILE_ID::BASE_TILE))
+				if (!placingSecondTile)
 				{
-					CreateTile(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX), vec2(0, 0), vec2(0, 0), vec2(0,0), true, CurrentlyInFuture, -1, false);
+					std::cout << "spawnnig" << std::endl;
+					if (SelectedTile == (SELECT_TILE_ID::BASE_TILE))
+					{
+						CreateTile(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX), vec2(0, 0), vec2(0, 0), vec2(0, 0), true, CurrentlyInFuture, -1, false);
+					}
+					else if (SelectedTile == (SELECT_TILE_ID::MOVING_TILE) || SelectedTile == SELECT_TILE_ID::END_TILE)
+					{
+						placingSecondTile = true;
+						FirstTilePos = vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX);
+					}
 				}
-				else if (SelectedTile == (SELECT_TILE_ID::MOVING_TILE))
+				else
 				{
-					CreateTile(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX), vec2(0, 0), vec2(0, 0), vec2(0, 0), true, CurrentlyInFuture, -1, true);
+					if(SelectedTile == (SELECT_TILE_ID::MOVING_TILE))
+					{
+						placingSecondTile = false;
+						SelectedTile = (SELECT_TILE_ID)select_count;
+						CreateTile(FirstTilePos, vec2(0, 0), FirstTilePos, vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX), true, CurrentlyInFuture, -1, true);
+					} 
+					else if (SelectedTile == SELECT_TILE_ID::END_TILE)
+					{
+
+					}
 				}
-				else if (SelectedTile == SELECT_TILE_ID::END_TILE)
-				{
-					CreateTile(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX), vec2(0, 0), vec2(0, 0), vec2(0, 0), true, CurrentlyInFuture, true, false);
-				}
-				
 			}
 
 			// TODO: on the tile-selector screen:
