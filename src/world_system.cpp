@@ -790,9 +790,17 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	//title_ss << "Points: " << points;
 	// debug info
 	const auto& state = registry.collisionStates.get(registry.players.entities[0]);
-	title_ss << "Level: " << currMap << " Collision State: " << state.top << ", " << state.bot << ", " << state.left << ", " << state.right
-		<< "   In Future World: " << registry.GlobalWorldCheck.components[0].InFuture << "   FPS: " << (int) (1000.0f / elapsed_ms_since_last_update);
 
+	if (!SelectingNextWorld)
+	{
+		title_ss << "Level: " << currMap << " Collision State: " << state.top << ", " << state.bot << ", " << state.left << ", " << state.right
+			<< "   In Future World: " << registry.GlobalWorldCheck.components[0].InFuture << "   FPS: " << (int)(1000.0f / elapsed_ms_since_last_update);
+	}
+	else
+	{
+		title_ss << "Current World: " << currMap << "    Tile Exit Level: " << NextTileWorld;
+	}
+	
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	// Remove debug info from the last step
@@ -1495,6 +1503,39 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			load_level(world_level_filename);
 		}
 	}
+
+	if (SelectingNextWorld)
+	{
+		if (key == GLFW_KEY_PERIOD && action == GLFW_RELEASE)
+		{
+			NextTileWorld++;
+		}
+		else if (key == GLFW_KEY_COMMA && action == GLFW_RELEASE)
+		{
+			if (currMap > 0)
+			{
+				NextTileWorld--;
+			}
+		}
+		else if (key == GLFW_KEY_ENTER && action == GLFW_RELEASE)
+		{
+			bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
+			CreateTile(FirstTilePos, SecondTilePos, vec2(), vec2(), true, CurrentlyInFuture, NextTileWorld, false);
+			save_level(world_level_filename);
+
+			for (Entity e : registry.tiles.entities)
+			{
+				registry.remove_all_components_of(e);
+			}
+
+			CreateTile(SecondTilePos, FirstTilePos, vec2(), vec2(), true, CurrentlyInFuture, currMap, false);
+			world_level_filename = "level" + std::to_string(NextTileWorld) + ".txt";
+			save_level(world_level_filename);
+			world_level_filename = "level" + std::to_string(currMap) + ".txt";
+			load_level(world_level_filename);
+			SelectingNextWorld = false;
+		}
+	}
 }
 
 void WorldSystem::handleInputBuffer() {
@@ -1649,7 +1690,10 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 					} 
 					else if (SelectedTile == SELECT_TILE_ID::END_TILE)
 					{
-
+						NextTileWorld = currMap;
+						SelectingNextWorld = true;
+						placingSecondTile = false;
+						SecondTilePos = vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX);
 					}
 				}
 			}
@@ -1696,7 +1740,6 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 						if (!registry.selectables.has(e) && vec2((int) p.position.x / GRID_CELL_WIDTH_PX, (int)p.position.y / GRID_CELL_HEIGHT_PX) == vec2((tile_x), (tile_y)))
 						{
 							std::cout << "removing" << std::endl;
-
 							registry.remove_all_components_of(e);
 						}
 					}
