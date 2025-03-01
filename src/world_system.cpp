@@ -1148,26 +1148,31 @@ void WorldSystem::handle_collisions() {
 				}
 			}
 			else {
+				Position& playerPosition = registry.positions.get(other);
 				Position& tilePosition = registry.positions.get(e);
 
 				// path on right side of map
 				if (tilePosition.position.x > WINDOW_WIDTH_PX * 0.95 &&
-					movement.velocity.x > 0) {
+					movement.velocity.x > 0 &&
+					playerPosition.position.x > WINDOW_WIDTH_PX - GRID_CELL_WIDTH_PX * 0.25) {
 					LevelComplete = true;
 				}
 				// path on left side of map
 				else if (tilePosition.position.x < WINDOW_WIDTH_PX * 0.1 &&
-					movement.velocity.x < 0) {
+					movement.velocity.x < 0 &&
+					playerPosition.position.x < GRID_CELL_WIDTH_PX * 0.25) {
 					LevelComplete = true;
 				}
 				// path on bottom side of map
 				else if (tilePosition.position.y < WINDOW_HEIGHT_PX * 0.1 &&
-					movement.velocity.y < 0) {
+					movement.velocity.y < 0 &&
+					playerPosition.position.y < GRID_CELL_HEIGHT_PX * 0.25) {
 					LevelComplete = true;
 				}
 				// path on top side of map
 				else if (tilePosition.position.y > WINDOW_HEIGHT_PX * 0.9 &&
-					movement.velocity.y > 0) {
+					movement.velocity.y > 0 &&
+					playerPosition.position.y > GRID_CELL_HEIGHT_PX - WINDOW_HEIGHT_PX * 0.25) {
 					LevelComplete = true;
 				}
 
