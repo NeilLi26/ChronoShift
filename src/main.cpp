@@ -52,8 +52,7 @@ int main()
 
 		// calculate elapsed times in milliseconds from the previous iteration
 		auto now = Clock::now();
-		float elapsed_ms =
-			(float)(std::chrono::duration_cast<std::chrono::microseconds>(now - t)).count() / 1000;
+		float elapsed_ms = std::min((float)(std::chrono::duration_cast<std::chrono::microseconds>(now - t)).count() / 1000, 100.0f);
 		t = now;
 		GAME_SCREEN_ID game_screen = world_system.get_game_screen();
 

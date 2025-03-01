@@ -1375,7 +1375,7 @@ bool WorldSystem::load_level(const std::string& filename) {
 				CreateTile(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX),
 					vec2((exit_x + 0.5f) * GRID_CELL_WIDTH_PX, (exit_y + 0.5f) * GRID_CELL_HEIGHT_PX),
 					vec2((move_start_x + 0.5f) * GRID_CELL_WIDTH_PX, (move_start_y + 0.5f) * GRID_CELL_HEIGHT_PX),
-					vec2((move_end_x + 0.5f) * GRID_CELL_WIDTH_PX, (move_end_y + 0.5f) * GRID_CELL_HEIGHT_PX), NextMap, inFuture, NextMap, moving);
+					vec2((move_end_x + 0.5f) * GRID_CELL_WIDTH_PX, (move_end_y + 0.5f) * GRID_CELL_HEIGHT_PX), true, inFuture, NextMap, moving);
 			}
 		}
 		level_file.close();
@@ -1512,7 +1512,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 		else if (key == GLFW_KEY_COMMA && action == GLFW_RELEASE)
 		{
-			if (currMap > 0)
+			if (NextTileWorld > 0)
 			{
 				NextTileWorld--;
 			}
@@ -1521,19 +1521,9 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		{
 			bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
 			CreateTile(FirstTilePos, SecondTilePos, vec2(), vec2(), true, CurrentlyInFuture, NextTileWorld, false);
-			save_level(world_level_filename);
-
-			for (Entity e : registry.tiles.entities)
-			{
-				registry.remove_all_components_of(e);
-			}
-
-			CreateTile(SecondTilePos, FirstTilePos, vec2(), vec2(), true, CurrentlyInFuture, currMap, false);
-			world_level_filename = "level" + std::to_string(NextTileWorld) + ".txt";
-			save_level(world_level_filename);
-			world_level_filename = "level" + std::to_string(currMap) + ".txt";
-			load_level(world_level_filename);
 			SelectingNextWorld = false;
+			save_level(LevelFullPath);
+			SelectedTile = SELECT_TILE_ID::TILE_COUNT;
 		}
 	}
 }
