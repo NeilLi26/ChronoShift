@@ -1522,7 +1522,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
 			CreateTile(FirstTilePos, SecondTilePos, vec2(), vec2(), true, CurrentlyInFuture, NextTileWorld, false);
 			SelectingNextWorld = false;
-			save_level(LevelFullPath);
 			SelectedTile = SELECT_TILE_ID::TILE_COUNT;
 		}
 	}
