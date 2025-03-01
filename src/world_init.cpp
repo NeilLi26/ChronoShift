@@ -56,7 +56,7 @@ Entity CreateTile(vec2 position, vec2 exitlocation, vec2 starPos, vec2 endPos, b
 		transform.position = position;
 		transform.scale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX });
 
-		if (moveToNextMap == -1) {
+		if (1) {
 			// re-use the "DEBUG_LINE" renderRequest
 			registry.TileRenderRequests.insert(
 				entity,
@@ -82,10 +82,10 @@ Entity CreateTile(vec2 position, vec2 exitlocation, vec2 starPos, vec2 endPos, b
 		registry.PastWorldElements.emplace(entity);
 	}
 
-	/*if (moveToNextMap != -1)
+	if (moveToNextMap != -1)
 	{
 		color = vec3(0.5, 0.5, 0.5);
-	}*/
+	}
 
 	// M1: moving platform logic
 	t.isMoving = isMoving;
