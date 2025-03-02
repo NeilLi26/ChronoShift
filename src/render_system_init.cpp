@@ -59,8 +59,6 @@ bool RenderSystem::init(GLFWwindow* window_arg)
 
 	particle_position_size_data = new GLfloat[MaxParticles * 4];
 	particle_color_data = new GLfloat[MaxParticles * 4];
-	tile_position_size_data = new GLfloat[NUM_GRIDS * 4];
-	tile_render_data = new GLfloat[NUM_GRIDS * 4];
 
 	return true;
 }
@@ -240,20 +238,6 @@ void RenderSystem::initializeGlGeometryBuffers()
 	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)particle_color_id]);
 	// Initialize with empty (NULL) buffer : it will be updated later, each frame.
 	glBufferData(GL_ARRAY_BUFFER, MaxParticles * 4 * sizeof(GLfloat), NULL, GL_STREAM_DRAW);
-	gl_has_errors();
-
-	// The VBO containing the positions and sizes of the tileset
-	GEOMETRY_BUFFER_ID tile_pos_size_id = GEOMETRY_BUFFER_ID::TILE_POS_SIZE;
-	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)tile_pos_size_id]);
-	// Initialize with empty (NULL) buffer : it will be updated later, each frame.
-	glBufferData(GL_ARRAY_BUFFER, NUM_GRIDS * 4 * sizeof(GLfloat), NULL, GL_STREAM_DRAW);
-	gl_has_errors();
-
-	// The VBO containing the data of the tileset
-	GEOMETRY_BUFFER_ID tile_data_id = GEOMETRY_BUFFER_ID::TILE_DATA;
-	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)tile_data_id]);
-	// Initialize with empty (NULL) buffer : it will be updated later, each frame.
-	glBufferData(GL_ARRAY_BUFFER, NUM_GRIDS * 3 * sizeof(GLfloat), NULL, GL_STREAM_DRAW);
 	gl_has_errors();
 }
 
