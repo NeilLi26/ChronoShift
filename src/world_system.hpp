@@ -30,7 +30,7 @@ public:
 	void close_window();
 
 	// removes all current tiles and loads the specified map
-	void load_map(int map);
+	void load_map(int map, vec2 spawnLocation);
 
 	// starts the game
 	void init(RenderSystem* renderer);
@@ -46,6 +46,11 @@ public:
 
 	// should the game be over ?
 	bool is_over() const;
+	GAME_SCREEN_ID get_game_screen() { return game_screen; }
+
+	std::string world_level_filename = "level0.txt";
+	bool load_level(const std::string& filename);
+	bool save_level(const std::string& filename);
 
 private:
 
@@ -85,9 +90,24 @@ private:
 	int numGridsHorizontal = (int)((WINDOW_WIDTH_PX - GRID_CELL_WIDTH_PX) / GRID_CELL_WIDTH_PX);
 	// Game state
 	RenderSystem* renderer;
+	GAME_SCREEN_ID game_screen = GAME_SCREEN_ID::PLAYING;
+	SELECT_TILE_ID SelectedTile = (SELECT_TILE_ID)select_count;
+
+	bool placingSecondTile = false;
+	bool SelectingNextWorld = false;
+	vec2 FirstTilePos = vec2();
+	vec2 SecondTilePos = vec2();
+	int NextTileWorld = -1;
+
+	vec2 NextLocation = vec2(7.5f * GRID_CELL_WIDTH_PX, 7.5f * GRID_CELL_HEIGHT_PX);
+
 	float current_speed;
 	float time_since_last_particle = 0.0f;
 	float walking_particle_spawn_rate_ms = 200.0f;
+
+	// Save Load
+	const std::string LevelLocation = "data//levels//";
+	const std::string LevelFullPath = PROJECT_SOURCE_DIR + LevelLocation;
 
 	// grid
 	std::vector<Entity> grid_lines;

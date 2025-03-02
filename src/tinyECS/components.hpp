@@ -147,6 +147,14 @@ enum class TEXTURE_ASSET_ID {
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
+enum class SELECT_TILE_ID {
+	BASE_TILE = 0,
+	MOVING_TILE = BASE_TILE + 1,
+	END_TILE = MOVING_TILE + 1,
+	TILE_COUNT = END_TILE + 1
+};
+const int select_count = (int)SELECT_TILE_ID::TILE_COUNT;
+
 enum class EFFECT_ASSET_ID {
 	COLOURED = 0,
 	EGG = COLOURED + 1,
@@ -250,7 +258,6 @@ struct Tile
 {
 	TEXTURE_ASSET_ID TileGraphics;
 	bool Collidable;
-	int MoveToNextMap = -1;
 	int GridX;
 	int GridY;
 
@@ -258,6 +265,12 @@ struct Tile
 	bool isMoving = false;
 	vec2 startPos;
 	vec2 endPos;
+};
+
+struct ExitTile
+{
+	int MoveToNextMap = -1;
+	vec2 outPos;
 };
 
 struct FutureWorld
@@ -288,6 +301,16 @@ struct CollisionState {
 	bool bot;
 };
 
+// drawing code
+enum class GAME_SCREEN_ID {
+	PLAYING = 0,
+	TILE_SELECTOR = PLAYING + 1,
+
+	GAME_SCREEN_COUNT = TILE_SELECTOR + 1
+};
+
+struct Selectable {
+	SELECT_TILE_ID tile_id = (SELECT_TILE_ID)select_count;
 struct AABBCollider
 {
 	vec2 topLeft;

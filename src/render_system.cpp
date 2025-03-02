@@ -408,7 +408,7 @@ void RenderSystem::drawToScreen()
 
 // Render our game world
 // http://www.opengl-tutorial.org/intermediate-tutorials/tutorial-14-render-to-texture/
-void RenderSystem::draw()
+void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 {
 	// Getting size of window
 	int w, h;
@@ -439,21 +439,46 @@ void RenderSystem::draw()
 	bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
 
 	ComponentContainer<RenderRequest>& TileRenders = registry.TileRenderRequests;
-	// draw all tiles
+	//// draw all tiles
+	//for (int i = 0; i < TileRenders.size(); i++)
+	//{
+	//	const Entity& entity = TileRenders.entities[i];
+	//	if (InCurrentWorld(CurrentlyInFuture, entity))
+	//	{
+	//		// filter to entities that have a motion component
+	//		if (registry.positions.has(entity) && registry.tiles.has(entity)) {
+	//			// Note, its not very efficient to access elements indirectly via the entity
+	//			// albeit iterating through all Sprites in sequence. A good point to optimize
+	//			drawTexturedMesh(TileRenders.components[i], entity, projection_2D);
+	//		}
+	//	}
+	//	// draw grid lines separately, as they do not have motion but need to be rendered
+	//	else if (registry.gridLines.has(entity)) {
+	//		drawGridLine(entity, projection_2D);
+	//	}
+	//}
+
 	for (int i = 0; i < TileRenders.size(); i++)
 	{
 		const Entity& entity = TileRenders.entities[i];
+
 		if (InCurrentWorld(CurrentlyInFuture, entity))
 		{
-			// filter to entities that have a motion component
-			if (registry.positions.has(entity) && registry.tiles.has(entity)) {
-				// Note, its not very efficient to access elements indirectly via the entity
-				// albeit iterating through all Sprites in sequence. A good point to optimize
+			// filter to entities that have a motion component (legacy), but are not selectable
+			// A2: draw map for drawing or playing (expect selectables)
+			if (game_screen == GAME_SCREEN_ID::PLAYING
+				&& registry.positions.has(entity)
+				&& !registry.selectables.has(entity)) {
 				drawTexturedMesh(TileRenders.components[i], entity, projection_2D);
 			}
 		}
-		// draw grid lines separately, as they do not have motion but need to be rendered
-		else if (registry.gridLines.has(entity)) {
+		else if ((game_screen == GAME_SCREEN_ID::TILE_SELECTOR)
+			&& registry.positions.has(entity)
+			&& registry.selectables.has(entity)) {
+			drawTexturedMesh(TileRenders.components[i], entity, projection_2D);
+		}
+		else if (registry.gridLines.has(entity))
+		{
 			drawGridLine(entity, projection_2D);
 		}
 	}
