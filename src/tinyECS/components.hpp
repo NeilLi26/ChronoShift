@@ -268,3 +268,10 @@ enum class GAME_SCREEN_ID {
 struct Selectable {
 	SELECT_TILE_ID tile_id = (SELECT_TILE_ID)select_count;
 };
+
+struct AABBCollider
+{
+	vec2  positionOffset = { 0, 0 };
+	vec2  position = { 0, 0 };
+	vec2  scale = { 10, 10 };
+};
