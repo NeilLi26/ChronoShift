@@ -180,6 +180,47 @@ enum class PlayerState {
 	GEOMETRY_COUNT = WALKING + 1
 };
 
+enum class TILE_ID {
+	BG1 = 0,
+	BG2 = BG1 + 1,
+	FG1 = BG2 + 1,
+	FG2 = FG1 + 1,
+	FG3 = FG2 + 1,
+	FG4 = FG3 + 1,
+	FG5 = FG4 + 1,
+	BG3 = FG5 + 1,
+	BG4 = BG3 + 1,
+	BG5 = BG4 + 1,
+	FG6 = BG5 + 1,
+	FG7 = FG6 + 1,
+	FG8 = FG7 + 1,
+	FG9 = FG8 + 1,
+	FG10 = FG9 + 1,
+	BG6 = FG10 + 1,
+	BG7 = BG6 + 1,
+	BG8 = BG7 + 1,
+	FG11 = BG8 + 1,
+	FG12 = FG11 + 1,
+	FG13 = FG12 + 1,
+	FG14 = FG13 + 1,
+	FG15 = FG14 + 1,
+	BG9 = FG15 + 1,
+	BG10 = BG9 + 1,
+	BG11 = BG10 + 1,
+	PLATFORM = BG11 + 1,
+	BG12 = PLATFORM + 1,
+	BG13 = BG12 + 1,
+	BG14 = BG13 + 1,
+	FG16 = BG14 + 1,
+	FG17 = FG16 + 1,
+	FG18 = FG17 + 1,
+	RAILSEND1 = FG18 + 1,
+	RAILSEND2 = RAILSEND1 + 1,
+	RAILSEND3 = RAILSEND2 + 1,
+	TILE_COUNT = RAILSEND3 + 1,
+};
+const int tile_counts = (int)TILE_ID::TILE_COUNT;
+
 struct RenderRequest {
 	TEXTURE_ASSET_ID   used_texture  = TEXTURE_ASSET_ID::TEXTURE_COUNT;
 	EFFECT_ASSET_ID    used_effect   = EFFECT_ASSET_ID::EFFECT_COUNT;
@@ -245,4 +286,16 @@ struct CollisionState {
 	bool right;
 	bool top;
 	bool bot;
+};
+
+struct AABBCollider
+{
+	vec2 topLeft;
+	float scale;
+};
+
+struct CircleCollider
+{
+	vec2 Center;
+	float radius;
 };

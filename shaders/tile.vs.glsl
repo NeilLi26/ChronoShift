@@ -2,10 +2,10 @@
 layout (location = 0) in vec3 in_vertex;
 layout (location = 1) in vec2 in_texcoord;
 layout (location = 2) in vec4 a_position_size;
-layout (location = 3) in vec3 tile_map_data;
+layout (location = 3) in vec2 tile_map_data;
 
 out vec2 texcoord;
-out vec3 tileMapData; // column, row, world
+out vec2 tileMapData; // column, row, world
 
 // Application data
 uniform mat3 projection;
