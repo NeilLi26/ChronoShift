@@ -90,20 +90,9 @@ void PhysicsSystem::step(float elapsed_ms)
 	// Ensure player stays within window
 	Entity& PlayerEntity = registry.players.entities[0];
 	Position& playerPosition = registry.positions.get(PlayerEntity);
-	if (playerPosition.position.x < (Player_BB_WIDTH / 2)) {
-		playerPosition.position.x = Player_BB_WIDTH / 2;
-	}
-	if (playerPosition.position.x > WINDOW_WIDTH_PX - Player_BB_WIDTH / 2) {
-		playerPosition.position.x = WINDOW_WIDTH_PX - Player_BB_WIDTH / 2;
-	}
-	if (playerPosition.position.y < Player_BB_HEIGHT / 2) {
-		playerPosition.position.y = Player_BB_HEIGHT / 2;
-	}
 	// player has reached the floor, reset jump
 	if (playerPosition.position.y > (WINDOW_HEIGHT_PX - Player_BB_HEIGHT / 2)) {
-		playerPosition.position.y = (WINDOW_HEIGHT_PX - Player_BB_HEIGHT / 2);
 		registry.players.get(PlayerEntity).isOnGround = true;
 		Movement& playerMovements = registry.movements.get(PlayerEntity);
-		playerMovements.velocity.y = 0.0f;
 	}
 }

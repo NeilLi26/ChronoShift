@@ -37,6 +37,9 @@ public:
 	ComponentContainer<Gravity> gravity;
 	ComponentContainer<CollisionState> collisionStates;
 	ComponentContainer<Tile> movingPlatforms;
+	ComponentContainer<ExitTile> exitTiles;
+	// Drawing
+	ComponentContainer<Selectable> selectables;
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
@@ -66,6 +69,8 @@ public:
 		registry_list.push_back(&gravity);
 		registry_list.push_back(&collisionStates);
 		registry_list.push_back(&movingPlatforms);
+		registry_list.push_back(&exitTiles);
+		registry_list.push_back(&selectables);
 	}
 
 	void clear_all_components() {

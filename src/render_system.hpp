@@ -72,7 +72,7 @@ public:
 	~RenderSystem();
 
 	// Draw all entities
-	void draw();
+	void draw(GAME_SCREEN_ID game_screen);
 
 	bool InCurrentWorld(bool CurrentlyInFuture, const Entity& entity);
 
