@@ -4,7 +4,7 @@
 #include <iostream>
 
 // Returns the local bounding coordinates scaled by the current size of the entity
-vec2 get_bounding_box(const Position& motion)
+vec2 get_bounding_box(const AABBCollider& motion)
 {
 	// abs is to avoid negative scale due to the facing direction.
 	return { abs(motion.scale.x), abs(motion.scale.y) };
@@ -13,7 +13,7 @@ vec2 get_bounding_box(const Position& motion)
 // This is a SUPER APPROXIMATE check that puts a circle around the bounding boxes and sees
 // if the center point of either object is inside the other's bounding-box-circle. You can
 // surely implement a more accurate detection
-bool collides(const Position& position1, const Position& position2)
+bool collides(const AABBCollider& position1, const AABBCollider& position2)
 {
 	vec2 half_size1 = get_bounding_box(position1) / 2.0f;
 	vec2 half_size2 = get_bounding_box(position2) / 2.0f;
@@ -53,6 +53,7 @@ void PhysicsSystem::step(float elapsed_ms)
 	// having entities move at different speed based on the machine.
 	auto& position_registry = registry.positions;
 	auto& movement_registry = registry.movements;
+	auto& aabb_collision_registry = registry.aabbColliders;
 
 	for(uint i = 0; i< movement_registry.size(); i++)
 	{
@@ -61,21 +62,26 @@ void PhysicsSystem::step(float elapsed_ms)
 		Position& position = position_registry.get(entity);
 
 		position.position += step_seconds * movement.velocity;
+
+		if (aabb_collision_registry.has(entity))
+		{
+			aabb_collision_registry.get(entity).position = position.position;
+		}
 	}
 
 	// check for collisions between all moving entities
 	for(uint i = 0; i < movement_registry.components.size(); i++)
 	{
 		Entity entity_i = movement_registry.entities[i];
-		Position& position_i  = position_registry.get(entity_i);
+		AABBCollider& position_i = aabb_collision_registry.get(entity_i);
 		
 		// note starting j at i+1 to compare all (i,j) pairs only once (and to not compare with itself)
-		for(uint j = i+1; j < position_registry.components.size(); j++)
+		for(uint j = i+1; j < aabb_collision_registry.components.size(); j++)
 		{
-			Position& position_j = position_registry.components[j];
+			AABBCollider& position_j = aabb_collision_registry.components[j];
 			if (collides(position_i, position_j))
 			{
-				Entity entity_j = position_registry.entities[j];
+				Entity entity_j = aabb_collision_registry.entities[j];
 				// Create a collisions event
 				// We are abusing the ECS system a bit in that we potentially insert muliple collisions for the same entity
 				// CK: why the duplication, except to allow searching by entity_id

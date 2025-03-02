@@ -40,6 +40,8 @@ public:
 	ComponentContainer<ExitTile> exitTiles;
 	// Drawing
 	ComponentContainer<Selectable> selectables;
+	// colliders
+	ComponentContainer<AABBCollider> aabbColliders;
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
@@ -71,6 +73,7 @@ public:
 		registry_list.push_back(&movingPlatforms);
 		registry_list.push_back(&exitTiles);
 		registry_list.push_back(&selectables);
+		registry_list.push_back(&aabbColliders);
 	}
 
 	void clear_all_components() {

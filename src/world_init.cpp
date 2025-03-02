@@ -42,6 +42,10 @@ Entity CreateTile(vec2 position, vec2 exitlocation, vec2 starPos, vec2 endPos, b
 	t.Collidable = collideAble;
 	vec3& color = registry.colors.emplace(entity);
 
+	AABBCollider& collider = registry.aabbColliders.emplace(entity);
+	collider.position = position;
+	collider.scale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX });
+
 	if (moveToNextMap != -1)
 	{
 		ExitTile& exit = registry.exitTiles.emplace(entity);
@@ -160,6 +164,11 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 	Player& p = registry.players.emplace(entity);
 	p.maxSpeed = 200.0f;
 	p.acceleration = 30.0f;
+
+	// collision
+	AABBCollider& collider = registry.aabbColliders.emplace(entity);
+	collider.position = position;
+	collider.scale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX });
 
 	// store a reference to the potentially re-used mesh object
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
