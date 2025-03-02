@@ -82,6 +82,8 @@ public:
 
 	static inline GLfloat* particle_position_size_data;
 	static inline GLfloat* particle_color_data;
+	static inline GLfloat* tile_position_size_data;
+	static inline GLfloat* tile_render_data;
 
 private:
 	// Internal drawing functions for each entity type

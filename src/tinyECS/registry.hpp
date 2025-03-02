@@ -29,7 +29,9 @@ public:
 	ComponentContainer<LightUp> lightUps;
 	// IMPORTANT: Add any new CC's below to the registry_list
 	ComponentContainer<GridLine> gridLines;
-	ComponentContainer<Tile> tiles;
+	ComponentContainer<Tile> backGroundTiles;
+	ComponentContainer<Tile> midGroundTiles;
+	ComponentContainer<Tile> foreGroundTiles;
 	ComponentContainer<Particle> particles;
 	ComponentContainer<World> GlobalWorldCheck;
 	ComponentContainer<FutureWorld> FutureWorldElements;
@@ -62,7 +64,9 @@ public:
 		registry_list.push_back(&colors);
 		registry_list.push_back(&lightUps);
 		registry_list.push_back(&gridLines);
-		registry_list.push_back(&tiles);
+		registry_list.push_back(&backGroundTiles);
+		registry_list.push_back(&midGroundTiles);
+		registry_list.push_back(&foreGroundTiles);
 		registry_list.push_back(&GlobalWorldCheck);
 		registry_list.push_back(&FutureWorldElements);
 		registry_list.push_back(&PastWorldElements);
