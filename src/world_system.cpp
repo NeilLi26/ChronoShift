@@ -1385,6 +1385,10 @@ bool WorldSystem::load_level(const std::string& filename) {
 		}
 		level_file.close();
 
+		// hardcoded cart:
+		/*CreatePastAndFutureCarts(vec2((5 + 0.5f) * GRID_CELL_WIDTH_PX, (7 + 0.5f) * GRID_CELL_HEIGHT_PX));*/
+		CreateCart(vec2((5 + 0.5f) * GRID_CELL_WIDTH_PX, (7 + 0.5f) * GRID_CELL_HEIGHT_PX));
+
 		return true;
 	}
 	return false;

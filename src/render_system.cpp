@@ -483,6 +483,18 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 		}
 	}
 
+	ComponentContainer<RenderRequest>& CartRenders = registry.CartRenderRequests;
+	for (int i = 0; i < CartRenders.size(); i++)
+	{
+		const Entity& entity = CartRenders.entities[i];
+
+		// TODO: if current world is future, draw it at future position
+		// else draw it at currentPosition
+		if (registry.positions.has(entity) && !registry.selectables.has(entity)) {
+			drawTexturedMesh(CartRenders.components[i], entity, projection_2D);
+		}
+	}
+
 	// draw player after all tile textures
 	drawTexturedMesh(registry.PlayerRenderRequests.components[0], registry.PlayerRenderRequests.entities[0], projection_2D);
 	ComponentContainer<RenderRequest>& ParticleRenders = registry.ParticleRenderRequests;
