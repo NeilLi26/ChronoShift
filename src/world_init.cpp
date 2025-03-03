@@ -168,7 +168,8 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 	// collision
 	AABBCollider& collider = registry.aabbColliders.emplace(entity);
 	collider.position = position;
-	collider.scale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX });
+	collider.scale = vec2({ Player_BB_WIDTH, Player_BB_HEIGHT });
+	collider.positionOffset = vec2({ 0, Player_BB_HEIGHT * 0.5});
 
 	// store a reference to the potentially re-used mesh object
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
@@ -177,7 +178,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 	auto& transform = registry.positions.emplace(entity);
 	transform.angle = 0.f;
 	transform.position = position;
-	transform.scale = vec2({ Player_BB_WIDTH, Player_BB_HEIGHT });
+	transform.scale = vec2({ Player_BB_WIDTH * 2, Player_BB_HEIGHT * 2});
 
 	auto& movement = registry.movements.emplace(entity);
 	movement.velocity = {0.0f, 0.0f };

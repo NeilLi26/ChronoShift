@@ -56,7 +56,7 @@ const int INVADER_SPAWN_RATE_MS = 2 * 1000;
 const int PROJECTILE_DAMAGE = 10;
 
 // Particles
-const float PARTICLE_WIDTH = 8.0f;
+const float PARTICLE_WIDTH = 10.0f;
 const float PARTICLE_SPEED = 150.0f;
 const int NUM_PARTICLES = 20;
 
@@ -84,8 +84,6 @@ const float JUMP_STRENGTH = -400.0f * WINDOW_SCALE_PX;
 
 // particles
 constexpr int MaxParticles = 1000;
-
-
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f

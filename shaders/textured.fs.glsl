@@ -14,5 +14,5 @@ layout(location = 0) out  vec4 color;
 
 void main()
 {
-	color = vec4(fcolor, 1.0) * texture(sampler0, vec2((texcoord.x + currFrame) * frameOffset, texcoord.y));
+	color = vec4(fcolor, 1.0) * texture(sampler0, vec2((texcoord.x + currFrame) * frameOffset, texcoord.y + 0.01));
 }
