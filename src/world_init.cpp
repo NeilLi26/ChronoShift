@@ -141,32 +141,8 @@ Entity CreateCart(vec2 position)
 	color = vec3(0.5f, 0.5f, 0.5f);
 	registry.FutureWorldElements.emplace(entity);
 	registry.PastWorldElements.emplace(entity);
-
-	// future logic
-	/*if (isInFuture)
-	{
-		color = vec3(1.0f, 0.2f, 0.2f);
-		registry.FutureWorldElements.emplace(entity);
-	}
-	else
-	{
-		color = vec3(0.2f, 0.2f, 1.0f);
-		registry.PastWorldElements.emplace(entity);
-	}*/
-
 	return entity;
 }
-
-//Entity CreatePastAndFutureCarts(vec2 position) {
-//	auto& futureCart = CreateCart(position, true);
-//	auto& pastCart = CreateCart(position, false);
-//	auto entity = Entity();
-//
-//	CartPair& cartPair = registry.cartPairs.emplace(entity);
-//	cartPair.futureCart = &futureCart;
-//	cartPair.pastCart = &pastCart;
-//	return entity;
-//}
 
 Entity CreateSelectableTile(vec2 position, vec3 InColor, SELECT_TILE_ID select_id)
 {

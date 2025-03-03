@@ -20,7 +20,4 @@ Entity CreateTile(vec2 position, vec2 exitLocation, vec2 starPos, vec2 endPos, b
 
 Entity CreateSelectableTile(vec2 position, vec3 InColor, SELECT_TILE_ID select_id);
 
-//Entity CreateCart(vec2 position, bool isInFuture);
 Entity CreateCart(vec2 position);
-
-//Entity CreatePastAndFutureCarts(vec2 position);

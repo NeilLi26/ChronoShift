@@ -45,7 +45,6 @@ public:
 	ComponentContainer<AABBCollider> aabbColliders;
 	ComponentContainer<Cart> carts;
 	ComponentContainer<AiState> aiStates;
-	ComponentContainer<CartPair> cartPairs;
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
@@ -81,7 +80,6 @@ public:
 		registry_list.push_back(&aabbColliders);
 		registry_list.push_back(&carts);
 		registry_list.push_back(&aiStates);
-		registry_list.push_back(&cartPairs);
 	}
 
 	void clear_all_components() {
