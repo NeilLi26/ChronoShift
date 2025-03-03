@@ -55,9 +55,12 @@ const int INVADER_SPAWN_RATE_MS = 2 * 1000;
 
 const int PROJECTILE_DAMAGE = 10;
 
+const float PLAYER_MAX_SPEED = 200.0f * WINDOW_SCALE_PX;
+const float PLAYER_ACCELERATION = 30.0f * WINDOW_SCALE_PX;
+
 // Particles
-const float PARTICLE_WIDTH = 10.0f;
-const float PARTICLE_SPEED = 150.0f;
+const float PARTICLE_WIDTH = 8.0f * WINDOW_SCALE_PX;
+const float PARTICLE_SPEED = 150.0f * WINDOW_SCALE_PX;
 const int NUM_PARTICLES = 20;
 
 // These are hard coded to the dimensions of the entity's texture
