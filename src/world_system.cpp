@@ -494,8 +494,11 @@ void WorldSystem::handle_collisions() {
 					MovementEntityCalculatedPosition.x - (abs(motionEntityCollider.scale.x) / bb_scale) < tilePosition.position.x + (abs(tilePosition.scale.x) / bb_scale) &&
 					MovementEntityCalculatedPosition.x + (abs(motionEntityCollider.scale.x) / bb_scale) > tilePosition.position.x - (abs(tilePosition.scale.x) / bb_scale)) {
 					// falling
-					if (movement.velocity.y > PLAYER_MAX_SPEED * 0.8f) {
+					if (movement.velocity.y > 0.0f)
+					{
 						movement.velocity.y = 0.0f;
+					}
+					if (movement.velocity.y > PLAYER_MAX_SPEED * 0.8f) {
 						bWasFalling = true;
 					}
 					collisionState.bot = true;
@@ -504,17 +507,23 @@ void WorldSystem::handle_collisions() {
 					}
 				}
 				// obstacle on left
-				if (MovementEntityCalculatedPosition.x > tilePosition.position.x &&
-					MovementEntityCalculatedPosition.y >= tilePosition.position.y - tilePosition.scale.y / 2 &&
-					MovementEntityCalculatedPosition.y <= tilePosition.position.y + tilePosition.scale.y / 2) {
-					movement.velocity.x = 0.0f;
+				if (MovementEntityCalculatedPosition.x >= tilePosition.position.x &&
+					MovementEntityCalculatedPosition.y + (abs(motionEntityCollider.scale.y) / bb_scale) >= tilePosition.position.y - (abs(tilePosition.scale.y) / bb_scale) &&
+					MovementEntityCalculatedPosition.y - (abs(motionEntityCollider.scale.y) / bb_scale) <= tilePosition.position.y + (abs(tilePosition.scale.y) / bb_scale)) {
+					if (movement.velocity.x < 0.0f)
+					{
+						movement.velocity.x = 0.0f;
+					}
 					collisionState.left = true;
 				}
 				// obstacle on right
-				if (MovementEntityCalculatedPosition.x < tilePosition.position.x &&
-					MovementEntityCalculatedPosition.y >= tilePosition.position.y - tilePosition.scale.y / 2 &&
-					MovementEntityCalculatedPosition.y <= tilePosition.position.y + tilePosition.scale.y / 2) {
-					movement.velocity.x = 0.0f;
+				if (MovementEntityCalculatedPosition.x <= tilePosition.position.x &&
+					MovementEntityCalculatedPosition.y + (abs(motionEntityCollider.scale.y) / bb_scale) >= tilePosition.position.y - (abs(tilePosition.scale.y) / bb_scale) &&
+					MovementEntityCalculatedPosition.y - (abs(motionEntityCollider.scale.y) / bb_scale) <= tilePosition.position.y + (abs(tilePosition.scale.y) / bb_scale)) {
+					if (movement.velocity.x > 0.0f)
+					{
+						movement.velocity.x = 0.0f;
+					}
 					collisionState.right = true;
 				}
 				// obstacle on top

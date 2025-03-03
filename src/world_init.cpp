@@ -230,7 +230,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 	AABBCollider& collider = registry.aabbColliders.emplace(entity);
 	collider.position = position;
 	collider.scale = vec2({ Player_BB_WIDTH, Player_BB_HEIGHT });
-	collider.positionOffset = vec2({ 0, Player_BB_HEIGHT * 0.5});
+	collider.positionOffset = vec2({ 0, Player_BB_HEIGHT * 0.5f});
 
 	// store a reference to the potentially re-used mesh object
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
