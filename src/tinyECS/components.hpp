@@ -304,11 +304,7 @@ struct AiState {
 	//vec2 currPosition;
 	// detect approx. 1 block away
 	int detectionRange = 1;
-	float pastPositionX;
+	vec2 pastPosition;
+	vec2 pastVelocity;
 	float lastDetectedPosX;
-};
-
-struct CartPair {
-	Entity* pastCart;
-	Entity* futureCart;
 };

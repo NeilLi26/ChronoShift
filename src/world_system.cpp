@@ -487,7 +487,9 @@ void WorldSystem::handle_collisions() {
 						movement.velocity.y = 0;
 					}
 					collisionState.bot = true;
-					registry.players.get(other).isOnGround = true;
+					if (registry.players.has(other)) {
+						registry.players.get(other).isOnGround = true;
+					}
 					motionPosition.position.y = tilePosition.position.y - abs((1.f + motionEntityCollider.positionOffset.y / motionEntityCollider.scale.y) * tilePosition.scale.y);
 				}
 				// obstacle on left

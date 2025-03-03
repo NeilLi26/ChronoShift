@@ -111,6 +111,8 @@ Entity CreateCart(vec2 position)
 	Cart& c = registry.carts.emplace(entity);
 
 	auto& ai = registry.aiStates.emplace(entity);
+	ai.lastDetectedPosX = position.x;
+	ai.pastPosition = position;
 
 	auto& gravity = registry.gravity.emplace(entity);
 
@@ -119,6 +121,7 @@ Entity CreateCart(vec2 position)
 	// TODO: fix the collisions:
 	collider.scale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX });
 	//collider.scale = vec2({ 0, 0 });
+	auto& collisionState = registry.collisionStates.emplace(entity);
 
 	vec3& color = registry.colors.emplace(entity);
 	auto& transform = registry.positions.emplace(entity);
