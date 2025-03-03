@@ -60,7 +60,7 @@ Entity CreateTile(vec2 position, vec2 exitlocation, vec2 starPos, vec2 endPos, b
 		transform.position = position;
 		transform.scale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX });
 
-		if (moveToNextMap == -1) {
+		if (moveToNextMap == -1 && !isMoving) {
 			// re-use the "DEBUG_LINE" renderRequest
 			registry.TileRenderRequests.insert(
 				entity,
@@ -74,18 +74,6 @@ Entity CreateTile(vec2 position, vec2 exitlocation, vec2 starPos, vec2 endPos, b
 
 	}
 
-	// future logic
-	if (bIsFuture)
-	{
-		color = vec3(1.0f, 0.2f, 0.2f);
-		registry.FutureWorldElements.emplace(entity);
-	}
-	else
-	{
-		color = vec3(0.2f, 0.2f, 1.0f);
-		registry.PastWorldElements.emplace(entity);
-	}
-
 	/*if (moveToNextMap != -1)
 	{
 		color = vec3(0.5, 0.5, 0.5);
@@ -93,10 +81,36 @@ Entity CreateTile(vec2 position, vec2 exitlocation, vec2 starPos, vec2 endPos, b
 
 	// M1: moving platform logic
 	t.isMoving = isMoving;
-	if (t.isMoving) {
+	if (isMoving) {
 		t.startPos = starPos;
 		t.endPos = endPos;  // moves 3 tiles right
 		registry.movingPlatforms.emplace(entity);
+
+		registry.TileRenderRequests.insert(
+			entity,
+			{
+				TEXTURE_ASSET_ID::MovingPlatformTexture,
+				EFFECT_ASSET_ID::TEXTURED,
+				GEOMETRY_BUFFER_ID::SPRITE
+			}
+		);
+
+		color = vec3(1.0f, 1.0f, 1.0f);
+		registry.PastWorldElements.emplace(entity);
+	}
+	else
+	{
+		// future logic
+		if (bIsFuture)
+		{
+			color = vec3(1.0f, 0.2f, 0.2f);
+			registry.FutureWorldElements.emplace(entity);
+		}
+		else
+		{
+			color = vec3(0.2f, 0.2f, 1.0f);
+			registry.PastWorldElements.emplace(entity);
+		}
 	}
 
 	return entity;

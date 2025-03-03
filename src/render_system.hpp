@@ -33,6 +33,7 @@ class RenderSystem {
 		textures_path("player/RunALT-Sheet.png"),
 		textures_path("player/Idle-Sheet.png"),
 		textures_path("player/IdleALT-Sheet.png"),
+		textures_path("platforms/movingPlatform.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;

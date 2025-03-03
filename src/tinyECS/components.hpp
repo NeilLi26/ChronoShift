@@ -146,7 +146,8 @@ enum class TEXTURE_ASSET_ID {
 	PlayerWalkingFut = PlayerWalkingPast + 1,
 	PlayerIdlePast = PlayerWalkingFut + 1,
 	PlayerIdleFut = PlayerIdlePast + 1,
-	TEXTURE_COUNT = PlayerIdleFut + 1
+	MovingPlatformTexture = PlayerIdleFut + 1,
+	TEXTURE_COUNT = MovingPlatformTexture + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
