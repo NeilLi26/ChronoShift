@@ -76,16 +76,23 @@ void PhysicsSystem::step(float elapsed_ms)
 		AABBCollider& position_i = aabb_collision_registry.get(entity_i);
 		
 		// note starting j at i+1 to compare all (i,j) pairs only once (and to not compare with itself)
-		for(uint j = i+1; j < aabb_collision_registry.components.size(); j++)
+		for(uint j = 0; j < aabb_collision_registry.components.size(); j++)
 		{
 			AABBCollider& position_j = aabb_collision_registry.components[j];
+			if (position_j.position == position_i.position && position_j.positionOffset == position_i.positionOffset)
+				continue;
+				
 			if (collides(position_i, position_j))
 			{
 				Entity entity_j = aabb_collision_registry.entities[j];
+				if (registry.movements.has(entity_j))
+				{
+
+				}
 				// Create a collisions event
 				// We are abusing the ECS system a bit in that we potentially insert muliple collisions for the same entity
 				// CK: why the duplication, except to allow searching by entity_id
-				registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+				//registry.collisions.emplace_with_duplicates(entity_i, entity_j);
 				registry.collisions.emplace_with_duplicates(entity_j, entity_i);
 			}
 		}

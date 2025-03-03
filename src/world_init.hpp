@@ -19,3 +19,5 @@ Entity createGridLine(vec2 start_pos, vec2 end_pos);
 Entity CreateTile(vec2 position, vec2 exitLocation, vec2 starPos, vec2 endPos, bool collideAble, bool bIsFuture, int moveToNextMap = -1, bool isMoving = false);
 
 Entity CreateSelectableTile(vec2 position, vec3 InColor, SELECT_TILE_ID select_id);
+
+Entity CreateCart(vec2 position);

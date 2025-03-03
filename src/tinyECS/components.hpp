@@ -189,6 +189,13 @@ enum class PlayerState {
 	GEOMETRY_COUNT = WALKING + 1
 };
 
+enum class AI_STATE_ID {
+	IDLE = 0,
+	MOVING_IN_RANGE = IDLE + 1, 
+	MOVING_OUT_OF_RANGE = MOVING_IN_RANGE + 1,
+	COUNT = MOVING_OUT_OF_RANGE + 1
+};
+
 struct RenderRequest {
 	TEXTURE_ASSET_ID   used_texture  = TEXTURE_ASSET_ID::TEXTURE_COUNT;
 	EFFECT_ASSET_ID    used_effect   = EFFECT_ASSET_ID::EFFECT_COUNT;
@@ -278,7 +285,29 @@ struct Selectable {
 
 struct AABBCollider
 {
-	vec2  positionOffset = { 0, 0 };
 	vec2  position = { 0, 0 };
+	vec2  positionOffset = { 0, 0 };
 	vec2  scale = { 10, 10 };
+};
+
+struct Cart {
+	TEXTURE_ASSET_ID CartGraphics;
+	int GridX;
+	int GridY;
+
+	// TODO: do we need this??
+	vec2 currPosition;
+	vec2 pastPosition;
+	vec2 futurePosition;
+};
+
+struct AiState {
+	AI_STATE_ID currState = AI_STATE_ID::IDLE;
+	//vec2 currPosition;
+	// detect approx. 1 block away
+	int detectionRange = 1;
+	bool restoredPast = true;
+	vec2 pastPosition;
+	vec2 pastVelocity;
+	float lastDetectedPosX;
 };

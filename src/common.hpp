@@ -82,6 +82,8 @@ const float Projectile_BB_RAD = (float)GRID_CELL_WIDTH_PX / 2.0f;
 const float GRAVITY = 1098.0f * WINDOW_SCALE_PX;
 const float JUMP_STRENGTH = -400.0f * WINDOW_SCALE_PX;
 
+const float AI_ENTITY_SPEED = 60.f;
+
 // particles
 constexpr int MaxParticles = 1000;
 

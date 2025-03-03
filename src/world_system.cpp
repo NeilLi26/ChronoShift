@@ -468,9 +468,11 @@ void WorldSystem::handle_collisions() {
 		Collision& c = collision_container.get(e);
 		const Entity& other = c.other;
 
-		if (registry.tiles.has(e) &&
-			// check if tileset matches timeline
-			registry.GlobalWorldCheck.components[0].InFuture == registry.FutureWorldElements.has(e)) {
+		if (registry.GlobalWorldCheck.components[0].InFuture == registry.FutureWorldElements.has(e) || registry.movements.has(e)) {
+			if (registry.movements.has(e))
+			{
+				std::cout << "checking player ai collision" << std::endl;
+			}
 			Movement& movement = registry.movements.get(other);
 			if (!registry.exitTiles.has(e)) {
 				CollisionState& collisionState = registry.collisionStates.get(other);
@@ -488,7 +490,9 @@ void WorldSystem::handle_collisions() {
 						movement.velocity.y = 0;
 					}
 					collisionState.bot = true;
-					registry.players.get(other).isOnGround = true;
+					if (registry.players.has(other)) {
+						registry.players.get(other).isOnGround = true;
+					}
 					motionPosition.position.y = tilePosition.position.y - abs((1.f + motionEntityCollider.positionOffset.y / motionEntityCollider.scale.y) * tilePosition.scale.y);
 				}
 				// obstacle on left
@@ -765,6 +769,10 @@ bool WorldSystem::load_level(const std::string& filename) {
 			}
 		}
 		level_file.close();
+
+		// hardcoded cart:
+		/*CreatePastAndFutureCarts(vec2((5 + 0.5f) * GRID_CELL_WIDTH_PX, (7 + 0.5f) * GRID_CELL_HEIGHT_PX));*/
+		CreateCart(vec2((5 + 0.5f) * GRID_CELL_WIDTH_PX, (7 + 0.5f) * GRID_CELL_HEIGHT_PX));
 
 		return true;
 	}

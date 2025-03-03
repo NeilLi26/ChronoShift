@@ -116,6 +116,51 @@ Entity CreateTile(vec2 position, vec2 exitlocation, vec2 starPos, vec2 endPos, b
 	return entity;
 }
 
+Entity CreateCart(vec2 position)
+{
+	auto entity = Entity();
+
+	// need position and movement, collidable
+
+	Cart& c = registry.carts.emplace(entity);
+
+	auto& ai = registry.aiStates.emplace(entity);
+	ai.lastDetectedPosX = position.x;
+	ai.pastPosition = position;
+
+	auto& gravity = registry.gravity.emplace(entity);
+
+	AABBCollider& collider = registry.aabbColliders.emplace(entity);
+	collider.position = position;
+	// TODO: fix the collisions:
+	collider.scale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX });
+	collider.positionOffset = vec2();
+	auto& collisionState = registry.collisionStates.emplace(entity);
+
+	vec3& color = registry.colors.emplace(entity);
+	auto& transform = registry.positions.emplace(entity);
+	transform.angle = 0.f;
+	transform.position = position;
+	transform.scale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX });
+
+	auto& movement = registry.movements.emplace(entity);
+	movement.velocity = { 0.0f, 0.0f };
+
+	registry.CartRenderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::TEXTURE_COUNT,
+			EFFECT_ASSET_ID::EGG,
+			GEOMETRY_BUFFER_ID::DEBUG_LINE
+		}
+	);
+
+	color = vec3(0.5f, 0.5f, 0.5f);
+	registry.FutureWorldElements.emplace(entity);
+	registry.PastWorldElements.emplace(entity);
+	return entity;
+}
+
 Entity CreateSelectableTile(vec2 position, vec3 InColor, SELECT_TILE_ID select_id)
 {
 	auto entity = Entity();
