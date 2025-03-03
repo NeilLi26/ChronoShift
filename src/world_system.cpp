@@ -186,6 +186,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	if (state.left && state.right)
 	{
 		Player.stuckInWall = true;
+		PlayerMovement.velocity = vec2();
 	}
 	else
 	{
@@ -328,7 +329,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			LevelComplete = false; // reverse the effect
 			//load_map(NextMap, NextLocation);
 
-			registry.positions.get(registry.players.entities[0]).position = NextLocation;
+			PlayerPosition.position = NextLocation - vec2(0, Player_BB_HEIGHT * 0.5f);
 			currMap = NextMap;
 			world_level_filename = "level" + std::to_string(currMap) + ".txt";
 			load_level(world_level_filename);
@@ -346,13 +347,12 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			//M1 interpolation implementation
 			screen.vignetteScale = LerpFloat(-1.5f, 1.0f, screen.Curr_Vignette_Time, screen.Max_Vignette_Time);
 			screen.vignetteCenter = LerpVec3(vec3(WINDOW_WIDTH_PX / 2.0f, WINDOW_HEIGHT_PX / 2.0f, 1.0f),
-				vec3(PlayerPosition.position.x + (Player_BB_HEIGHT * 0.5f), PlayerPosition.position.y + (Player_BB_HEIGHT * 0.5f), 1.0f), screen.Curr_Vignette_Time, screen.Max_Vignette_Time);
+				vec3(PlayerPosition.position.x + (Player_BB_HEIGHT * 0.5f), PlayerPosition.position.y + Player_BB_HEIGHT, 1.0f), screen.Curr_Vignette_Time, screen.Max_Vignette_Time);
 		}
 		else
 		{
 			registry.lightUps.components[0].LightupAmount = 0.0f;
 			screen.vignetteScale = 0.0f;
-			NextLocation = vec2();
 		}
 	}
 
@@ -435,7 +435,7 @@ void WorldSystem::restart_game() {
 	// creating tile map
 	//load_map(currMap, NextLocation);
 
-	registry.positions.get(registry.players.entities[0]).position = NextLocation;
+	registry.positions.get(registry.players.entities[0]).position = NextLocation - vec2(0, Player_BB_HEIGHT * 0.5f);
 	world_level_filename = "level" + std::to_string(currMap) + ".txt";
 	load_level(world_level_filename);
 
@@ -493,7 +493,6 @@ void WorldSystem::handle_collisions() {
 					if (registry.players.has(other)) {
 						registry.players.get(other).isOnGround = true;
 					}
-					motionPosition.position.y = tilePosition.position.y - abs((1.f + motionEntityCollider.positionOffset.y / motionEntityCollider.scale.y) * tilePosition.scale.y);
 				}
 				// obstacle on left
 				if (PlayerCalculatedPosition.x > tilePosition.position.x &&
@@ -527,6 +526,10 @@ void WorldSystem::handle_collisions() {
 					movement.velocity.x = 0;
 					collisionState.left = true;
 					collisionState.right = true;
+				}
+				if (!collisionState.top && collisionState.bot)
+				{
+					motionPosition.position.y = tilePosition.position.y - abs((1.f + motionEntityCollider.positionOffset.y / motionEntityCollider.scale.y) * tilePosition.scale.y);
 				}
 			}
 			else {
@@ -772,7 +775,7 @@ bool WorldSystem::load_level(const std::string& filename) {
 
 		// hardcoded cart:
 		/*CreatePastAndFutureCarts(vec2((5 + 0.5f) * GRID_CELL_WIDTH_PX, (7 + 0.5f) * GRID_CELL_HEIGHT_PX));*/
-		CreateCart(vec2((5 + 0.5f) * GRID_CELL_WIDTH_PX, (7 + 0.5f) * GRID_CELL_HEIGHT_PX));
+		//CreateCart(vec2((5 + 0.5f) * GRID_CELL_WIDTH_PX, (7 + 0.5f) * GRID_CELL_HEIGHT_PX));
 
 		return true;
 	}
