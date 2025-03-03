@@ -74,18 +74,8 @@ Entity CreateTile(vec2 position, vec2 exitlocation, vec2 starPos, vec2 endPos, b
 
 	}
 
-	/*if (moveToNextMap != -1)
+	if (isMoving)
 	{
-		color = vec3(0.5, 0.5, 0.5);
-	}*/
-
-	// M1: moving platform logic
-	t.isMoving = isMoving;
-	if (isMoving) {
-		t.startPos = starPos;
-		t.endPos = endPos;  // moves 3 tiles right
-		registry.movingPlatforms.emplace(entity);
-
 		registry.TileRenderRequests.insert(
 			entity,
 			{
@@ -94,7 +84,6 @@ Entity CreateTile(vec2 position, vec2 exitlocation, vec2 starPos, vec2 endPos, b
 				GEOMETRY_BUFFER_ID::SPRITE
 			}
 		);
-
 		color = vec3(1.0f, 1.0f, 1.0f);
 		registry.PastWorldElements.emplace(entity);
 	}
@@ -111,6 +100,19 @@ Entity CreateTile(vec2 position, vec2 exitlocation, vec2 starPos, vec2 endPos, b
 			color = vec3(0.2f, 0.2f, 1.0f);
 			registry.PastWorldElements.emplace(entity);
 		}
+	}
+
+	/*if (moveToNextMap != -1)
+	{
+		color = vec3(0.5, 0.5, 0.5);
+	}*/
+
+	// M1: moving platform logic
+	t.isMoving = isMoving;
+	if (t.isMoving) {
+		t.startPos = starPos;
+		t.endPos = endPos;  // moves 3 tiles right
+		registry.movingPlatforms.emplace(entity);
 	}
 
 	return entity;
@@ -221,8 +223,8 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 
 	// invader
 	Player& p = registry.players.emplace(entity);
-	p.maxSpeed = 200.0f;
-	p.acceleration = 30.0f;
+	p.maxSpeed = PLAYER_MAX_SPEED;
+	p.acceleration = PLAYER_ACCELERATION;
 
 	// collision
 	AABBCollider& collider = registry.aabbColliders.emplace(entity);

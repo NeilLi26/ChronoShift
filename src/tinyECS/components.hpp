@@ -311,3 +311,8 @@ struct AiState {
 	vec2 pastVelocity;
 	float lastDetectedPosX;
 };
+
+struct AttachedPosition
+{
+	vec2 AttachedPosition;
+};
