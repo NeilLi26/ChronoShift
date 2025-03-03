@@ -330,6 +330,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			//load_map(NextMap, NextLocation);
 
 			PlayerPosition.position = NextLocation - vec2(0, Player_BB_HEIGHT * 0.5f);
+			if (PlayerMovement.velocity.y == 0.0f)
+			{
+				PlayerMovement.velocity.y = PLAYER_MAX_SPEED;
+			}
 			currMap = NextMap;
 			world_level_filename = "level" + std::to_string(currMap) + ".txt";
 			load_level(world_level_filename);
@@ -436,6 +440,10 @@ void WorldSystem::restart_game() {
 	//load_map(currMap, NextLocation);
 
 	registry.positions.get(registry.players.entities[0]).position = NextLocation - vec2(0, Player_BB_HEIGHT * 0.5f);
+	if (registry.movements.get(registry.players.entities[0]).velocity.y == 0.0f)
+	{
+		registry.movements.get(registry.players.entities[0]).velocity.y = PLAYER_MAX_SPEED;
+	} 
 	world_level_filename = "level" + std::to_string(currMap) + ".txt";
 	load_level(world_level_filename);
 
