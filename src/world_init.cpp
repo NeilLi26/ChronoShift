@@ -205,7 +205,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 	// add animation
 	auto& animation = registry.animations.emplace(entity);
 	animation = {
-		0.0f, 1 / 96.0f, 96, 0, 1 / 24.0f, 1000.0f * 96 / 24.0f
+		TEXTURE_ASSET_ID::PlayerIdlePast, 0.0f, 1 / 96.0f, 96, 0, 1 / 24.0f, 1000.0f * 96 / 24.0f
 	};
 
 	return entity;
