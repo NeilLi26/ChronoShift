@@ -545,7 +545,8 @@ void WorldSystem::handle_collisions() {
 					collisionState.left = true;
 					collisionState.right = true;
 				}
-				if ((!collisionState.top && collisionState.bot && bWasFalling) || (registry.movingPlatforms.has(e) && (MovementEntityCalculatedPosition.y < tilePosition.position.y)))
+				if ((!collisionState.top && collisionState.bot && bWasFalling) 
+					|| (registry.movingPlatforms.has(e) && MovementEntityCalculatedPosition.y < tilePosition.position.y && !collisionState.left && !collisionState.right))
 				{
 					motionPosition.position.y = tilePosition.position.y - abs((1.f + motionEntityCollider.positionOffset.y / motionEntityCollider.scale.y) * tilePosition.scale.y);
 				}
