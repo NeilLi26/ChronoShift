@@ -33,7 +33,7 @@ inline std::string mesh_path(const std::string& name) {return data_path() + "/me
 //
 // game constants
 //
-const float WINDOW_SCALE_PX = 1.0f;
+const float WINDOW_SCALE_PX = 1.5f;
 const int WINDOW_WIDTH_PX = 840 * WINDOW_SCALE_PX;
 const int WINDOW_HEIGHT_PX = 600 * WINDOW_SCALE_PX;
 
@@ -84,6 +84,8 @@ const float JUMP_STRENGTH = -400.0f * WINDOW_SCALE_PX;
 
 // particles
 constexpr int MaxParticles = 1000;
+
+
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f

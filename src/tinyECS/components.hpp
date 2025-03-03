@@ -142,8 +142,11 @@ struct Mesh
  */
 
 enum class TEXTURE_ASSET_ID {
-	PlayerAnim = 0,
-	TEXTURE_COUNT = PlayerAnim + 1
+	PlayerWalkingPast = 0,
+	PlayerWalkingFut = PlayerWalkingPast + 1,
+	PlayerIdlePast = PlayerWalkingFut + 1,
+	PlayerIdleFut = PlayerIdlePast + 1,
+	TEXTURE_COUNT = PlayerIdleFut + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -197,6 +200,8 @@ struct Animation
 	float frameOffset = 0.0f;
 	int totalFrames = 0;
 	int currFrame = 0;
+	float secondsPerFrame = 0.0f;
+	float totalAnimCycleTime = 0.0f;
 };
 
 // Player component

@@ -831,7 +831,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	{
 		Player.stuckInWall = false;
 	}
-
+	PlayerState PrevState = Player.AnimState;
 	// actions to check if the player is moving
 	if (PlayerMovement.velocity.x != 0.0f)
 	{
@@ -881,27 +881,38 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	}
 	time_since_last_particle -= elapsed_ms_since_last_update;
 
+	Animation& playerAnim = registry.animations.get(PlayerEntity);
+	RenderRequest& playerRender = registry.PlayerRenderRequests.components[0];
+	if (PrevState != Player.AnimState)
+	{
+		if (Player.AnimState == PlayerState::Idle)
+		{
+			playerAnim = IdleAnimation;
+			playerRender.used_texture = TEXTURE_ASSET_ID::PlayerIdlePast;
+		}
+		else
+		{
+			playerAnim = RunningAnimation;
+			playerRender.used_texture = TEXTURE_ASSET_ID::PlayerWalkingPast;
+		}
+	}
+
 	// animation frame selection
 	for (int i = (int)registry.animations.size() - 1; i >= 0; --i)
 	{
 		Animation& animation = registry.animations.components[i];
 
-		if (Player.AnimState != PlayerState::Idle)
-		{
-			animation.elapsedTime += elapsed_ms_since_last_update;
-			animation.currFrame = animation.elapsedTime / TOTAL_ANIM_CYCLE_TIME * animation.totalFrames;
-		}
-		else
-		{
-			animation.elapsedTime = 0.0f;
-			animation.currFrame = 0;
-		}
+		// animation upticking
+		animation.elapsedTime += elapsed_ms_since_last_update;
+		animation.currFrame = animation.elapsedTime / animation.totalAnimCycleTime * animation.totalFrames;
 
-		if (animation.elapsedTime >= TOTAL_ANIM_CYCLE_TIME)
+
+		if (animation.elapsedTime >= animation.totalAnimCycleTime)
 		{
-			animation.elapsedTime -= TOTAL_ANIM_CYCLE_TIME;
+			animation.elapsedTime -= animation.totalAnimCycleTime;
 		}
 	}
+
 	ScreenState& screen = registry.screenStates.components[0];
 	screen.stuckInWall = Player.stuckInWall;
 
