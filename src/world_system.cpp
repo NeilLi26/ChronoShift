@@ -271,7 +271,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			playerRender.used_texture = TEXTURE_ASSET_ID::PlayerWalkingPast;
 		}
 	}
-	
+
+	playerRender.used_texture = (TEXTURE_ASSET_ID)((int)playerAnim.baseAnimation + registry.GlobalWorldCheck.components[0].InFuture);
 
 	ScreenState& screen = registry.screenStates.components[0];
 	screen.stuckInWall = Player.stuckInWall;
@@ -560,7 +561,7 @@ void WorldSystem::handle_collisions() {
 				{
 					ExitTile& exit = registry.exitTiles.get(e);
 					NextMap = exit.MoveToNextMap;
-					NextLocation = exit.outPos;
+					NextLocation = exit.outPos - vec2(0.0f, (playerColliderPosition.positionOffset.y / playerColliderPosition.scale.y) * tilePosition.scale.y);
 				}
 			}
 		}

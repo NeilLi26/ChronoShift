@@ -41,9 +41,12 @@ vec4 vignetteZoomIn(vec4 in_color)
 	float yDist = (texcoord.y - zoomCenter.y) * (texcoord.y - zoomCenter.y);
 
 	float distInverse = 3.5f * (xDist + yDist + vignette_scale * (1 / 3.5f));
-	color = mix(in_color,  vec4(0.0f, 0.0, 0.0, 0.0f), distInverse * enableVignette);
+    float r = min(mix(in_color.r, 0.0f, distInverse * enableVignette), in_color.r);
+    float g = min(mix(in_color.g, 0.0f, distInverse * enableVignette), in_color.g);
+    float b = min(mix(in_color.b, 0.0f, distInverse * enableVignette), in_color.b);
+    float a = mix(in_color.a, 0.0f, distInverse * enableVignette);
 
-	return color;
+	return vec4(r,g,b,a);
 }
 
 // chromatic shift effect for when the world is shifting

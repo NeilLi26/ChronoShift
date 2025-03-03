@@ -103,7 +103,6 @@ private:
 
 	Entity screen_state_entity;
 	Entity LightUpEntity;
-	bool CurrentlyInFuture = false;
 };
 
 bool loadEffectFromFile(

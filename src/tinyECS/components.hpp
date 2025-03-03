@@ -196,6 +196,7 @@ struct RenderRequest {
 
 struct Animation
 {
+	TEXTURE_ASSET_ID baseAnimation;
 	float elapsedTime = 0.0f;
 	float frameOffset = 0.0f;
 	int totalFrames = 0;
