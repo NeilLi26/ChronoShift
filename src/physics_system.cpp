@@ -17,10 +17,10 @@ bool collides(const AABBCollider& position1, const AABBCollider& position2)
 {
 	vec2 half_size1 = get_bounding_box(position1) / 2.0f;
 	vec2 half_size2 = get_bounding_box(position2) / 2.0f;
-	vec2 min1 = position1.position - half_size1;
-	vec2 max1 = position1.position + half_size1;
-	vec2 min2 = position2.position - half_size2;
-	vec2 max2 = position2.position + half_size2;
+	vec2 min1 = position1.position + position1.positionOffset - half_size1;
+	vec2 max1 = position1.position + position1.positionOffset + half_size1;
+	vec2 min2 = position2.position + position2.positionOffset - half_size2;
+	vec2 max2 = position2.position + position2.positionOffset + half_size2;
 
 	// horizontal overlap?
 	if (max1.x < min2.x || min1.x > max2.x) return false;

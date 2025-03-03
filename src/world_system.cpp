@@ -140,646 +140,6 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	restart_game();
 }
 
-
-// Remove the currently-displayed map and use the specified one
-void WorldSystem::load_map(int map, vec2 spawnLocation) {
-	// get rid of all tile entities
-//	for (Entity e : registry.tiles.entities)
-//	{
-//		registry.remove_all_components_of(e);
-//	}
-//
-//	switch (map) {
-//		// LEVEL0-MAP00: Shift
-//		//	- learn shift (past -> future)
-//		case 0:
-//			// past world
-//			for (int i = 0; i < NUM_GRIDS; i++)
-//			{
-//				vec2 nextPosition = vec2(0, 0);
-//				if ((i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) ||			// bottom right to level 1
-//					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13))
-//				{
-//					nextPosition = vec2(0.5f * GRID_CELL_WIDTH_PX, 7.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//
-//				TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)), nextPosition,
-//				 	 i / NUM_GRIDS_HORIZONTAL <= 1 ||												// ceiling
-//					 i / NUM_GRIDS_HORIZONTAL >= 8 ||												// floor
-//					 i % NUM_GRIDS_HORIZONTAL <= 1 ||												// left wall
-//					(i % NUM_GRIDS_HORIZONTAL >= 11 && 												// right wall
-//						(i / NUM_GRIDS_HORIZONTAL <= 5 || i / NUM_GRIDS_HORIZONTAL >= 8) ||				// hallway
-//						 i % NUM_GRIDS_HORIZONTAL == 12) ||												// door
-//
-//					// invisible goal tiles
-//					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) ||			// bottom right to level 1
-//					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13),
-//
-//					false,
-//					((i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) ||			// bottom right to level 1
-//					 (i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13)) ? 1 : -1));	// bottom right from level 1
-//			}
-//
-//			// future world
-//			for (int i = 0; i < NUM_GRIDS; i++)
-//			{
-//				vec2 nextPosition = vec2(0, 0);
-//				if ((i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) ||			// bottom right to level 1
-//					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13))
-//				{
-//					nextPosition = vec2(0.5f * GRID_CELL_WIDTH_PX, 7.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//
-//				TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)), nextPosition,
-//					(i / NUM_GRIDS_HORIZONTAL == 0 &&												// ceiling topmost layer
-//						(i % NUM_GRIDS_HORIZONTAL <= 4 || i % NUM_GRIDS_HORIZONTAL >= 11)) ||			// hole
-//					(i / NUM_GRIDS_HORIZONTAL == 1 &&												// ceiling second layer
-//						(i % NUM_GRIDS_HORIZONTAL <= 2 || i % NUM_GRIDS_HORIZONTAL >= 12)) ||			// hole
-//					 i / NUM_GRIDS_HORIZONTAL >= 8 ||												// floor
-//					 i % NUM_GRIDS_HORIZONTAL <= 1 ||												// left wall
-//					(i % NUM_GRIDS_HORIZONTAL == 11 && 												// right wall third layer
-//						 i / NUM_GRIDS_HORIZONTAL == 0) ||												// partial hole
-//					(i % NUM_GRIDS_HORIZONTAL == 12 && 												// right wall second layer
-//						 i / NUM_GRIDS_HORIZONTAL <= 2) ||												// partial hole
-//					(i % NUM_GRIDS_HORIZONTAL == 13 && 												// right wall second layer
-//						 i / NUM_GRIDS_HORIZONTAL <= 5) ||												// partial hole
-//
-//					// invisible goal tiles
-//					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) ||			// bottom right to level 1
-//					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13),
-//
-//					true,
-//					((i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) ||			// bottom right to level 1
-//					 (i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13)) ? 1 : -1));	// bottom right from level 1
-//			}
-//
-//			switch (currMap) {
-//				case 1:
-//					registry.positions.get(registry.players.entities[0]).position.x = 13 * GRID_CELL_WIDTH_PX + 0.5 * GRID_CELL_WIDTH_PX;
-//					registry.positions.get(registry.players.entities[0]).position.y = 7 * GRID_CELL_HEIGHT_PX + 0.5 * GRID_CELL_HEIGHT_PX;
-//					break;
-//				default:
-//					registry.positions.get(registry.players.entities[0]).position.x = 7 * GRID_CELL_WIDTH_PX + 0.5 * GRID_CELL_WIDTH_PX;
-//					registry.positions.get(registry.players.entities[0]).position.y = 7 * GRID_CELL_HEIGHT_PX + 0.5 * GRID_CELL_HEIGHT_PX;
-//			}
-//
-//			break;
-//
-//		// LEVEL0-MAP01: Jump, Shift
-//		//	- avoid rubble (future -> past)
-//		//	- learn jump onto rubble (past -> future)
-//		//	- learn jump + shift onto floor OR just jump (future -> past)
-//		//	- shift to pass door again (past -> future)
-//		case 1:
-//			// past world
-//			for (int i = 0; i < NUM_GRIDS; i++)
-//			{
-//				int next_map = -1;
-//				vec2 nextPosition = vec2(0, 0);
-//
-//				// bottom left exit to level 0
-//				if ((i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 0) || (i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 0)) {
-//					next_map = 0;
-//					nextPosition = vec2(13.5f * GRID_CELL_WIDTH_PX, 7.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//				// top right exit to level 2
-//				else if ((i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 13) || (i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 13)) {
-//					next_map = 2;
-//					nextPosition = vec2(0.5f * GRID_CELL_WIDTH_PX, 3.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//				// bottom right exit to level 2
-//				else if ((i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) || (i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13)) {
-//					next_map = 2;
-//					nextPosition = vec2(0.5f * GRID_CELL_WIDTH_PX, 7.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//
-//				TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)), nextPosition,
-//					 i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling (top hallway)
-//					 i / NUM_GRIDS_HORIZONTAL == 4 ||											// floor (top hallway)
-//					 i / NUM_GRIDS_HORIZONTAL >= 8 ||											// floor (bottom hallway)
-//					(i % NUM_GRIDS_HORIZONTAL <= 1 &&											// left wall
-//						(i / NUM_GRIDS_HORIZONTAL <= 5 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||		// left hallway
-//					(i % NUM_GRIDS_HORIZONTAL >= 11 && 											// right wall
-//						(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL == 4 ||			// upper hallway exit
-//							i / NUM_GRIDS_HORIZONTAL == 5 || i / NUM_GRIDS_HORIZONTAL >= 8 ||			// lower hallway exit
-//							i % NUM_GRIDS_HORIZONTAL == 12)) ||											// doors
-//
-//					// invisible goal tiles
-//					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// bottom left to level 0
-//					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 0) ||
-//					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 13) ||		// top right to level 2
-//					(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 13) ||
-//					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) ||		// bottom right to level 2
-//					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13),
-//
-//					false,
-//					next_map));
-//			}
-//
-//			// future world
-//			for (int i = 0; i < NUM_GRIDS; i++)
-//			{
-//				int next_map = -1;
-//				vec2 nextPosition = vec2(0, 0);
-//
-//				// bottom left exit to level 0
-//				if ((i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 0) || (i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 0)) {
-//					next_map = 0;
-//					nextPosition = vec2(13.5f * GRID_CELL_WIDTH_PX, 7.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//				// top right exit to level 2
-//				else if ((i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 13) || (i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 13)) {
-//					next_map = 2;
-//					nextPosition = vec2(0.5f * GRID_CELL_WIDTH_PX, 3.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//				//// bottom right exit to level 2
-//				//else if ((i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) || (i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13)) {
-//				//	next_map = 2;
-//				//}
-//
-//				TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)), nextPosition,
-//					(i / NUM_GRIDS_HORIZONTAL == 0 &&													// ceiling (top hallway)
-//						(i % NUM_GRIDS_HORIZONTAL <= 4 || i % NUM_GRIDS_HORIZONTAL >= 9)) ||				// hole
-//					(i / NUM_GRIDS_HORIZONTAL == 4 &&													// floor (top hallway)
-//						(i % NUM_GRIDS_HORIZONTAL <= 3 || i % NUM_GRIDS_HORIZONTAL >= 11)) ||				// hole
-//					(i / NUM_GRIDS_HORIZONTAL == 5 &&													// rubble top layer
-//						 i % NUM_GRIDS_HORIZONTAL >= 5 && i % NUM_GRIDS_HORIZONTAL <= 6) ||
-//					(i / NUM_GRIDS_HORIZONTAL == 6 &&													// rubble middle layer
-//						 i % NUM_GRIDS_HORIZONTAL >= 4 && i % NUM_GRIDS_HORIZONTAL <= 7) ||
-//					(i / NUM_GRIDS_HORIZONTAL == 7 &&													// rubble bottom layer
-//						 i % NUM_GRIDS_HORIZONTAL >= 4 && i % NUM_GRIDS_HORIZONTAL <= 8) ||
-//					 i / NUM_GRIDS_HORIZONTAL >= 8 ||													// floor (bottom hallway)
-//					(i % NUM_GRIDS_HORIZONTAL <= 1 &&													// left wall
-//						(i / NUM_GRIDS_HORIZONTAL <= 5 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||				// left hallway
-//					(i % NUM_GRIDS_HORIZONTAL >= 11 && 													// right wall
-//						(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL == 4 ||					// upper hallway exit
-//						 i / NUM_GRIDS_HORIZONTAL == 5 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||				// lower hallway exit
-//					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 12) ||				// lower hallway door top
-//					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 12) ||				// lower hallway door bottom
-//
-//					// invisible goal tiles
-//					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 0) ||					// bottom left to level 0
-//					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 0) ||
-//					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 13) ||				// top right to level 2
-//					(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 13),
-//					//(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) ||				// bottom right to level 2 is INACCESSIBLE due to rubble in level 2		
-//					//(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13),
-//
-//					true,
-//					next_map));
-//			}
-//
-//			switch (currMap) {
-//				case 2:
-//					if (registry.positions.get(registry.players.entities[0]).position.y < WINDOW_HEIGHT_PX * 0.5) {
-//						registry.positions.get(registry.players.entities[0]).position.x = 13 * GRID_CELL_WIDTH_PX + 0.5 * GRID_CELL_WIDTH_PX;
-//						registry.positions.get(registry.players.entities[0]).position.y = 3 * GRID_CELL_HEIGHT_PX + 0.5 * GRID_CELL_HEIGHT_PX;
-//					}
-//					else {
-//						registry.positions.get(registry.players.entities[0]).position.x = 13 * GRID_CELL_WIDTH_PX + 0.5 * GRID_CELL_WIDTH_PX;
-//						registry.positions.get(registry.players.entities[0]).position.y = 7 * GRID_CELL_HEIGHT_PX + 0.5 * GRID_CELL_HEIGHT_PX;
-//					}
-//					break;
-//				case 0:
-//				default:
-//					registry.positions.get(registry.players.entities[0]).position.x = 0 * GRID_CELL_WIDTH_PX + 0.5 * GRID_CELL_WIDTH_PX;
-//					registry.positions.get(registry.players.entities[0]).position.y = 7 * GRID_CELL_HEIGHT_PX + 0.5 * GRID_CELL_HEIGHT_PX;
-//			}
-//
-//			break;
-//
-//		// LEVEL0-MAP02: Branching Hallways
-//		//	- shift past closed door while jumping (future -> past)
-//		//	- ALT: shift when on rubble into lower hallway (future -> past)
-//		case 2:
-//			// past world
-//			for (int i = 0; i < NUM_GRIDS; i++)
-//			{
-//				int next_map = -1;
-//				vec2 nextPosition = vec2(0, 0);
-//
-//				// top left exit to level 1
-//				if ((i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) || (i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 0)) {
-//					next_map = 1;
-//					nextPosition = vec2(13.5f * GRID_CELL_WIDTH_PX, 3.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//				// bottom left exit to level 1
-//				else if ((i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 0) || (i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 0)) {
-//					next_map = 1;
-//					nextPosition = vec2(13.5f * GRID_CELL_WIDTH_PX, 7.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//				// top right exit to level 4
-//				else if ((i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 13) || (i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 13)) {
-//					next_map = 4;
-//					nextPosition = vec2(0.5f * GRID_CELL_WIDTH_PX, 8.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//				// bottom right exit to level 3
-//				else if ((i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) || (i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13)) {
-//					next_map = 3;
-//					nextPosition = vec2(0.5f * GRID_CELL_WIDTH_PX, 3.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//
-//				TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)), nextPosition,
-//					 i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling (top hallway)
-//					(i / NUM_GRIDS_HORIZONTAL == 1 &&											// ceiling second layer (top hallway)
-//						(i % NUM_GRIDS_HORIZONTAL >= 6 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||		// above top middle doorway
-//					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 7) ||			// top middle door top
-//					(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 7) ||			// top middle door bottom
-//					 i / NUM_GRIDS_HORIZONTAL == 4 ||											// floor (top hallway)
-//					 i / NUM_GRIDS_HORIZONTAL >= 8 ||											// floor (bottom hallway)
-//					(i % NUM_GRIDS_HORIZONTAL == 0 &&											// left wall
-//						(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL == 4 ||			// top left hallway
-//						 i / NUM_GRIDS_HORIZONTAL == 5 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||		// bottom left hallway
-//					(i % NUM_GRIDS_HORIZONTAL >= 12 && 											// right wall
-//						(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL == 4 ||			// upper hallway exit
-//						 i / NUM_GRIDS_HORIZONTAL == 5 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||		// lower hallway exit
-//
-//					// invisible goal tiles
-//					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// top left to level 1
-//					(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 0) ||
-//					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// bottom left to level 1
-//					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 0) ||
-//					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 13) ||		// top right to level 4
-//					(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 13) ||
-//					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) ||		// bottom right to level 3
-//					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13),
-//					false,
-//					next_map));
-//			}
-//
-//			// future world
-//			for (int i = 0; i < NUM_GRIDS; i++)
-//			{
-//				int next_map = -1;
-//				vec2 nextPosition = vec2(0, 0);
-//
-//				// top left exit to level 1
-//				if (i / NUM_GRIDS_HORIZONTAL <= 3 && i % NUM_GRIDS_HORIZONTAL == 0) {
-//					next_map = 1;
-//					nextPosition = vec2(13.5f * GRID_CELL_WIDTH_PX, 3.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//				// top right exit to level 4
-//				else if ((i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 13) || (i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 13)) {
-//					next_map = 4;
-//					nextPosition = vec2(0.5f * GRID_CELL_WIDTH_PX, 8.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//				// bottom right exit to level 3
-//				else if ((i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) || (i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13)) {
-//					next_map = 3;
-//					nextPosition = vec2(0.5f * GRID_CELL_WIDTH_PX, 3.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//
-//				TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)), nextPosition,
-//					(i / NUM_GRIDS_HORIZONTAL == 0 &&											// ceiling top layer
-//						((i % NUM_GRIDS_HORIZONTAL >= 5 && i % NUM_GRIDS_HORIZONTAL <= 7) ||		// ceiling middle
-//						  i % NUM_GRIDS_HORIZONTAL >= 11)) ||										// above top right doorway
-//					(i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 7) ||			// above top middle doorway
-//					(i / NUM_GRIDS_HORIZONTAL == 4 &&											// rubble top layer
-//						(i % NUM_GRIDS_HORIZONTAL <= 2 || i % NUM_GRIDS_HORIZONTAL >= 12)) ||		// left and right rubble
-//					(i / NUM_GRIDS_HORIZONTAL == 5 &&											// rubble second layer
-//						(i % NUM_GRIDS_HORIZONTAL <= 3 || i % NUM_GRIDS_HORIZONTAL >= 11 ||			// left and right rubble
-//						 i % NUM_GRIDS_HORIZONTAL == 6 || i % NUM_GRIDS_HORIZONTAL == 7)) ||		// middle rubble
-//					(i / NUM_GRIDS_HORIZONTAL == 6 &&											// rubble third layer
-//						(i % NUM_GRIDS_HORIZONTAL <= 8 || i % NUM_GRIDS_HORIZONTAL >= 11)) ||		// left and right rubble
-//					 i / NUM_GRIDS_HORIZONTAL >= 7 ||											// rubble bottom layer
-//
-//					// invisible goal tiles				
-//					(i / NUM_GRIDS_HORIZONTAL <= 3 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// left to level 1
-//					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 13) ||		// top right to level 4
-//					(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 13) ||
-//					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 13) ||		// bottom right to level 3
-//					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13),
-//					true,
-//					next_map));
-//			}
-//
-//			switch (currMap) {
-//			case 1:
-//				if (registry.positions.get(registry.players.entities[0]).position.y < WINDOW_HEIGHT_PX * 0.5) {
-//					registry.positions.get(registry.players.entities[0]).position.x = 0 * GRID_CELL_WIDTH_PX + 0.5 * GRID_CELL_WIDTH_PX;
-//					registry.positions.get(registry.players.entities[0]).position.y = 3 * GRID_CELL_HEIGHT_PX + 0.5 * GRID_CELL_HEIGHT_PX;
-//				}
-//				else {
-//					registry.positions.get(registry.players.entities[0]).position.x = 0 * GRID_CELL_WIDTH_PX + 0.5 * GRID_CELL_WIDTH_PX;
-//					registry.positions.get(registry.players.entities[0]).position.y = 7 * GRID_CELL_HEIGHT_PX + 0.5 * GRID_CELL_HEIGHT_PX;
-//				}
-//				break;
-//			case 3:
-//				registry.positions.get(registry.players.entities[0]).position.x = 13 * GRID_CELL_WIDTH_PX + 0.5 * GRID_CELL_WIDTH_PX;
-//				registry.positions.get(registry.players.entities[0]).position.y = 7 * GRID_CELL_HEIGHT_PX + 0.5 * GRID_CELL_HEIGHT_PX;
-//				break;
-//			case 4:
-//				registry.positions.get(registry.players.entities[0]).position.x = 13 * GRID_CELL_WIDTH_PX + 0.5 * GRID_CELL_WIDTH_PX;
-//				registry.positions.get(registry.players.entities[0]).position.y = 3 * GRID_CELL_HEIGHT_PX + 0.5 * GRID_CELL_HEIGHT_PX;
-//				break;
-//			default:
-//				registry.positions.get(registry.players.entities[0]).position.x = 0 * GRID_CELL_WIDTH_PX + 0.5 * GRID_CELL_WIDTH_PX;
-//				registry.positions.get(registry.players.entities[0]).position.y = 3 * GRID_CELL_HEIGHT_PX + 0.5 * GRID_CELL_HEIGHT_PX;
-//			}
-//
-//			break;
-//
-//		// LEVEL0-MAP03 Experiment Log Room
-//		// OPTIONAL
-//		//	- shift to climb up the rubble (past -> future)
-//		//  - shift while jumping to land on balcony (future -> past)
-//		case 3:
-//			// past world
-//			for (int i = 0; i < NUM_GRIDS; i++)
-//			{
-//				int next_map = -1;
-//				vec2 nextPosition = vec2(0, 0);
-//
-//				// top left exit to level 2
-//				if ((i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) || (i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 0)) {
-//					next_map = 2;
-//					nextPosition = vec2(13.5f * GRID_CELL_WIDTH_PX, 7.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//
-//				TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)), nextPosition,
-//					 i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling
-//					(i / NUM_GRIDS_HORIZONTAL == 4 && (i % NUM_GRIDS_HORIZONTAL <= 4)) ||		// balcony floor
-//					 i / NUM_GRIDS_HORIZONTAL == 9 ||											// floor
-//					(i % NUM_GRIDS_HORIZONTAL == 4 && (i / NUM_GRIDS_HORIZONTAL <= 4)) ||		// balcony wall
-//					 i % NUM_GRIDS_HORIZONTAL == 0 && 											// left wall
-//					(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL >= 4) ||			// left doorway
-//					 i % NUM_GRIDS_HORIZONTAL == 13 || 											// right wall
-//
-//					// invisible goal tiles
-//					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// top left to level 2
-//					(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 0),
-//					false,
-//					next_map));
-//			}
-//
-//			// future world
-//			for (int i = 0; i < NUM_GRIDS; i++)
-//			{
-//				int next_map = -1;
-//				vec2 nextPosition = vec2(0, 0);
-//				// top left exit to level 2
-//				if ((i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) || (i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 0)) {
-//					next_map = 2;
-//					nextPosition = vec2(13.5f * GRID_CELL_WIDTH_PX, 7.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//
-//				TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)), nextPosition,
-//					 i / NUM_GRIDS_HORIZONTAL == 0 && (i % NUM_GRIDS_HORIZONTAL <= 7) ||		// ceiling
-//					(i / NUM_GRIDS_HORIZONTAL == 5 &&											// rubble top layer
-//						(i % NUM_GRIDS_HORIZONTAL == 4 || i % NUM_GRIDS_HORIZONTAL == 5)) ||
-//					(i / NUM_GRIDS_HORIZONTAL == 6 &&											// rubble second layer
-//						(i % NUM_GRIDS_HORIZONTAL >= 3 && i % NUM_GRIDS_HORIZONTAL <= 7)) ||
-//					(i / NUM_GRIDS_HORIZONTAL == 7 &&											// rubble third layer
-//						(i % NUM_GRIDS_HORIZONTAL >= 3 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||
-//					(i / NUM_GRIDS_HORIZONTAL == 8 &&											// rubble last layer
-//						(i % NUM_GRIDS_HORIZONTAL >= 3 && i % NUM_GRIDS_HORIZONTAL <= 9)) ||
-//					 i / NUM_GRIDS_HORIZONTAL == 9 ||											// floor
-//					(i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 4) ||			// broken balcony wall
-//					 i % NUM_GRIDS_HORIZONTAL == 0 && 											// left wall
-//					(i / NUM_GRIDS_HORIZONTAL <= 1 || i / NUM_GRIDS_HORIZONTAL >= 4) ||			// left doorway
-//					 i % NUM_GRIDS_HORIZONTAL == 13 || 											// right wall
-//
-//					// invisible goal tiles
-//					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// top left to level 2
-//					(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 0),
-//					true,
-//					next_map));
-//			}
-//
-//			switch (currMap) {
-//				case 4:
-//					registry.positions.get(registry.players.entities[0]).position.y = 0 * GRID_CELL_HEIGHT_PX + 0.5 * GRID_CELL_HEIGHT_PX;
-//					break;
-//				case 2:
-//				default:
-//					registry.positions.get(registry.players.entities[0]).position.x = 0 * GRID_CELL_WIDTH_PX + 0.5 * GRID_CELL_WIDTH_PX;
-//					registry.positions.get(registry.players.entities[0]).position.y = 3 * GRID_CELL_HEIGHT_PX + 0.5 * GRID_CELL_HEIGHT_PX;
-//			}
-//
-//			break;
-//
-//		// LEVEL0-MAP04: Holding Chamber
-//		//	- jump and shift to bypass wall (future -> past)
-//		//  - jump towards wall and shift (past -> future)
-//		//  - jump and shift onto trapdoor (future -> past)
-//		//  - shift into future, then jump and shift to land on balcony (future -> past)
-//		//  ALT: fall down hole into LEVEL 003
-//		case 4:
-//			// past world
-//			for (int i = 0; i < NUM_GRIDS; i++)
-//			{
-//				int next_map = -1;
-//				vec2 nextPosition = vec2(0, 0);
-//				// bottom left exit to level 2
-//				if ((i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 0) || (i / NUM_GRIDS_HORIZONTAL == 8 && i % NUM_GRIDS_HORIZONTAL == 0)) {
-//					next_map = 2;
-//					nextPosition = vec2(13.5f * GRID_CELL_WIDTH_PX, 3.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//				// top left exit to level 5
-//				else if ((i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) || (i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 0)) {
-//					next_map = 5;
-//					nextPosition = vec2(13.5f * GRID_CELL_WIDTH_PX, 8.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//
-//				// tile position
-//				vec2 tile_position = vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f));
-//
-//				// for moving platforms
-//				if (i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 0) {			// balcony floor left)
-//					Entity tile_entity = CreateTile(tile_position, nextPosition, true, false, -1, true);
-//					TileMap.push_back(tile_entity);
-//				}
-//
-//				TileMap.push_back(CreateTile(tile_position, nextPosition,
-//					  i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling
-//					 (i / NUM_GRIDS_HORIZONTAL == 4 && 											// middle floor top
-//						(i % NUM_GRIDS_HORIZONTAL >= 5 && i % NUM_GRIDS_HORIZONTAL <= 9)) ||
-//					 (i / NUM_GRIDS_HORIZONTAL == 5 && i % NUM_GRIDS_HORIZONTAL >= 5) ||		// middle floor bottom
-//					((i / NUM_GRIDS_HORIZONTAL >= 6 && i / NUM_GRIDS_HORIZONTAL <= 8) && 		// filled room
-//						(i % NUM_GRIDS_HORIZONTAL >= 4 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||
-//					  i / NUM_GRIDS_HORIZONTAL == 9 ||											// bottom floor
-//					 (i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 0) ||		// above left doorway
-//					  i % NUM_GRIDS_HORIZONTAL == 4 || 											// middle wall
-//					 (i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 8) ||		// middle doorway
-//					 (i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 11) ||		// next to trapdoor
-//					  i % NUM_GRIDS_HORIZONTAL >= 12 || 										// right wall
-//
-//					// invisible goal tiles				
-//					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// bottom left to level 2
-//					(i / NUM_GRIDS_HORIZONTAL == 8 && i % NUM_GRIDS_HORIZONTAL == 0) ||
-//					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// top left to level 5
-//					(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 0),
-//					false,
-//					next_map,
-//					false));
-//			}
-//
-//			// future world
-//			for (int i = 0; i < NUM_GRIDS; i++)
-//			{
-//				int next_map = -1;
-//				vec2 nextPosition = vec2(0, 0);
-//
-//				// bottom left exit to level 2
-//				if ((i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 0) || (i / NUM_GRIDS_HORIZONTAL == 8 && i % NUM_GRIDS_HORIZONTAL == 0)) {
-//					next_map = 2;
-//					nextPosition = vec2(13.5f * GRID_CELL_WIDTH_PX, 3.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//				// bottom pitfall to level 3
-//				else if ((i / NUM_GRIDS_HORIZONTAL == 9 && i % NUM_GRIDS_HORIZONTAL == 9) || (i / NUM_GRIDS_HORIZONTAL == 9 && i % NUM_GRIDS_HORIZONTAL == 10) || (i / NUM_GRIDS_HORIZONTAL == 9 && i % NUM_GRIDS_HORIZONTAL == 11)) {
-//					next_map = 3;
-//					nextPosition = vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), 0.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//				// top left exit to level 5
-//				else if ((i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) || (i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 0)) {
-//					next_map = 5;
-//					nextPosition = vec2(13.5f * GRID_CELL_WIDTH_PX, 8.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//
-//				TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)), nextPosition,
-//					(i / NUM_GRIDS_HORIZONTAL == 0 &&											// ceiling
-//						(i % NUM_GRIDS_HORIZONTAL <= 1 || i % NUM_GRIDS_HORIZONTAL >= 5)) ||
-//					(i / NUM_GRIDS_HORIZONTAL == 4 && 											// middle floor top
-//						(i % NUM_GRIDS_HORIZONTAL >= 4 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||
-//					(i / NUM_GRIDS_HORIZONTAL == 5 && 											// middle floor bottom
-//						(i % NUM_GRIDS_HORIZONTAL >= 6 && i % NUM_GRIDS_HORIZONTAL <= 8)) ||
-//					(i / NUM_GRIDS_HORIZONTAL == 6 && i % NUM_GRIDS_HORIZONTAL == 9) ||			// broken platform top
-//					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 10) ||		// broken platform bottom
-//					(i / NUM_GRIDS_HORIZONTAL == 9 &&											// bottom floor
-//						(i % NUM_GRIDS_HORIZONTAL <= 8 || i % NUM_GRIDS_HORIZONTAL >= 12)) ||
-//					(i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// above left doorway
-//					(i / NUM_GRIDS_HORIZONTAL == 1 && i % NUM_GRIDS_HORIZONTAL == 8) ||			// middle doorway
-//					(i / NUM_GRIDS_HORIZONTAL == 4 && i % NUM_GRIDS_HORIZONTAL == 4) ||			// broken middle wall middle
-//					(i / NUM_GRIDS_HORIZONTAL == 8 && i % NUM_GRIDS_HORIZONTAL == 4) ||			// broken middle wall bottom
-//					(i % NUM_GRIDS_HORIZONTAL == 7 && 											// middle right rubble left
-//						(i / NUM_GRIDS_HORIZONTAL == 2 || i / NUM_GRIDS_HORIZONTAL == 3)) ||
-//					(i % NUM_GRIDS_HORIZONTAL == 8 && i / NUM_GRIDS_HORIZONTAL <= 3) ||			// middle right rubble right
-//					(i % NUM_GRIDS_HORIZONTAL == 12 && 											// broken right wall
-//						(i / NUM_GRIDS_HORIZONTAL <= 4 || i / NUM_GRIDS_HORIZONTAL >= 8)) ||
-//					 i % NUM_GRIDS_HORIZONTAL == 13 || 											// rightmost wall
-//
-//					// invisible goal tiles	
-//					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// bottom left to level 2
-//					(i / NUM_GRIDS_HORIZONTAL == 8 && i % NUM_GRIDS_HORIZONTAL == 0) ||
-//					(i / NUM_GRIDS_HORIZONTAL == 9 && i % NUM_GRIDS_HORIZONTAL == 9) ||			// bottom pitfall to level 3
-//					(i / NUM_GRIDS_HORIZONTAL == 9 && i % NUM_GRIDS_HORIZONTAL == 10) ||
-//					(i / NUM_GRIDS_HORIZONTAL == 9 && i % NUM_GRIDS_HORIZONTAL == 11) ||
-//					(i / NUM_GRIDS_HORIZONTAL == 2 && i % NUM_GRIDS_HORIZONTAL == 0) ||			// top left to level 5
-//					(i / NUM_GRIDS_HORIZONTAL == 3 && i % NUM_GRIDS_HORIZONTAL == 0),
-//					true,
-//					next_map));
-//			}
-//
-//			switch (currMap) {
-//				case 5:
-//					registry.positions.get(registry.players.entities[0]).position.x = 0 * GRID_CELL_WIDTH_PX + 0.5 * GRID_CELL_WIDTH_PX;
-//					registry.positions.get(registry.players.entities[0]).position.y = 3 * GRID_CELL_HEIGHT_PX + 0.5 * GRID_CELL_HEIGHT_PX;
-//					break;
-//				case 2:
-//				default:
-//					registry.positions.get(registry.players.entities[0]).position.x = 0 * GRID_CELL_WIDTH_PX + 0.5 * GRID_CELL_WIDTH_PX;
-//					registry.positions.get(registry.players.entities[0]).position.y = 8 * GRID_CELL_HEIGHT_PX + 0.5 * GRID_CELL_HEIGHT_PX;
-//				}
-//			break;
-//
-//		// LEVEL0-MAP005: Level Complete
-//		case 5:
-//			// past world
-//			for (int i = 0; i < NUM_GRIDS; i++)
-//			{
-//				int next_map = -1;
-//				vec2 nextPosition = vec2(0, 0);
-//
-//				// bottom right exit to level 4
-//				if ((i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13) || (i / NUM_GRIDS_HORIZONTAL == 8 && i % NUM_GRIDS_HORIZONTAL == 13)) {
-//					next_map = 4;
-//					nextPosition = vec2(0.5f * GRID_CELL_WIDTH_PX, 3.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//
-//				TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)), nextPosition,
-//					 i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling
-//					 i / NUM_GRIDS_HORIZONTAL == 9 ||											// bottom floor
-//					(i % NUM_GRIDS_HORIZONTAL == 0 && i / NUM_GRIDS_HORIZONTAL <= 6) || 		// left wall
-//					(i % NUM_GRIDS_HORIZONTAL == 13 && i / NUM_GRIDS_HORIZONTAL <= 6) || 		// right wall
-//
-//					(i % NUM_GRIDS_HORIZONTAL == 2 &&											// left of E
-//						i / NUM_GRIDS_HORIZONTAL >= 2 && i / NUM_GRIDS_HORIZONTAL <= 6) ||
-//					(i % NUM_GRIDS_HORIZONTAL == 3 && i / NUM_GRIDS_HORIZONTAL == 2) ||			// top right of E
-//					(i % NUM_GRIDS_HORIZONTAL == 3 && i / NUM_GRIDS_HORIZONTAL == 4) ||			// middle right of E
-//					(i % NUM_GRIDS_HORIZONTAL == 3 && i / NUM_GRIDS_HORIZONTAL == 6) ||			// bottom right of E
-//					(i % NUM_GRIDS_HORIZONTAL == 5 &&											// left of N
-//						i / NUM_GRIDS_HORIZONTAL >= 2 && i / NUM_GRIDS_HORIZONTAL <= 6) ||
-//					(i % NUM_GRIDS_HORIZONTAL == 6 && i / NUM_GRIDS_HORIZONTAL == 2) ||			// middle of N
-//					(i % NUM_GRIDS_HORIZONTAL == 7 &&											// right of N
-//						i / NUM_GRIDS_HORIZONTAL >= 3 && i / NUM_GRIDS_HORIZONTAL <= 6) ||
-//					(i % NUM_GRIDS_HORIZONTAL == 9 &&											// left of D
-//						i / NUM_GRIDS_HORIZONTAL >= 2 && i / NUM_GRIDS_HORIZONTAL <= 6) ||
-//					(i % NUM_GRIDS_HORIZONTAL == 10 && i / NUM_GRIDS_HORIZONTAL == 2) ||		// top middle of D
-//					(i % NUM_GRIDS_HORIZONTAL == 10 && i / NUM_GRIDS_HORIZONTAL == 6) ||		// bottom middle of D
-//					(i % NUM_GRIDS_HORIZONTAL == 11 &&											// right of D
-//						i / NUM_GRIDS_HORIZONTAL >= 3 && i / NUM_GRIDS_HORIZONTAL <= 5) ||
-//
-//					// invisible goal tiles
-//					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13) ||		// bottom right to level 4
-//					(i / NUM_GRIDS_HORIZONTAL == 8 && i % NUM_GRIDS_HORIZONTAL == 13),
-//					false,
-//					next_map));
-//			}
-//
-//			// future world
-//			for (int i = 0; i < NUM_GRIDS; i++)
-//			{
-//				int next_map = -1;
-//				vec2 nextPosition = vec2(0, 0);
-//
-//				// bottom right exit to level 4
-//				if ((i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13) || (i / NUM_GRIDS_HORIZONTAL == 8 && i % NUM_GRIDS_HORIZONTAL == 13)) {
-//					next_map = 4;
-//					nextPosition = vec2(0.5f * GRID_CELL_WIDTH_PX, 3.5f * GRID_CELL_HEIGHT_PX);
-//				}
-//
-//				TileMap.push_back(CreateTile(vec2(GRID_CELL_WIDTH_PX * ((i % NUM_GRIDS_HORIZONTAL) + 0.5f), GRID_CELL_HEIGHT_PX * (i / NUM_GRIDS_HORIZONTAL + 0.5f)), nextPosition,
-//					 i / NUM_GRIDS_HORIZONTAL == 0 ||											// ceiling
-//					 i / NUM_GRIDS_HORIZONTAL == 9 ||											// bottom floor
-//					(i % NUM_GRIDS_HORIZONTAL == 0 && i / NUM_GRIDS_HORIZONTAL <= 6) || 		// left wall
-//					(i % NUM_GRIDS_HORIZONTAL == 13 && i / NUM_GRIDS_HORIZONTAL <= 6) || 		// right wall
-//
-//					(i% NUM_GRIDS_HORIZONTAL == 2 &&											// left of left L
-//						i / NUM_GRIDS_HORIZONTAL >= 2 && i / NUM_GRIDS_HORIZONTAL <= 6) ||
-//					(i % NUM_GRIDS_HORIZONTAL == 3 && i / NUM_GRIDS_HORIZONTAL == 6) ||			// bottom right of left L
-//					(i % NUM_GRIDS_HORIZONTAL == 5 &&											// left of V
-//						i / NUM_GRIDS_HORIZONTAL >= 2 && i / NUM_GRIDS_HORIZONTAL <= 5) ||
-//					(i % NUM_GRIDS_HORIZONTAL == 6 && i / NUM_GRIDS_HORIZONTAL == 6) ||			// middle of V
-//					(i % NUM_GRIDS_HORIZONTAL == 7 &&											// right of V
-//						i / NUM_GRIDS_HORIZONTAL >= 2 && i / NUM_GRIDS_HORIZONTAL <= 5) ||
-//					(i % NUM_GRIDS_HORIZONTAL == 9 &&											// left of right L
-//						i / NUM_GRIDS_HORIZONTAL >= 2 && i / NUM_GRIDS_HORIZONTAL <= 6) ||
-//					(i % NUM_GRIDS_HORIZONTAL == 10 && i / NUM_GRIDS_HORIZONTAL == 6) ||		// bottom of right L
-//
-//					// invisible goal tiles
-//					(i / NUM_GRIDS_HORIZONTAL == 7 && i % NUM_GRIDS_HORIZONTAL == 13) ||		// bottom right to level 4
-//					(i / NUM_GRIDS_HORIZONTAL == 8 && i % NUM_GRIDS_HORIZONTAL == 13),
-//					true,
-//					next_map));
-//			}
-//
-//
-//			switch (currMap) {
-//				case 4:
-//				default:
-//					registry.positions.get(registry.players.entities[0]).position.x = 13 * GRID_CELL_WIDTH_PX + 0.5 * GRID_CELL_WIDTH_PX;
-//					registry.positions.get(registry.players.entities[0]).position.y = 8 * GRID_CELL_HEIGHT_PX + 0.5 * GRID_CELL_HEIGHT_PX;
-//				}
-//			break;
-//
-//		default:
-//			break;
-//	}
-//	registry.positions.get(registry.players.entities[0]).position = spawnLocation;
-//	currMap = map;
-//	world_level_filename = "level" + std::to_string(currMap) + ".txt";
-}
-
 // Update our game world
 bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	currFrame++;
@@ -841,14 +201,14 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		// waling particle spawning
 		if (time_since_last_particle <= 0.0f && CurrentlyInFuture && Player.isOnGround)
 		{
-			int numParticles = uniform_dist(rng) * 4 + 2;
+			int numParticles = uniform_dist(rng) * 6 + 3;
 
 			for (int i = 0; i < numParticles; i++)
 			{
 				float angle = (uniform_dist(rng) * 3.14f * 0.25) + 3.14f * 0.225f; // can spawn particles up to an angle of 45 degrees
 				float velocityScale = -PlayerMovement.velocity.x / 1000.0f;
 				vec2 particleVelocity = vec2(velocityScale * std::cos(angle), -std::sin(angle) * std::abs(velocityScale));
-				float minY = PlayerPosition.position.y + (Player_BB_HEIGHT * 0.5f);
+				float minY = PlayerPosition.position.y + Player_BB_HEIGHT;
 				float sizeScale = 0.6f + (uniform_dist(rng) * 0.8f);
 				vec3 color = vec3(1.0f, 0.5f, 0.5f);
 
@@ -870,7 +230,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 					color = vec3(169.0f, 169.0f, 169.0f) / 255.0f;
 				}
 
-				createParticle(PlayerPosition.position + vec2(0.0f, (Player_BB_HEIGHT * 0.4f)), particleVelocity, minY, color, sizeScale);
+				createParticle(PlayerPosition.position + vec2(0.0f, Player_BB_HEIGHT * 0.9), particleVelocity, minY, color, sizeScale);
 			}
 			time_since_last_particle = walking_particle_spawn_rate_ms;
 		}
@@ -880,22 +240,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		Player.AnimState = PlayerState::Idle;
 	}
 	time_since_last_particle -= elapsed_ms_since_last_update;
-
-	Animation& playerAnim = registry.animations.get(PlayerEntity);
-	RenderRequest& playerRender = registry.PlayerRenderRequests.components[0];
-	if (PrevState != Player.AnimState)
-	{
-		if (Player.AnimState == PlayerState::Idle)
-		{
-			playerAnim = IdleAnimation;
-			playerRender.used_texture = TEXTURE_ASSET_ID::PlayerIdlePast;
-		}
-		else
-		{
-			playerAnim = RunningAnimation;
-			playerRender.used_texture = TEXTURE_ASSET_ID::PlayerWalkingPast;
-		}
-	}
 
 	// animation frame selection
 	for (int i = (int)registry.animations.size() - 1; i >= 0; --i)
@@ -912,9 +256,29 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			animation.elapsedTime -= animation.totalAnimCycleTime;
 		}
 	}
+	Animation& playerAnim = registry.animations.get(PlayerEntity);
+	RenderRequest& playerRender = registry.PlayerRenderRequests.components[0];
+	if (PrevState != Player.AnimState)
+	{
+		if (Player.AnimState == PlayerState::Idle)
+		{
+			playerAnim = IdleAnimation;
+			playerRender.used_texture = TEXTURE_ASSET_ID::PlayerIdlePast;
+		}
+		else
+		{
+			playerAnim = RunningAnimation;
+			playerRender.used_texture = TEXTURE_ASSET_ID::PlayerWalkingPast;
+		}
+	}
+	
 
 	ScreenState& screen = registry.screenStates.components[0];
 	screen.stuckInWall = Player.stuckInWall;
+	if (Player.stuckInWall)
+	{
+		playerAnim.elapsedTime = 0;
+	}
 
 	// shifting logic
 	if (Shifting)
@@ -1057,7 +421,7 @@ void WorldSystem::restart_game() {
 	registry.GlobalWorldCheck.emplace(Entity());
 
 	LevelComplete = false;
-	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2});
+	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, (WINDOW_HEIGHT_PX - (2.2 * Player_BB_HEIGHT)) / 2});
 	// createPlayer(renderer, { WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 - GRID_CELL_HEIGHT_PX / 2 });
 
 	if (registry.selectables.size() == 0) {
@@ -1103,45 +467,47 @@ void WorldSystem::handle_collisions() {
 		Collision& c = collision_container.get(e);
 		const Entity& other = c.other;
 
-		if (registry.tiles.has(e) && registry.players.has(other) &&
+		if (registry.tiles.has(e) &&
 			// check if tileset matches timeline
 			registry.GlobalWorldCheck.components[0].InFuture == registry.FutureWorldElements.has(e)) {
 			Movement& movement = registry.movements.get(other);
 			if (!registry.exitTiles.has(e)) {
 				CollisionState& collisionState = registry.collisionStates.get(other);
-				Position& playerPosition = registry.positions.get(other);
-				Position& tilePosition = registry.positions.get(e);
+				Position& motionPosition = registry.positions.get(other);
+				AABBCollider& motionEntityCollider = registry.aabbColliders.get(other);
+				vec2 PlayerCalculatedPosition = motionEntityCollider.position + motionEntityCollider.positionOffset;
+				AABBCollider& tilePosition = registry.aabbColliders.get(e);
 
 				// obstacle on bottom
-				if (playerPosition.position.y < tilePosition.position.y  &&
-					playerPosition.position.x - (abs(playerPosition.scale.x) / bb_scale) < tilePosition.position.x + (abs(tilePosition.scale.x) / bb_scale) &&
-					playerPosition.position.x + (abs(playerPosition.scale.x) / bb_scale) > tilePosition.position.x - (abs(tilePosition.scale.x) / bb_scale)) {
+				if (PlayerCalculatedPosition.y < tilePosition.position.y  &&
+					PlayerCalculatedPosition.x - (abs(motionEntityCollider.scale.x) / bb_scale) < tilePosition.position.x + (abs(tilePosition.scale.x) / bb_scale) &&
+					PlayerCalculatedPosition.x + (abs(motionEntityCollider.scale.x) / bb_scale) > tilePosition.position.x - (abs(tilePosition.scale.x) / bb_scale)) {
 					// falling
 					if (movement.velocity.y > 0) {
 						movement.velocity.y = 0;
 					}
 					collisionState.bot = true;
 					registry.players.get(other).isOnGround = true;
-					playerPosition.position.y = tilePosition.position.y - abs(tilePosition.scale.y);
+					motionPosition.position.y = tilePosition.position.y - abs((1.f + motionEntityCollider.positionOffset.y / motionEntityCollider.scale.y) * tilePosition.scale.y);
 				}
 				// obstacle on left
-				if (playerPosition.position.x > tilePosition.position.x &&
-					playerPosition.position.y >= tilePosition.position.y - tilePosition.scale.y / 2 &&
-					playerPosition.position.y <= tilePosition.position.y + tilePosition.scale.y / 2) {
+				if (PlayerCalculatedPosition.x > tilePosition.position.x &&
+					PlayerCalculatedPosition.y >= tilePosition.position.y - tilePosition.scale.y / 2 &&
+					PlayerCalculatedPosition.y <= tilePosition.position.y + tilePosition.scale.y / 2) {
 					movement.velocity.x = 0;
 					collisionState.left = true;
 				}
 				// obstacle on right
-				if (playerPosition.position.x < tilePosition.position.x &&
-					playerPosition.position.y >= tilePosition.position.y - tilePosition.scale.y / 2 &&
-					playerPosition.position.y <= tilePosition.position.y + tilePosition.scale.y / 2) {
+				if (PlayerCalculatedPosition.x < tilePosition.position.x &&
+					PlayerCalculatedPosition.y >= tilePosition.position.y - tilePosition.scale.y / 2 &&
+					PlayerCalculatedPosition.y <= tilePosition.position.y + tilePosition.scale.y / 2) {
 					movement.velocity.x = 0;
 					collisionState.right = true;
 				}
 				// obstacle on top
-				if (playerPosition.position.y > tilePosition.position.y &&
-					playerPosition.position.x - (abs(playerPosition.scale.x) / bb_scale) < tilePosition.position.x + (abs(tilePosition.scale.x) / bb_scale) &&
-					playerPosition.position.x + (abs(playerPosition.scale.x) / bb_scale) > tilePosition.position.x - (abs(tilePosition.scale.x) / bb_scale)) {
+				if (PlayerCalculatedPosition.y > tilePosition.position.y &&
+					PlayerCalculatedPosition.x - (abs(motionEntityCollider.scale.x) / bb_scale) < tilePosition.position.x + (abs(tilePosition.scale.x) / bb_scale) &&
+					PlayerCalculatedPosition.x + (abs(motionEntityCollider.scale.x) / bb_scale) > tilePosition.position.x - (abs(tilePosition.scale.x) / bb_scale)) {
 					if (movement.velocity.y < 0) {
 						movement.velocity.y = 0;
 					}
@@ -1149,41 +515,44 @@ void WorldSystem::handle_collisions() {
 				}
 
 				// inside obstacle
-				if (playerPosition.position.x - (abs(playerPosition.scale.x) / bb_scale) < tilePosition.position.x + (abs(tilePosition.scale.x) / bb_scale) &&
-					playerPosition.position.x + (abs(playerPosition.scale.x) / bb_scale) > tilePosition.position.x - (abs(tilePosition.scale.x) / bb_scale) &&
-					playerPosition.position.y >= tilePosition.position.y - tilePosition.scale.y / 2 &&
-					playerPosition.position.y <= tilePosition.position.y + tilePosition.scale.y / 2) {
+				if (PlayerCalculatedPosition.x - (abs(motionEntityCollider.scale.x) / bb_scale) < tilePosition.position.x + (abs(tilePosition.scale.x) / bb_scale) &&
+					PlayerCalculatedPosition.x + (abs(motionEntityCollider.scale.x) / bb_scale) > tilePosition.position.x - (abs(tilePosition.scale.x) / bb_scale) &&
+					PlayerCalculatedPosition.y >= tilePosition.position.y - tilePosition.scale.y / 2 &&
+					PlayerCalculatedPosition.y <= tilePosition.position.y + tilePosition.scale.y / 2) {
 					movement.velocity.x = 0;
 					collisionState.left = true;
 					collisionState.right = true;
 				}
 			}
 			else {
+				// can only apply to player
 				Position& playerPosition = registry.positions.get(other);
-				Position& tilePosition = registry.positions.get(e);
+				AABBCollider& tilePosition = registry.aabbColliders.get(e);
+				AABBCollider& playerColliderPosition = registry.aabbColliders.get(other);
+				vec2 PlayerCalculatedPosition = playerColliderPosition.position + playerColliderPosition.positionOffset;
 
 				// path on right side of map
 				if (tilePosition.position.x > WINDOW_WIDTH_PX * 0.95 &&
 					movement.velocity.x > 0 &&
-					playerPosition.position.x > WINDOW_WIDTH_PX - GRID_CELL_WIDTH_PX * 0.25) {
+					PlayerCalculatedPosition.x > WINDOW_WIDTH_PX - GRID_CELL_WIDTH_PX * 0.25) {
 					LevelComplete = true;
 				}
 				// path on left side of map
 				else if (tilePosition.position.x < WINDOW_WIDTH_PX * 0.1 &&
 					movement.velocity.x < 0 &&
-					playerPosition.position.x < GRID_CELL_WIDTH_PX * 0.25) {
+					PlayerCalculatedPosition.x < GRID_CELL_WIDTH_PX * 0.25) {
 					LevelComplete = true;
 				}
 				// path on bottom side of map
 				else if (tilePosition.position.y < WINDOW_HEIGHT_PX * 0.1 &&
 					movement.velocity.y < 0 &&
-					playerPosition.position.y < GRID_CELL_HEIGHT_PX * 0.25) {
+					PlayerCalculatedPosition.y < GRID_CELL_HEIGHT_PX * 0.25) {
 					LevelComplete = true;
 				}
 				// path on top side of map
 				else if (tilePosition.position.y > WINDOW_HEIGHT_PX * 0.9 &&
 					movement.velocity.y > 0 &&
-					playerPosition.position.y > GRID_CELL_HEIGHT_PX - WINDOW_HEIGHT_PX * 0.25) {
+					PlayerCalculatedPosition.y > GRID_CELL_HEIGHT_PX - WINDOW_HEIGHT_PX * 0.25) {
 					LevelComplete = true;
 				}
 
@@ -1208,7 +577,7 @@ void WorldSystem::handle_collisions() {
 		//		Position& tilePosition = registry.positions.get(other);
 
 		//		// obstacle on bottom
-		//		if (playerPosition.position.y < tilePosition.position.y &&
+		//		if (PlayerCalculatedPosition.y < tilePosition.position.y &&
 		//			playerPosition.position.x - abs(playerPosition.scale.x / bb_scale) < tilePosition.position.x + abs(tilePosition.scale.x / bb_scale) &&
 		//			playerPosition.position.x + abs(playerPosition.scale.x / bb_scale) > tilePosition.position.x - abs(tilePosition.scale.x / bb_scale)) {
 		//			// falling
@@ -1618,10 +987,12 @@ void WorldSystem::updateMovingPlatforms(float elapsed_ms_since_last_update) {
 		Entity& tile_entity = registry.movingPlatforms.entities[i];
 		Position& tile_position = registry.positions.get(tile_entity);
 		Tile& tile = registry.tiles.get(tile_entity);
+		AABBCollider& collider = registry.aabbColliders.get(tile_entity);
 
 		// use mix interpolation for smooth back and forth movement
 		vec2 newPos = mix(tile.startPos, tile.endPos, t);
 		tile_position.position = vec2(newPos.x, newPos.y);
+		collider.position = tile_position.position;
 	}
 }
 

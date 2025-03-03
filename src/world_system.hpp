@@ -29,9 +29,6 @@ public:
 	// call to close the window
 	void close_window();
 
-	// removes all current tiles and loads the specified map
-	void load_map(int map, vec2 spawnLocation);
-
 	// starts the game
 	void init(RenderSystem* renderer);
 
