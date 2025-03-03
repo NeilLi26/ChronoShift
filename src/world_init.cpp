@@ -191,7 +191,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 	registry.PlayerRenderRequests.insert(
 		entity,
 		{
-			TEXTURE_ASSET_ID::PlayerAnim,
+			TEXTURE_ASSET_ID::PlayerIdlePast,
 			EFFECT_ASSET_ID::TEXTURED,
 			GEOMETRY_BUFFER_ID::SPRITE
 		}
@@ -203,8 +203,9 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 
 	// add animation
 	auto& animation = registry.animations.emplace(entity);
-	animation.totalFrames = 48;
-	animation.frameOffset = 1/48.0f;
+	animation = {
+		0.0f, 1 / 96.0f, 96, 0, 1 / 24.0f, 1000.0f * 96 / 24.0f
+	};
 
 	return entity;
 }
