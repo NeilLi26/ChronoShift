@@ -120,6 +120,7 @@ Entity CreateCart(vec2 position)
 	collider.position = position;
 	// TODO: fix the collisions:
 	collider.scale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX });
+	collider.positionOffset = vec2();
 	//collider.scale = vec2({ 0, 0 });
 	auto& collisionState = registry.collisionStates.emplace(entity);
 

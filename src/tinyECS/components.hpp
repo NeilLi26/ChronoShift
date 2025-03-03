@@ -283,8 +283,8 @@ struct Selectable {
 
 struct AABBCollider
 {
-	vec2  positionOffset = { 0, 0 };
 	vec2  position = { 0, 0 };
+	vec2  positionOffset = { 0, 0 };
 	vec2  scale = { 10, 10 };
 };
 

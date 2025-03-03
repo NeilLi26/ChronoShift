@@ -467,9 +467,11 @@ void WorldSystem::handle_collisions() {
 		Collision& c = collision_container.get(e);
 		const Entity& other = c.other;
 
-		if (registry.tiles.has(e) &&
-			// check if tileset matches timeline
-			registry.GlobalWorldCheck.components[0].InFuture == registry.FutureWorldElements.has(e)) {
+		if (registry.GlobalWorldCheck.components[0].InFuture == registry.FutureWorldElements.has(e) || registry.movements.has(e)) {
+			if (registry.movements.has(e))
+			{
+				std::cout << "checking player ai collision" << std::endl;
+			}
 			Movement& movement = registry.movements.get(other);
 			if (!registry.exitTiles.has(e)) {
 				CollisionState& collisionState = registry.collisionStates.get(other);
