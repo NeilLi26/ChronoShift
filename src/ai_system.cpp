@@ -24,9 +24,16 @@ void AISystem::step(float elapsed_ms)
 		if (CurrentlyInFuture) {
 			aiEntityPosition.position.x = aiComponent.lastDetectedPosX;
 			aiEntityMovement.velocity.x = 0;
+			aiComponent.restoredPast = false;
 			continue;
 		}
-		// else restore values and do the following??
+		if (!aiComponent.restoredPast) {
+			// restore past position and velocity values 
+			aiEntityPosition.position = aiComponent.pastPosition;
+			aiEntityMovement.velocity = aiComponent.pastVelocity;
+			aiComponent.restoredPast = true;
+		}
+
 
 		if (currState == AI_STATE_ID::IDLE) {
 			std::cout << "idle" << std::endl;
@@ -47,11 +54,9 @@ void AISystem::step(float elapsed_ms)
 				}
 				//std::cout << "moving :D" << std::endl;
 				std::cout << "moving in range: " << abs(aiEntityPosition.position.x - aiComponent.lastDetectedPosX) << std::endl;
+				aiComponent.lastDetectedPosX = playerPosition.x;
 				// move in direction of player
 				aiEntityMovement.velocity.x = normalize(vec2(playerPosition.x - aiEntityPosition.position.x, 0)).x * AI_ENTITY_SPEED;
-				// keep track of past position and velocity
-				aiComponent.pastPosition = aiEntityPosition.position;
-				aiComponent.pastVelocity = aiEntityMovement.velocity;
 				if (abs(aiEntityPosition.position.x - playerPosition.x) <= 3) {
 					aiEntityMovement.velocity.x = 0;
 					currState = AI_STATE_ID::IDLE;
@@ -61,15 +66,20 @@ void AISystem::step(float elapsed_ms)
 				aiComponent.lastDetectedPosX = playerPosition.x;
 				currState = AI_STATE_ID::MOVING_OUT_OF_RANGE;
 			}
+			// keep track of past position and velocity
+			aiComponent.pastPosition = aiEntityPosition.position;
+			aiComponent.pastVelocity = aiEntityMovement.velocity;
 		} else if (currState == AI_STATE_ID::MOVING_OUT_OF_RANGE) {
 			std::cout << "moving out of range" << std::endl;
 			aiEntityMovement.velocity.x = normalize(vec2(aiComponent.lastDetectedPosX - aiEntityPosition.position.x, 0)).x * AI_ENTITY_SPEED;
-			aiComponent.pastPosition = aiEntityPosition.position;
-			aiComponent.pastVelocity = aiEntityMovement.velocity;
 			if (abs(aiEntityPosition.position.x - aiComponent.lastDetectedPosX) <= 3) {
 				aiEntityMovement.velocity.x = 0;
+				//aiComponent.pastVelocity = aiEntityMovement.velocity;
 				currState = AI_STATE_ID::IDLE;
 			}
+			// keep track of past position and velocity
+			aiComponent.pastPosition = aiEntityPosition.position;
+			aiComponent.pastVelocity = aiEntityMovement.velocity;
 		}
 	}
 }
