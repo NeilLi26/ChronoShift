@@ -165,7 +165,7 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 		gl_has_errors();
 
 		GLuint texture_id =
-			texture_gl_handles[(GLuint)render_request.used_texture];
+			texture_gl_handles[(GLuint)render_request.used_texture + CurrentlyInFuture];
 
 		glBindTexture(GL_TEXTURE_2D, texture_id);
 		gl_has_errors();
@@ -436,7 +436,7 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 
 	mat3 projection_2D = createProjectionMatrix();
 	
-	bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
+	CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
 
 	ComponentContainer<RenderRequest>& TileRenders = registry.TileRenderRequests;
 	//// draw all tiles

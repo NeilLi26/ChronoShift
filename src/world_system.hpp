@@ -29,9 +29,6 @@ public:
 	// call to close the window
 	void close_window();
 
-	// removes all current tiles and loads the specified map
-	void load_map(int map, vec2 spawnLocation);
-
 	// starts the game
 	void init(RenderSystem* renderer);
 
@@ -125,10 +122,20 @@ private:
 
 	// Enemy Spawning
 	int CurrWeightSum = 0;
+	// animation predefinitions
+	Animation IdleAnimation =
+	{
+		0.0f, 1 / 96.0f, 96, 0, 1 / 24.0f, 1000.0f * 96 / 24.0f
+	};
 
+	Animation RunningAnimation =
+	{
+		0.0f, 1 / 27.0f, 27, 0, 1 / 24.0f, 1000.0f * 27 / 24.0f
+	};
 	// next map loading
 	bool bShouldLoadNextMap = false;
 	int NextMap = -1;
+	bool bWorldShifted = false;
 
 	// helper functions
 	void handleInputBuffer();
