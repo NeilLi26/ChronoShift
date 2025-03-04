@@ -80,9 +80,6 @@ private:
 	// Number of invaders stopped by the towers, displayed in the window title
 	unsigned int points;
 
-	// timer that keeps track of accumulated time for moving platforms
-	float platform_timer;
-
 	int numGridsVertical = (int)((WINDOW_HEIGHT_PX - GRID_CELL_HEIGHT_PX) / GRID_CELL_HEIGHT_PX);
 	int numGridsHorizontal = (int)((WINDOW_WIDTH_PX - GRID_CELL_WIDTH_PX) / GRID_CELL_WIDTH_PX);
 	// Game state
@@ -140,6 +137,5 @@ private:
 	// helper functions
 	void handleInputBuffer();
 
-	// updates moving platforms
-	void updateMovingPlatforms(float elapsed_ms_since_last_update);
+	
 };

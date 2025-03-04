@@ -54,6 +54,7 @@ void PhysicsSystem::step(float elapsed_ms)
 	auto& position_registry = registry.positions;
 	auto& movement_registry = registry.movements;
 	auto& aabb_collision_registry = registry.aabbColliders;
+	Position& PlayerPosition = position_registry.get(registry.players.entities[0]);
 
 	for(uint i = 0; i< movement_registry.size(); i++)
 	{

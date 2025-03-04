@@ -15,8 +15,7 @@ WorldSystem::WorldSystem() :
 	max_towers(MAX_TOWERS_START),
 	next_invader_spawn(0),
 	LevelComplete(false),
-	invader_spawn_rate_ms(INVADER_SPAWN_RATE_MS),
-	platform_timer(0.0f)
+	invader_spawn_rate_ms(INVADER_SPAWN_RATE_MS)
 {
 	// seeding rng with random device
 	rng = std::default_random_engine(std::random_device()());
@@ -304,9 +303,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	handleInputBuffer();
 
-	// M1: update moving platforms
-	updateMovingPlatforms(elapsed_ms_since_last_update);
-
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	// level complete zoom in
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -388,10 +384,6 @@ void WorldSystem::restart_game() {
 	// M1: reset input buffer and frame count
 	inputBuffer.clear();
 	currFrame = 0;
-
-	// M1: reset global timer for moving platforms
-	platform_timer = 0.0f;
-
 
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
@@ -1053,30 +1045,6 @@ void WorldSystem::handleInputBuffer() {
 		Player.dir = -1;
 		PlayerMotion.velocity.x = Player.maxSpeed * Player.dir;
 		PlayerPosition.scale.x = std::abs(PlayerPosition.scale.x);
-	}
-}
-
-// M1: hard-coded action of a visible entity independent of keyboard/mouse controls
-void WorldSystem::updateMovingPlatforms(float elapsed_ms_since_last_update) {
-	// move back and forth in 2.5s
-	float cycle_time = 2.5f;
-
-	// using sin wave for smooth back and forth
-	float t = 0.5f * (1.0f + sin(platform_timer * M_PI / cycle_time));
-
-	// update accumulated time
-	platform_timer += elapsed_ms_since_last_update / 1000.f;
-
-	for (uint i = 0; i < registry.movingPlatforms.size(); i++) {
-		Entity& tile_entity = registry.movingPlatforms.entities[i];
-		Position& tile_position = registry.positions.get(tile_entity);
-		Tile& tile = registry.tiles.get(tile_entity);
-		AABBCollider& collider = registry.aabbColliders.get(tile_entity);
-
-		// use mix interpolation for smooth back and forth movement
-		vec2 newPos = mix(tile.startPos, tile.endPos, t);
-		tile_position.position = vec2(newPos.x, newPos.y);
-		collider.position = tile_position.position;
 	}
 }
 

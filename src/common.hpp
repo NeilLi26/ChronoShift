@@ -90,6 +90,9 @@ const float AI_ENTITY_SPEED = 60.f;
 // particles
 constexpr int MaxParticles = 1000;
 
+// platform
+const float PLATFORM_CYCLE_TIME_SECONDS = 2.5f;
+
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f
 #endif
