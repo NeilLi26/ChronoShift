@@ -237,6 +237,8 @@ struct Player
 	int dir = 1;
 	float acceleration;
 	float maxSpeed;
+	float prevFallingVelocity = 0.0f;
+	bool wasFalling = false;
 	bool isOnGround = false;
 	bool stuckInWall = false;
 };
