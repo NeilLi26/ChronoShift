@@ -48,13 +48,6 @@ const int NUM_GRIDS = NUM_GRIDS_HORIZONTAL * NUM_GRIDS_VERTICAL;
 const int TOWER_TIMER_MS = 1000;	// number of milliseconds between tower shots
 const int MAX_TOWERS_START = 5;
 
-const int INVADER_HEALTH = 50;
-const int TANK_INVADER_HEALTH = 70;
-const int FAST_INVADER_HEALTH = 30;
-const int INVADER_SPAWN_RATE_MS = 2 * 1000;
-
-const int PROJECTILE_DAMAGE = 10;
-
 const float PLAYER_MAX_SPEED = 200.0f * WINDOW_SCALE_PX;
 const float PLAYER_ACCELERATION = 30.0f * WINDOW_SCALE_PX;
 
