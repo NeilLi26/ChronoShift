@@ -94,6 +94,108 @@ void RenderSystem::drawGridLine(Entity entity,
 	gl_has_errors();
 }
 
+
+void RenderSystem::drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_ID screen_texture)
+{
+	// no associated background yet
+	if (screen_texture == SCREEN_TEXTURE_ASSET_ID::LEVEL_TEXTURE_COUNT)
+		return;
+
+	// setting transform to center of screen
+	Transform transform;
+	transform.translate(vec2(WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2));
+	transform.scale(vec2(WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX));
+
+	// getting program
+	const GLuint program = (GLuint)effects[(GLuint)EFFECT_ASSET_ID::TEXTURED];
+
+	// Setting shaders
+	glUseProgram(program);
+	gl_has_errors();
+
+	const GLuint vbo = vertex_buffers[(GLuint)GEOMETRY_BUFFER_ID::SPRITE];
+	const GLuint ibo = index_buffers[(GLuint)GEOMETRY_BUFFER_ID::SPRITE];
+
+	// Setting vertex and index buffers
+	glBindBuffer(GL_ARRAY_BUFFER, vbo);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+	gl_has_errors();
+
+	GLint in_position_loc = glGetAttribLocation(program, "in_position");
+	GLint in_texcoord_loc = glGetAttribLocation(program, "in_texcoord");
+	gl_has_errors();
+	assert(in_texcoord_loc >= 0);
+
+	glEnableVertexAttribArray(in_position_loc);
+	glVertexAttribPointer(in_position_loc, 3, GL_FLOAT, GL_FALSE,
+		sizeof(TexturedVertex), (void*)0);
+	gl_has_errors();
+
+	glEnableVertexAttribArray(in_texcoord_loc);
+	glVertexAttribPointer(
+		in_texcoord_loc, 2, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex),
+		(void*)sizeof(
+			vec3)); // note the stride to skip the preceeding vertex position
+
+	// Enabling and binding texture to slot 0
+
+	glActiveTexture(GL_TEXTURE0);
+	gl_has_errors();
+
+	int Currframe = 0;
+	float frameOffset = 1.0f;
+
+	GLuint frameOffset_loc = glGetUniformLocation(program, "frameOffset");
+	glUniform1f(frameOffset_loc, frameOffset);
+	gl_has_errors();
+
+	GLuint currFrame_loc = glGetUniformLocation(program, "currFrame");
+	glUniform1i(currFrame_loc, Currframe);
+	gl_has_errors();
+
+	GLuint texture_id =
+		background_texture_gl_handles[(GLuint)screen_texture];
+
+	glBindTexture(GL_TEXTURE_2D, texture_id);
+
+	// binding correct filters for sharper image quality
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+	// clamping texture params
+	/*glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);*/
+	gl_has_errors();
+
+	// Getting uniform locations for glUniform* calls
+	GLint color_uloc = glGetUniformLocation(program, "fcolor");
+	const vec3 color = vec3(1);
+	glUniform3fv(color_uloc, 1, (float*)&color);
+	gl_has_errors();
+
+	// Get number of indices from index buffer, which has elements uint16_t
+	GLint size = 0;
+	glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &size);
+	gl_has_errors();
+
+	GLsizei num_indices = size / sizeof(uint16_t);
+	// GLsizei num_triangles = num_indices / 3;
+
+	GLint currProgram;
+	glGetIntegerv(GL_CURRENT_PROGRAM, &currProgram);
+	// Setting uniform values to the currently bound program
+	GLuint transform_loc = glGetUniformLocation(currProgram, "transform");
+	glUniformMatrix3fv(transform_loc, 1, GL_FALSE, (float*)&transform.mat);
+	gl_has_errors();
+
+	GLuint projection_loc = glGetUniformLocation(currProgram, "projection");
+	glUniformMatrix3fv(projection_loc, 1, GL_FALSE, (float*)&projection);
+	gl_has_errors();
+
+	// Drawing of num_indices/3 triangles specified in the index buffer
+	glDrawElements(GL_TRIANGLES, num_indices, GL_UNSIGNED_SHORT, nullptr);
+	gl_has_errors();
+}
+
 void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const Entity& entity,
 									const mat3 &projection)
 {
@@ -447,25 +549,14 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 	bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
 
 	ComponentContainer<RenderRequest>& TileRenders = registry.TileRenderRequests;
-	//// draw all tiles
-	//for (int i = 0; i < TileRenders.size(); i++)
-	//{
-	//	const Entity& entity = TileRenders.entities[i];
-	//	if (InCurrentWorld(CurrentlyInFuture, entity))
-	//	{
-	//		// filter to entities that have a motion component
-	//		if (registry.positions.has(entity) && registry.tiles.has(entity)) {
-	//			// Note, its not very efficient to access elements indirectly via the entity
-	//			// albeit iterating through all Sprites in sequence. A good point to optimize
-	//			drawTexturedMesh(TileRenders.components[i], entity, projection_2D);
-	//		}
-	//	}
-	//	// draw grid lines separately, as they do not have motion but need to be rendered
-	//	else if (registry.gridLines.has(entity)) {
-	//		drawGridLine(entity, projection_2D);
-	//	}
-	//}
 
+	// getting screen
+	ScreenState& screen = registry.screenStates.get(screen_state_entity);
+
+	// drawing background
+	drawBackground(projection_2D, screen.screenTexture);
+
+	// drawing debug tiles
 	for (int i = 0; i < TileRenders.size(); i++)
 	{
 		const Entity& entity = TileRenders.entities[i];
@@ -491,6 +582,7 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 		}
 	}
 
+	// carts
 	ComponentContainer<RenderRequest>& CartRenders = registry.CartRenderRequests;
 	for (int i = 0; i < CartRenders.size(); i++)
 	{
@@ -512,7 +604,7 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 	{
 		drawParticles(projection_2D);
 	}
-	ScreenState& screen = registry.screenStates.get(screen_state_entity);
+	
 	screen.vignetteCenter = projection_2D * screen.vignetteCenter;
 
 	// draw framebuffer to screen
