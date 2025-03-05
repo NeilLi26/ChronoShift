@@ -33,6 +33,10 @@ class RenderSystem {
 		textures_path("player/RunALT-Sheet.png"),
 		textures_path("player/Idle-Sheet.png"),
 		textures_path("player/IdleALT-Sheet.png"),
+		textures_path("player/CharJumpUp-Sheet.png"),
+		textures_path("player/ALTCharJumpUp-Sheet.png"),
+		textures_path("player/CharJumpFall-Sheet.png"),
+		textures_path("player/ALTCharJumpFall-Sheet.png"),
 		textures_path("platforms/movingPlatform.png"),
 	};
 

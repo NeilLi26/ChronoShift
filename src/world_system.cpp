@@ -11,11 +11,8 @@
 
 // create the world
 WorldSystem::WorldSystem() :
-	points(0),
 	max_towers(MAX_TOWERS_START),
-	next_invader_spawn(0),
-	LevelComplete(false),
-	invader_spawn_rate_ms(INVADER_SPAWN_RATE_MS)
+	LevelComplete(false)
 {
 	// seeding rng with random device
 	rng = std::default_random_engine(std::random_device()());
@@ -192,10 +189,23 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		Player.stuckInWall = false;
 	}
 	PlayerState PrevState = Player.AnimState;
-	// actions to check if the player is moving
-	if (PlayerMovement.velocity.x != 0.0f)
+
+	if (Player.isOnGround == false)
 	{
-		Player.AnimState = PlayerState::WALKING;
+		if (bShouldJump)
+		{
+			Player.AnimState = PlayerState::Jumping;
+			bShouldJump = false;
+		}
+		else if ((PlayerMovement.velocity.y > 0.0f && PrevState == PlayerState::Jumping) || PlayerMovement.velocity.y > PLAYER_MAX_SPEED)
+		{
+			Player.AnimState = PlayerState::Falling;
+		}
+	}
+	// actions to check if the player is moving
+	else if (PlayerMovement.velocity.x != 0.0f)
+	{
+ 		Player.AnimState = PlayerState::WALKING;
 		bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
 
 		// waling particle spawning
@@ -260,15 +270,26 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	RenderRequest& playerRender = registry.PlayerRenderRequests.components[0];
 	if (PrevState != Player.AnimState)
 	{
-		if (Player.AnimState == PlayerState::Idle)
-		{
-			playerAnim = IdleAnimation;
-			playerRender.used_texture = TEXTURE_ASSET_ID::PlayerIdlePast;
-		}
-		else
+		if (Player.AnimState == PlayerState::WALKING)
 		{
 			playerAnim = RunningAnimation;
 			playerRender.used_texture = TEXTURE_ASSET_ID::PlayerWalkingPast;
+			
+		}
+		else if (Player.AnimState == PlayerState::Jumping)
+		{
+			playerAnim = JumpingAnimation;
+			playerRender.used_texture = TEXTURE_ASSET_ID::PlayerJumpPast;
+		}
+		else if (Player.AnimState == PlayerState::Falling)
+		{
+			playerAnim = FallingAnimation;
+			playerRender.used_texture = TEXTURE_ASSET_ID::PlayerFallpast;
+		}
+		else
+		{
+			playerAnim = IdleAnimation;
+			playerRender.used_texture = TEXTURE_ASSET_ID::PlayerIdlePast;
 		}
 	}
 
@@ -375,11 +396,6 @@ void WorldSystem::restart_game() {
 
 	// Reset the game speed
 	current_speed = 1.f;
-
-	points = 0;
-	max_towers = MAX_TOWERS_START;
-	next_invader_spawn = 0;
-	invader_spawn_rate_ms = INVADER_SPAWN_RATE_MS;
 
 	// M1: reset input buffer and frame count
 	inputBuffer.clear();
@@ -1017,6 +1033,7 @@ void WorldSystem::handleInputBuffer() {
 			&& (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)
 			&& CollisionState.bot && !CollisionState.top && !Player.stuckInWall) {
 			PlayerMotion.velocity.y = JUMP_STRENGTH;
+			bShouldJump = true;
 			Player.isOnGround = false;
 			CollisionState.bot = false;
 			inputBuffer[key] = false;

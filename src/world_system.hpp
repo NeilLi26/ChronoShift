@@ -65,8 +65,6 @@ private:
 	// OpenGL window handle
 	GLFWwindow* window;
 
-	int next_invader_spawn;
-	int invader_spawn_rate_ms;	// see default value in common.hpp
 	bool LevelComplete;
 	bool Shifting = false;
 	// M1: jumping and gravity
@@ -77,9 +75,6 @@ private:
 
 	int max_towers;	// see default value in common.hpp
 
-	// Number of invaders stopped by the towers, displayed in the window title
-	unsigned int points;
-
 	int numGridsVertical = (int)((WINDOW_HEIGHT_PX - GRID_CELL_HEIGHT_PX) / GRID_CELL_HEIGHT_PX);
 	int numGridsHorizontal = (int)((WINDOW_WIDTH_PX - GRID_CELL_WIDTH_PX) / GRID_CELL_WIDTH_PX);
 	// Game state
@@ -87,13 +82,12 @@ private:
 	GAME_SCREEN_ID game_screen = GAME_SCREEN_ID::PLAYING;
 	SELECT_TILE_ID SelectedTile = (SELECT_TILE_ID)select_count;
 
+	// drawing logic
 	bool placingSecondTile = false;
 	bool SelectingNextWorld = false;
 	vec2 FirstTilePos = vec2();
 	vec2 SecondTilePos = vec2();
 	int NextTileWorld = -1;
-
-	vec2 NextLocation = vec2(7.5f * GRID_CELL_WIDTH_PX, 7.5f * GRID_CELL_HEIGHT_PX);
 
 	float current_speed;
 	float time_since_last_particle = 0.0f;
@@ -129,13 +123,26 @@ private:
 	{
 		TEXTURE_ASSET_ID::PlayerWalkingPast, 0.0f, 1 / 27.0f, 27, 0, 1 / 24.0f, 1000.0f * 27 / 24.0f
 	};
+
+	Animation JumpingAnimation =
+	{
+		TEXTURE_ASSET_ID::PlayerJumpPast, 0.0f, 1 / 11.0f, 11, 0, 1 / 24.0f, 1000.0f * 11 / 24.0f
+	};
+
+	Animation FallingAnimation =
+	{
+		TEXTURE_ASSET_ID::PlayerFallpast, 0.0f, 1 / 8.0f, 8, 0, 1 / 24.0f, 1000.0f * 8 / 24.0f
+	};
+
 	// next map loading
 	bool bShouldLoadNextMap = false;
 	int NextMap = -1;
 	bool bWorldShifted = false;
+	vec2 NextLocation = vec2(7.5f * GRID_CELL_WIDTH_PX, 7.5f * GRID_CELL_HEIGHT_PX);
 
 	// helper functions
 	void handleInputBuffer();
 
-	
+	// animation logic
+	bool bShouldJump = false;
 };

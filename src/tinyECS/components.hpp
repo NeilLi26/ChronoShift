@@ -146,7 +146,11 @@ enum class TEXTURE_ASSET_ID {
 	PlayerWalkingFut = PlayerWalkingPast + 1,
 	PlayerIdlePast = PlayerWalkingFut + 1,
 	PlayerIdleFut = PlayerIdlePast + 1,
-	MovingPlatformTexture = PlayerIdleFut + 1,
+	PlayerJumpPast = PlayerIdleFut + 1,
+	PlayerJumpFut = PlayerJumpPast + 1,
+	PlayerFallpast = PlayerJumpFut + 1,
+	PlayerFallFut = PlayerFallpast + 1,
+	MovingPlatformTexture = PlayerFallFut + 1,
 	TEXTURE_COUNT = MovingPlatformTexture + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
@@ -185,7 +189,8 @@ const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 enum class PlayerState {
 	Idle = 0,
 	Jumping = Idle + 1,
-	WALKING = Jumping + 1,
+	Falling = Jumping + 1,
+	WALKING = Falling + 1,
 	GEOMETRY_COUNT = WALKING + 1
 };
 
