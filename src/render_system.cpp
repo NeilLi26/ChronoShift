@@ -143,6 +143,7 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 				vec3)); // note the stride to skip the preceeding vertex position
 
 		// Enabling and binding texture to slot 0
+
 		glActiveTexture(GL_TEXTURE0);
 		gl_has_errors();
 
@@ -168,6 +169,13 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 			texture_gl_handles[(GLuint)render_request.used_texture];
 
 		glBindTexture(GL_TEXTURE_2D, texture_id);
+
+		// binding correct filters for sharper image quality
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+		// clamping texture params
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 		gl_has_errors();
 	}
 	// .obj entities
