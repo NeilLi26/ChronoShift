@@ -44,9 +44,21 @@ struct Debug {
 };
 extern Debug debugging;
 
+enum class SCREEN_TEXTURE_ASSET_ID {
+	LEVEL0 = 0,
+	LEVEL1 = LEVEL0 + 1,
+	LEVEL2 = LEVEL1 + 1,
+	LEVEL3 = LEVEL2 + 1,
+	LEVEL4 = LEVEL3 + 1,
+	LEVEL5 = LEVEL4 + 1,
+	LEVEL_TEXTURE_COUNT = LEVEL5 + 1
+};
+const int screen_texture_count = (int)SCREEN_TEXTURE_ASSET_ID::LEVEL_TEXTURE_COUNT;
+
 // Sets the brightness of the screen
 struct ScreenState
 {
+	SCREEN_TEXTURE_ASSET_ID screenTexture = SCREEN_TEXTURE_ASSET_ID::LEVEL_TEXTURE_COUNT;
 	float vignetteScale = 0.0f;
 	vec3 vignetteCenter = vec3(0.0f, 0.0f, 1.0f);
 	float Curr_Vignette_Time = 0.0f;

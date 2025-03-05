@@ -19,6 +19,8 @@ class RenderSystem {
 	 */
 	std::array<GLuint, texture_count> texture_gl_handles;
 	std::array<ivec2, texture_count>  texture_dimensions;
+	std::array<GLuint, screen_texture_count> background_texture_gl_handles;
+	std::array<ivec2, screen_texture_count> background_texture_dimensions;
 
 	// Make sure these paths remain in sync with the associated enumerators.
 	// Associated id with .obj path
@@ -38,6 +40,10 @@ class RenderSystem {
 		textures_path("player/CharJumpFall-Sheet.png"),
 		textures_path("player/ALTCharJumpFall-Sheet.png"),
 		textures_path("platforms/movingPlatform.png"),
+	};
+
+	// Make sure these paths remain in sync with the associated enumerators (see TEXTURE_ASSET_ID).
+	const std::array<std::string, 0> background_texture_paths = {
 	};
 
 	std::array<GLuint, effect_count> effects;
@@ -94,6 +100,7 @@ public:
 private:
 	// Internal drawing functions for each entity type
 	void drawGridLine(Entity entity, const mat3& projection);
+	void drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_ID screen_texture);
 	void drawTexturedMesh(const RenderRequest& render_request, const Entity& entity, const mat3& projection);
 	void drawParticles(const mat3& projection);
 	void drawToScreen();
