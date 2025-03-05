@@ -499,6 +499,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 				vec2 MovementEntityCalculatedPosition = motionEntityCollider.position + motionEntityCollider.positionOffset;
 				AABBCollider& tilePosition = registry.aabbColliders.get(e);
 				bool bShouldMoveUp = false;
+				bool bShouldMoveDown = false;
 				bool bShouldMoveLeft = false;
 				bool bShouldMoveRight = false;
 
@@ -536,17 +537,26 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 					if (movement.velocity.y < 0.0f) {
 						movement.velocity.y = 0.0f;
 					}
+					// pushing out of box code
+					if ((MovementEntityCalculatedPosition.y - tilePosition.position.y) >= tilePosition.scale.y * 0.4f)
+					{
+						bShouldMoveDown = true;
+					}
 					collisionState.top = true;
 				}
 				if (bShouldMoveUp && !collisionState.top)
 				{
-					motionPosition.position.y = tilePosition.position.y - abs((1.f + motionEntityCollider.positionOffset.y / motionEntityCollider.scale.y) * tilePosition.scale.y);
-					MovementEntityCalculatedPosition = motionPosition.position + motionEntityCollider.positionOffset;
-					MaxMovementEntityBounds = MovementEntityCalculatedPosition + motionEntityCollider.scale * bb_scale;
-					MinMovementEntityBounds = MovementEntityCalculatedPosition - motionEntityCollider.scale * bb_scale;
-					MaxTileEntityBounds = tilePosition.position + tilePosition.scale * bb_scale;
-					MinTileEntityBounds = tilePosition.position - tilePosition.scale * bb_scale;
+					motionPosition.position.y = tilePosition.position.y - abs((1.f + motionEntityCollider.positionOffset.y / motionEntityCollider.scale.y) * tilePosition.scale.y);	
 				}
+				if (bShouldMoveDown && !collisionState.bot)
+				{
+					motionPosition.position.y = tilePosition.position.y + abs((motionEntityCollider.positionOffset.y / motionEntityCollider.scale.y) * tilePosition.scale.y);
+				}
+				MovementEntityCalculatedPosition = motionPosition.position + motionEntityCollider.positionOffset;
+				MaxMovementEntityBounds = MovementEntityCalculatedPosition + motionEntityCollider.scale * bb_scale;
+				MinMovementEntityBounds = MovementEntityCalculatedPosition - motionEntityCollider.scale * bb_scale;
+				MaxTileEntityBounds = tilePosition.position + tilePosition.scale * bb_scale;
+				MinTileEntityBounds = tilePosition.position - tilePosition.scale * bb_scale;
 				// obstacle on left
 				if ((int)MovementEntityCalculatedPosition.x > (int)tilePosition.position.x &&
 					MaxMovementEntityBounds.y > MinTileEntityBounds.y &&
@@ -586,13 +596,12 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 				if (bShouldMoveRight && !collisionState.right)
 				{
 					motionPosition.position.x = tilePosition.position.x + abs((1.f + motionEntityCollider.positionOffset.x / motionEntityCollider.scale.x) * tilePosition.scale.x);
-					MovementEntityCalculatedPosition = motionPosition.position + motionEntityCollider.positionOffset;
 				}
 				if (bShouldMoveLeft && !collisionState.left)
 				{
 					motionPosition.position.x = tilePosition.position.x - abs((1.f + motionEntityCollider.positionOffset.x / motionEntityCollider.scale.x) * tilePosition.scale.x);
-					MovementEntityCalculatedPosition = motionPosition.position + motionEntityCollider.positionOffset;
 				}
+				MovementEntityCalculatedPosition = motionPosition.position + motionEntityCollider.positionOffset;
 
 				// inside obstacle
 				if (MovementEntityCalculatedPosition.x - (abs(motionEntityCollider.scale.x) * bb_scale) < tilePosition.position.x + (abs(tilePosition.scale.x) * bb_scale) &&
