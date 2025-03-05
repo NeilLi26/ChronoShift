@@ -188,7 +188,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	{
 		Player.stuckInWall = false;
 	}
+	// states for animations
 	PlayerState PrevState = Player.AnimState;
+	bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
 
 	if (Player.isOnGround == false)
 	{
@@ -206,7 +208,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	else if (PlayerMovement.velocity.x != 0.0f)
 	{
  		Player.AnimState = PlayerState::WALKING;
-		bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
 
 		// waling particle spawning
 		if (time_since_last_particle <= 0.0f && CurrentlyInFuture && Player.isOnGround)
@@ -251,6 +252,46 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	}
 	time_since_last_particle -= elapsed_ms_since_last_update;
 
+	// spawn particles on fall
+	if (Player.wasFalling)
+	{
+		Player.wasFalling = false;
+		if (CurrentlyInFuture)
+		{
+			int numParticles = (uniform_dist(rng) * 3 + 3) * Player.prevFallingVelocity * 0.6f / PLAYER_MAX_SPEED;
+
+			for (int i = 0; i < numParticles; i++)
+			{
+				float angle = (uniform_dist(rng) * 3.14f * 0.5) + 3.14f * 0.25f; // can spawn particles up to an angle of 45 degrees
+				float velocityScale = -std::sqrt(Player.prevFallingVelocity) * 20.0f / 1000.0f;
+				vec2 particleVelocity = vec2(velocityScale * 0.5f * std::cos(angle), -std::sin(angle) * std::abs(velocityScale));
+				float minY = PlayerPosition.position.y + Player_BB_HEIGHT;
+				float sizeScale = 0.6f + (uniform_dist(rng) * 0.8f);
+				vec3 color = vec3(1.0f, 0.5f, 0.5f);
+
+				int randColor = uniform_dist(rng) * 10;
+
+				// choosing random color
+				if (randColor < 5)
+				{
+					// dust brown
+					color = vec3(157.0f, 144.0f, 134.0f) / 255.0f;
+				}
+				else if (randColor < 8)
+				{
+					// rust
+					color = vec3(158.0f, 67.0f, 6.0f) / 255.0f;
+				}
+				else
+				{
+					color = vec3(169.0f, 169.0f, 169.0f) / 255.0f;
+				}
+
+				createParticle(PlayerPosition.position + vec2(0.0f, Player_BB_HEIGHT * 0.9), particleVelocity, minY, color, sizeScale);
+			}
+		}
+	}
+
 	// animation frame selection
 	for (int i = (int)registry.animations.size() - 1; i >= 0; --i)
 	{
@@ -266,6 +307,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			animation.elapsedTime -= animation.totalAnimCycleTime;
 		}
 	}
+
+	// changing to new animation
 	Animation& playerAnim = registry.animations.get(PlayerEntity);
 	RenderRequest& playerRender = registry.PlayerRenderRequests.components[0];
 	if (PrevState != Player.AnimState)
@@ -293,6 +336,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 	}
 
+	// changing current animation texture
 	playerRender.used_texture = (TEXTURE_ASSET_ID)((int)playerAnim.baseAnimation + registry.GlobalWorldCheck.components[0].InFuture);
 
 	ScreenState& screen = registry.screenStates.components[0];
@@ -522,6 +566,11 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 					// falling
 					if (movement.velocity.y > 0.0f)
 					{
+						if (registry.players.has(other))
+						{
+							registry.players.components[0].prevFallingVelocity = movement.velocity.y;
+							registry.players.components[0].wasFalling = true;
+						}
 						movement.velocity.y = 0.0f;
 					}
 					collisionState.bot = true;
