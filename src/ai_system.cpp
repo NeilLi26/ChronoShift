@@ -38,7 +38,8 @@ void AISystem::step(float elapsed_ms)
 		if (currState == AI_STATE_ID::IDLE) {
 			std::cout << "idle" << std::endl;
 			// see if player is within range
-			if (abs(aiEntityPosition.position.x - playerPosition.x) <= ((aiComponent.detectionRange + 0.5f) * GRID_CELL_WIDTH_PX)) {
+			if (abs(aiEntityPosition.position.x - playerPosition.x) <= ((aiComponent.detectionRange + 0.5f) * GRID_CELL_WIDTH_PX)
+				&& (abs(aiEntityPosition.position.y - playerPosition.y) <= GRID_CELL_WIDTH_PX)) {
 				aiComponent.lastDetectedPosX = playerPosition.x;
 				
 				currState = AI_STATE_ID::MOVING_IN_RANGE;
