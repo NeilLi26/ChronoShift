@@ -19,8 +19,8 @@ bool PlayerOnPlatform(const AABBCollider& PlayerPosition, const AABBCollider& Mo
 	vec2 half_size2 = get_collider_bounding_box(MovingPlatforCollider) / 2.0f;
 	vec2 min1 = PlayerPosition.position + PlayerPosition.positionOffset - half_size1;
 	vec2 max1 = PlayerPosition.position + PlayerPosition.positionOffset + half_size1;
-	vec2 min2 = MovingPlatforCollider.position + MovingPlatforCollider.positionOffset - vec2(0, GRID_CELL_HEIGHT_PX * 0.2f) - half_size2;
-	vec2 max2 = MovingPlatforCollider.position + MovingPlatforCollider.positionOffset - vec2(0, GRID_CELL_HEIGHT_PX * 0.2f) + half_size2;
+	vec2 min2 = MovingPlatforCollider.position + MovingPlatforCollider.positionOffset - vec2(0, GRID_CELL_HEIGHT_PX * 0.1f) - half_size2;
+	vec2 max2 = MovingPlatforCollider.position + MovingPlatforCollider.positionOffset - vec2(0, GRID_CELL_HEIGHT_PX * 0.1f) + half_size2;
 
 	// horizontal overlap?
 	if (max1.x < min2.x || min1.x > max2.x) return false;
