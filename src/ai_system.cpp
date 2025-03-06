@@ -20,16 +20,29 @@ void AISystem::step(float elapsed_ms)
 
 		// if in future, put cart at last seen location
 		if (CurrentlyInFuture) {
-			aiEntityPosition.position.x = aiComponent.lastDetectedPosX;
+			if (!aiComponent.restoredFuture) {
+				// if player is still at same tile as last detected pos, then stop cart right before player
+				if (playerPosition.x >= aiComponent.lastDetectedPosX - (0.5f * GRID_CELL_WIDTH_PX) && (playerPosition.x <= aiComponent.lastDetectedPosX + (0.5f * GRID_CELL_WIDTH_PX))) {
+					aiEntityPosition.position.x = aiComponent.lastDetectedPosX + -normalize(aiComponent.pastVelocity).x * GRID_CELL_WIDTH_PX;
+				}
+				else {
+					aiEntityPosition.position.x = aiComponent.lastDetectedPosX;
+				}
+
+				// TODO: check to see if tile is above solid block
+				aiComponent.restoredFuture = true;
+			}
 			aiEntityMovement.velocity.x = 0;
 			aiComponent.restoredPast = false;
 			continue;
 		}
+
 		if (!aiComponent.restoredPast) {
 			// restore past position and velocity values 
 			aiEntityPosition.position = aiComponent.pastPosition;
 			aiEntityMovement.velocity = aiComponent.pastVelocity;
 			aiComponent.restoredPast = true;
+			aiComponent.restoredFuture = false;
 		}
 
 
