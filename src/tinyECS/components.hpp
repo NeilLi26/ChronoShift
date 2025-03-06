@@ -310,14 +310,6 @@ struct AABBCollider
 };
 
 struct Cart {
-	TEXTURE_ASSET_ID CartGraphics;
-	int GridX;
-	int GridY;
-
-	// TODO: do we need this??
-	vec2 currPosition;
-	vec2 pastPosition;
-	vec2 futurePosition;
 };
 
 struct AiState {
