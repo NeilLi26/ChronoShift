@@ -531,7 +531,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 		if (registry.GlobalWorldCheck.components[0].InFuture == registry.FutureWorldElements.has(e) || registry.movements.has(e)) {
 			if (registry.movements.has(e))
 			{
-				std::cout << "checking player ai collision" << std::endl;
+				//std::cout << "checking player ai collision" << std::endl;
 			}
 			Movement& movement = registry.movements.get(other);
 			vec2 MaxMoved = vec2(movement.velocity.x * step_seconds, std::max(movement.velocity.y * step_seconds, GRID_CELL_HEIGHT_PX * 0.2f) * (movement.velocity.y >= 0.0f ? 1 : -1));

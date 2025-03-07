@@ -315,13 +315,14 @@ struct Cart {
 struct AiState {
 	AI_STATE_ID currState = AI_STATE_ID::IDLE;
 	//vec2 currPosition;
-	// detect approx. 1 block away
-	int detectionRange = 1;
+	// detect approx. 2 block away
+	int detectionRange = 2;
 	bool restoredPast = true;
 	bool restoredFuture = true;
 	vec2 pastPosition;
 	vec2 pastVelocity;
-	float lastDetectedPosX;
+	vec2 futurePosition;
+	vec2 lastDetectedPos;
 };
 
 struct AttachedPosition
