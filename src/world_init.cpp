@@ -127,8 +127,9 @@ Entity CreateCart(vec2 position)
 	Cart& c = registry.carts.emplace(entity);
 
 	auto& ai = registry.aiStates.emplace(entity);
-	ai.lastDetectedPosX = position.x;
+	ai.lastDetectedPos = position;
 	ai.pastPosition = position;
+	ai.futurePosition = position;
 
 	auto& gravity = registry.gravity.emplace(entity);
 

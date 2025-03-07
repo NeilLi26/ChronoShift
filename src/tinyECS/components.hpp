@@ -310,14 +310,6 @@ struct AABBCollider
 };
 
 struct Cart {
-	TEXTURE_ASSET_ID CartGraphics;
-	int GridX;
-	int GridY;
-
-	// TODO: do we need this??
-	vec2 currPosition;
-	vec2 pastPosition;
-	vec2 futurePosition;
 };
 
 struct AiState {
@@ -326,9 +318,11 @@ struct AiState {
 	// detect approx. 1 block away
 	int detectionRange = 1;
 	bool restoredPast = true;
+	bool restoredFuture = true;
 	vec2 pastPosition;
 	vec2 pastVelocity;
-	float lastDetectedPosX;
+	vec2 futurePosition;
+	vec2 lastDetectedPos;
 };
 
 struct AttachedPosition
