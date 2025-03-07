@@ -52,9 +52,7 @@ void AISystem::step(float elapsed_ms)
 			aiComponent.restoredFuture = false;
 		}
 
-
 		if (currState == AI_STATE_ID::IDLE) {
-			//std::cout << "idle" << std::endl;
 			int aiTileY = (int)(aiEntityPosition.position.y / GRID_CELL_HEIGHT_PX);
 			int playerTileY = (int)(playerPosition.y / GRID_CELL_HEIGHT_PX);
 			// see if player is within range
@@ -67,12 +65,9 @@ void AISystem::step(float elapsed_ms)
 			
 
 		} else if (currState == AI_STATE_ID::MOVING_IN_RANGE) {
-			//std::cout << "moving IN of range" << std::endl;
 			if (abs(aiEntityPosition.position.x - playerPosition.x) <= ((aiComponent.detectionRange + 0.5f) * GRID_CELL_WIDTH_PX)) {
 				if (CollisionState.left || CollisionState.right)
 				{
-					std::cout << "COLLISION" << std::endl;
-					aiEntityMovement.velocity.x = 0;
 					continue;
 				}
 				aiComponent.lastDetectedPos.x = playerPosition.x;
@@ -91,7 +86,6 @@ void AISystem::step(float elapsed_ms)
 			aiComponent.pastPosition = aiEntityPosition.position;
 			aiComponent.pastVelocity = aiEntityMovement.velocity;
 		} else if (currState == AI_STATE_ID::MOVING_OUT_OF_RANGE) {
-			std::cout << "moving out of range" << std::endl;
 			aiEntityMovement.velocity.x = normalize(vec2(aiComponent.lastDetectedPos.x - aiEntityPosition.position.x, 0)).x * AI_ENTITY_SPEED;
 			if (abs(aiEntityPosition.position.x - aiComponent.lastDetectedPos.x) < (GRID_CELL_WIDTH_PX / 2)) {
 				aiEntityMovement.velocity.x = 0;
@@ -103,3 +97,4 @@ void AISystem::step(float elapsed_ms)
 		}
 	}
 }
+
