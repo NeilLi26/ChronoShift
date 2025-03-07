@@ -525,192 +525,186 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 	// loop over all collisions
 	for (uint i = 0; i < collision_container.components.size(); i++) {
 		const Entity& e = collision_container.entities[i];
-		Collision& c = collision_container.get(e);
-		const Entity& other = c.other;
+		const Entity& other = collision_container.components[i].other;
 
-		if (registry.GlobalWorldCheck.components[0].InFuture == registry.FutureWorldElements.has(e) || registry.movements.has(e)) {
-			if (registry.movements.has(e))
-			{
-				//std::cout << "checking player ai collision" << std::endl;
-			}
-			Movement& movement = registry.movements.get(other);
-			vec2 MaxMoved = vec2(movement.velocity.x * step_seconds, std::max(movement.velocity.y * step_seconds, GRID_CELL_HEIGHT_PX * 0.2f) * (movement.velocity.y >= 0.0f ? 1 : -1));
-			/*std::cout << MaxMoved.x << " " << MaxMoved.y << std::endl;*/
-			if (!registry.exitTiles.has(e)) {
-				CollisionState& collisionState = registry.collisionStates.get(other);
-				Position& motionPosition = registry.positions.get(other);
-				AABBCollider& motionEntityCollider = registry.aabbColliders.get(other);
-				vec2 MovementEntityCalculatedPosition = motionEntityCollider.position + motionEntityCollider.positionOffset;
-				AABBCollider& tilePosition = registry.aabbColliders.get(e);
-				bool bShouldMoveUp = false;
-				bool bShouldMoveDown = false;
-				bool bShouldMoveLeft = false;
-				bool bShouldMoveRight = false;
 
-				// logic parameters
-				vec2 MaxMovementEntityBounds = MovementEntityCalculatedPosition + motionEntityCollider.scale * bb_scale;
-				vec2 MinMovementEntityBounds = MovementEntityCalculatedPosition - motionEntityCollider.scale * bb_scale;
-				vec2 MaxTileEntityBounds = tilePosition.position + tilePosition.scale * bb_scale;
-				vec2 MinTileEntityBounds = tilePosition.position - tilePosition.scale * bb_scale;
+	Movement& movement = registry.movements.get(other);
+	vec2 MaxMoved = vec2(movement.velocity.x * step_seconds, std::max(movement.velocity.y * step_seconds, GRID_CELL_HEIGHT_PX * 0.2f) * (movement.velocity.y >= 0.0f ? 1 : -1));
+	/*std::cout << MaxMoved.x << " " << MaxMoved.y << std::endl;*/
+	if (!registry.exitTiles.has(e)) {
+		CollisionState& collisionState = registry.collisionStates.get(other);
+		Position& motionPosition = registry.positions.get(other);
+		AABBCollider& motionEntityCollider = registry.aabbColliders.get(other);
+		vec2 MovementEntityCalculatedPosition = motionEntityCollider.position + motionEntityCollider.positionOffset;
+		AABBCollider& tilePosition = registry.aabbColliders.get(e);
+		bool bShouldMoveUp = false;
+		bool bShouldMoveDown = false;
+		bool bShouldMoveLeft = false;
+		bool bShouldMoveRight = false;
 
-				// obstacle on bottom
-				if ((int)MovementEntityCalculatedPosition.y < (int)tilePosition.position.y &&
-					MinMovementEntityBounds.x < MaxTileEntityBounds.x &&
-					MaxMovementEntityBounds.x > MinTileEntityBounds.x) {
+		// logic parameters
+		vec2 MaxMovementEntityBounds = MovementEntityCalculatedPosition + motionEntityCollider.scale * bb_scale;
+		vec2 MinMovementEntityBounds = MovementEntityCalculatedPosition - motionEntityCollider.scale * bb_scale;
+		vec2 MaxTileEntityBounds = tilePosition.position + tilePosition.scale * bb_scale;
+		vec2 MinTileEntityBounds = tilePosition.position - tilePosition.scale * bb_scale;
+
+		// obstacle on bottom
+		if ((int)MovementEntityCalculatedPosition.y < (int)tilePosition.position.y &&
+			MinMovementEntityBounds.x < MaxTileEntityBounds.x &&
+			MaxMovementEntityBounds.x > MinTileEntityBounds.x) {
 					
-					// pushing out of box code
-					if ((tilePosition.position.y - MovementEntityCalculatedPosition.y) >= tilePosition.scale.y * 0.4f || movement.velocity.y > PLAYER_MAX_SPEED)
-					{
-						bShouldMoveUp = true;
-					}
-					// falling
-					if (movement.velocity.y > 0.0f)
-					{
-						if (registry.players.has(other))
-						{
-							registry.players.components[0].prevFallingVelocity = movement.velocity.y;
-							registry.players.components[0].wasFalling = true;
-						}
-						movement.velocity.y = 0.0f;
-					}
-					collisionState.bot = true;
-
-					if (registry.players.has(other)) {
-						registry.players.get(other).isOnGround = true;
-					}
-				}
-				// obstacle on top
-				if ((int)MovementEntityCalculatedPosition.y > (int)tilePosition.position.y &&
-					MinMovementEntityBounds.x < MaxTileEntityBounds.x &&
-					MaxMovementEntityBounds.x > MinTileEntityBounds.x) {
-					if (movement.velocity.y < 0.0f) {
-						movement.velocity.y = 0.0f;
-					}
-					// pushing out of box code
-					if ((MovementEntityCalculatedPosition.y - tilePosition.position.y) >= tilePosition.scale.y * 0.4f)
-					{
-						bShouldMoveDown = true;
-					}
-					collisionState.top = true;
-				}
-				if (bShouldMoveUp && !collisionState.top)
-				{
-					motionPosition.position.y = tilePosition.position.y - abs((1.f + motionEntityCollider.positionOffset.y / motionEntityCollider.scale.y) * tilePosition.scale.y);	
-				}
-				if (bShouldMoveDown && !collisionState.bot)
-				{
-					motionPosition.position.y = tilePosition.position.y + abs((motionEntityCollider.positionOffset.y / motionEntityCollider.scale.y) * tilePosition.scale.y);
-				}
-				MovementEntityCalculatedPosition = motionPosition.position + motionEntityCollider.positionOffset;
-				MaxMovementEntityBounds = MovementEntityCalculatedPosition + motionEntityCollider.scale * bb_scale;
-				MinMovementEntityBounds = MovementEntityCalculatedPosition - motionEntityCollider.scale * bb_scale;
-				MaxTileEntityBounds = tilePosition.position + tilePosition.scale * bb_scale;
-				MinTileEntityBounds = tilePosition.position - tilePosition.scale * bb_scale;
-				// obstacle on left
-				if ((int)MovementEntityCalculatedPosition.x > (int)tilePosition.position.x &&
-					MaxMovementEntityBounds.y > MinTileEntityBounds.y &&
-					MinMovementEntityBounds.y < MaxTileEntityBounds.y) {
-					if (movement.velocity.x < 0.0f)
-					{
-						movement.velocity.x = 0.0f;
-					}
-					// pushing out of box code
-					if ((MovementEntityCalculatedPosition.x - tilePosition.position.x) >= tilePosition.scale.x * 0.6f)
-					{
-						bShouldMoveRight = true;
-					}
-					else 
-					{
-						collisionState.left = true;
-					}
-				}
-				// obstacle on right
-				if ((int) MovementEntityCalculatedPosition.x < (int) tilePosition.position.x &&
-					MaxMovementEntityBounds.y > MinTileEntityBounds.y &&
-					MinMovementEntityBounds.y < MaxTileEntityBounds.y) {
-					if (movement.velocity.x > 0.0f)
-					{
-						movement.velocity.x = 0.0f;
-					}
-					// pushing out of box code
-					if ((tilePosition.position.x - MovementEntityCalculatedPosition.x) >= tilePosition.scale.x * 0.6f)
-					{
-						bShouldMoveLeft = true;
-					}
-					else 
-					{
-						collisionState.right = true;
-					}
-				}
-				if (bShouldMoveRight && !collisionState.right)
-				{
-					motionPosition.position.x = tilePosition.position.x + abs((1.f + motionEntityCollider.positionOffset.x / motionEntityCollider.scale.x) * tilePosition.scale.x);
-				}
-				if (bShouldMoveLeft && !collisionState.left)
-				{
-					motionPosition.position.x = tilePosition.position.x - abs((1.f + motionEntityCollider.positionOffset.x / motionEntityCollider.scale.x) * tilePosition.scale.x);
-				}
-				MovementEntityCalculatedPosition = motionPosition.position + motionEntityCollider.positionOffset;
-
-				// inside obstacle
-				if (MovementEntityCalculatedPosition.x - (abs(motionEntityCollider.scale.x) * bb_scale) < tilePosition.position.x + (abs(tilePosition.scale.x) * bb_scale) &&
-					MovementEntityCalculatedPosition.x + (abs(motionEntityCollider.scale.x) * bb_scale) > tilePosition.position.x - (abs(tilePosition.scale.x) * bb_scale) &&
-					MovementEntityCalculatedPosition.y + (abs(motionEntityCollider.scale.y) * bb_scale) >= tilePosition.position.y - (abs(tilePosition.scale.y) * bb_scale) &&
-					MovementEntityCalculatedPosition.y - (abs(motionEntityCollider.scale.y) * bb_scale) <= tilePosition.position.y + (abs(tilePosition.scale.y) * bb_scale)) {
-					movement.velocity.x = 0.0f;
-					collisionState.left = true;
-					collisionState.right = true;
-				}
-
-				//// resolving stuck in wall collision (bottom)
-				//if ((!collisionState.top && collisionState.left && collisionState.right && collisionState.bot && (bWasFalling || (tilePosition.position.y - MovementEntityCalculatedPosition.y) > tilePosition.scale.y * 0.35f))
-				//	|| (registry.movingPlatforms.has(e) && MovementEntityCalculatedPosition.y < tilePosition.position.y && !collisionState.left && !collisionState.right))
-				//{
-				//	motionPosition.position.y = tilePosition.position.y - abs((1.f + motionEntityCollider.positionOffset.y / motionEntityCollider.scale.y) * tilePosition.scale.y);
-				//}
-				//std::cout << MovementEntityCalculatedPosition.x << " " << MovementEntityCalculatedPosition.y << std::endl;
+			// pushing out of box code
+			if ((tilePosition.position.y - MovementEntityCalculatedPosition.y) >= tilePosition.scale.y * 0.4f || movement.velocity.y > PLAYER_MAX_SPEED)
+			{
+				bShouldMoveUp = true;
 			}
-			else {
-				// can only apply to player
-				Position& playerPosition = registry.positions.get(other);
-				AABBCollider& tilePosition = registry.aabbColliders.get(e);
-				AABBCollider& playerColliderPosition = registry.aabbColliders.get(other);
-				vec2 PlayerCalculatedPosition = playerColliderPosition.position + playerColliderPosition.positionOffset;
-
-				// path on right side of map
-				if (tilePosition.position.x > WINDOW_WIDTH_PX * 0.95 &&
-					movement.velocity.x > 0 &&
-					PlayerCalculatedPosition.x > WINDOW_WIDTH_PX - GRID_CELL_WIDTH_PX * 0.25) {
-					LevelComplete = true;
-				}
-				// path on left side of map
-				else if (tilePosition.position.x < WINDOW_WIDTH_PX * 0.1 &&
-					movement.velocity.x < 0 &&
-					PlayerCalculatedPosition.x < GRID_CELL_WIDTH_PX * 0.25) {
-					LevelComplete = true;
-				}
-				// path on bottom side of map
-				else if (tilePosition.position.y < WINDOW_HEIGHT_PX * 0.1 &&
-					movement.velocity.y < 0 &&
-					PlayerCalculatedPosition.y < GRID_CELL_HEIGHT_PX * 0.25) {
-					LevelComplete = true;
-				}
-				// path on top side of map
-				else if (tilePosition.position.y > WINDOW_HEIGHT_PX * 0.9 &&
-					movement.velocity.y > 0 &&
-					PlayerCalculatedPosition.y > GRID_CELL_HEIGHT_PX - WINDOW_HEIGHT_PX * 0.25) {
-					LevelComplete = true;
-				}
-
-				if (LevelComplete)
+			// falling
+			if (movement.velocity.y > 0.0f)
+			{
+				if (registry.players.has(other))
 				{
-					ExitTile& exit = registry.exitTiles.get(e);
-					NextMap = exit.MoveToNextMap;
-					NextLocation = exit.outPos;
+					registry.players.components[0].prevFallingVelocity = movement.velocity.y;
+					registry.players.components[0].wasFalling = true;
 				}
+				movement.velocity.y = 0.0f;
+			}
+			collisionState.bot = true;
+
+			if (registry.players.has(other)) {
+				registry.players.get(other).isOnGround = true;
 			}
 		}
+		// obstacle on top
+		if ((int)MovementEntityCalculatedPosition.y > (int)tilePosition.position.y &&
+			MinMovementEntityBounds.x < MaxTileEntityBounds.x &&
+			MaxMovementEntityBounds.x > MinTileEntityBounds.x) {
+			if (movement.velocity.y < 0.0f) {
+				movement.velocity.y = 0.0f;
+			}
+			// pushing out of box code
+			if ((MovementEntityCalculatedPosition.y - tilePosition.position.y) >= tilePosition.scale.y * 0.4f)
+			{
+				bShouldMoveDown = true;
+			}
+			collisionState.top = true;
+		}
+		if (bShouldMoveUp && !collisionState.top)
+		{
+			motionPosition.position.y = tilePosition.position.y - abs((1.f + motionEntityCollider.positionOffset.y / motionEntityCollider.scale.y) * tilePosition.scale.y);	
+		}
+		if (bShouldMoveDown && !collisionState.bot)
+		{
+			motionPosition.position.y = tilePosition.position.y + abs((motionEntityCollider.positionOffset.y / motionEntityCollider.scale.y) * tilePosition.scale.y);
+		}
+		MovementEntityCalculatedPosition = motionPosition.position + motionEntityCollider.positionOffset;
+		MaxMovementEntityBounds = MovementEntityCalculatedPosition + motionEntityCollider.scale * bb_scale;
+		MinMovementEntityBounds = MovementEntityCalculatedPosition - motionEntityCollider.scale * bb_scale;
+		MaxTileEntityBounds = tilePosition.position + tilePosition.scale * bb_scale;
+		MinTileEntityBounds = tilePosition.position - tilePosition.scale * bb_scale;
+		// obstacle on left
+		if ((int)MovementEntityCalculatedPosition.x > (int)tilePosition.position.x &&
+			MaxMovementEntityBounds.y > MinTileEntityBounds.y &&
+			MinMovementEntityBounds.y < MaxTileEntityBounds.y) {
+			if (movement.velocity.x < 0.0f)
+			{
+				movement.velocity.x = 0.0f;
+			}
+			// pushing out of box code
+			if ((MovementEntityCalculatedPosition.x - tilePosition.position.x) >= tilePosition.scale.x * 0.6f)
+			{
+				bShouldMoveRight = true;
+			}
+			else 
+			{
+				collisionState.left = true;
+			}
+		}
+		// obstacle on right
+		if ((int) MovementEntityCalculatedPosition.x < (int) tilePosition.position.x &&
+			MaxMovementEntityBounds.y > MinTileEntityBounds.y &&
+			MinMovementEntityBounds.y < MaxTileEntityBounds.y) {
+			if (movement.velocity.x > 0.0f)
+			{
+				movement.velocity.x = 0.0f;
+			}
+			// pushing out of box code
+			if ((tilePosition.position.x - MovementEntityCalculatedPosition.x) >= tilePosition.scale.x * 0.6f)
+			{
+				bShouldMoveLeft = true;
+			}
+			else 
+			{
+				collisionState.right = true;
+			}
+		}
+		if (bShouldMoveRight && !collisionState.right)
+		{
+			motionPosition.position.x = tilePosition.position.x + abs((1.f + motionEntityCollider.positionOffset.x / motionEntityCollider.scale.x) * tilePosition.scale.x);
+		}
+		if (bShouldMoveLeft && !collisionState.left)
+		{
+			motionPosition.position.x = tilePosition.position.x - abs((1.f + motionEntityCollider.positionOffset.x / motionEntityCollider.scale.x) * tilePosition.scale.x);
+		}
+		MovementEntityCalculatedPosition = motionPosition.position + motionEntityCollider.positionOffset;
+
+		// inside obstacle
+		if (MovementEntityCalculatedPosition.x - (abs(motionEntityCollider.scale.x) * bb_scale) < tilePosition.position.x + (abs(tilePosition.scale.x) * bb_scale) &&
+			MovementEntityCalculatedPosition.x + (abs(motionEntityCollider.scale.x) * bb_scale) > tilePosition.position.x - (abs(tilePosition.scale.x) * bb_scale) &&
+			MovementEntityCalculatedPosition.y + (abs(motionEntityCollider.scale.y) * bb_scale) >= tilePosition.position.y - (abs(tilePosition.scale.y) * bb_scale) &&
+			MovementEntityCalculatedPosition.y - (abs(motionEntityCollider.scale.y) * bb_scale) <= tilePosition.position.y + (abs(tilePosition.scale.y) * bb_scale)) {
+			movement.velocity.x = 0.0f;
+			collisionState.left = true;
+			collisionState.right = true;
+		}
+
+		//// resolving stuck in wall collision (bottom)
+		//if ((!collisionState.top && collisionState.left && collisionState.right && collisionState.bot && (bWasFalling || (tilePosition.position.y - MovementEntityCalculatedPosition.y) > tilePosition.scale.y * 0.35f))
+		//	|| (registry.movingPlatforms.has(e) && MovementEntityCalculatedPosition.y < tilePosition.position.y && !collisionState.left && !collisionState.right))
+		//{
+		//	motionPosition.position.y = tilePosition.position.y - abs((1.f + motionEntityCollider.positionOffset.y / motionEntityCollider.scale.y) * tilePosition.scale.y);
+		//}
+		//std::cout << MovementEntityCalculatedPosition.x << " " << MovementEntityCalculatedPosition.y << std::endl;
 	}
+	else {
+		// can only apply to player
+		Position& playerPosition = registry.positions.get(other);
+		AABBCollider& tilePosition = registry.aabbColliders.get(e);
+		AABBCollider& playerColliderPosition = registry.aabbColliders.get(other);
+		vec2 PlayerCalculatedPosition = playerColliderPosition.position + playerColliderPosition.positionOffset;
+
+		// path on right side of map
+		if (tilePosition.position.x > WINDOW_WIDTH_PX * 0.95 &&
+			movement.velocity.x > 0 &&
+			PlayerCalculatedPosition.x > WINDOW_WIDTH_PX - GRID_CELL_WIDTH_PX * 0.25) {
+			LevelComplete = true;
+		}
+		// path on left side of map
+		else if (tilePosition.position.x < WINDOW_WIDTH_PX * 0.1 &&
+			movement.velocity.x < 0 &&
+			PlayerCalculatedPosition.x < GRID_CELL_WIDTH_PX * 0.25) {
+			LevelComplete = true;
+		}
+		// path on bottom side of map
+		else if (tilePosition.position.y < WINDOW_HEIGHT_PX * 0.1 &&
+			movement.velocity.y < 0 &&
+			PlayerCalculatedPosition.y < GRID_CELL_HEIGHT_PX * 0.25) {
+			LevelComplete = true;
+		}
+		// path on top side of map
+		else if (tilePosition.position.y > WINDOW_HEIGHT_PX * 0.9 &&
+			movement.velocity.y > 0 &&
+			PlayerCalculatedPosition.y > GRID_CELL_HEIGHT_PX - WINDOW_HEIGHT_PX * 0.25) {
+			LevelComplete = true;
+		}
+
+		if (LevelComplete)
+		{
+			ExitTile& exit = registry.exitTiles.get(e);
+			NextMap = exit.MoveToNextMap;
+			NextLocation = exit.outPos;
+		}
+	}
+}
 
 	// get rid of all entities marked for deletion
 	for (Entity e : EntitiesToRemove)
