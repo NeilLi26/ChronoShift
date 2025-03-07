@@ -75,15 +75,19 @@ void PhysicsSystem::step(float elapsed_ms)
 		// note starting j at i+1 to compare all (i,j) pairs only once (and to not compare with itself)
 		for(uint j = 0; j < aabb_collision_registry.components.size(); j++)
 		{
-			AABBCollider& position_j = aabb_collision_registry.components[j];
-			if (position_j.position == position_i.position && position_j.positionOffset == position_i.positionOffset)
+			Entity entity_j = aabb_collision_registry.entities[j];
+
+			// making sure we are not checking ourselves
+			if (entity_j == entity_i)
 				continue;
-				
-			if (collides(position_i, position_j))
+
+			AABBCollider& position_j = aabb_collision_registry.components[j];
+
+			// checking for collisions in same world
+			if ((registry.GlobalWorldCheck.components[0].InFuture == registry.FutureWorldElements.has(entity_j) || movement_registry.has(entity_j)) && collides(position_i, position_j))
 			{
-				Entity entity_j = aabb_collision_registry.entities[j];
 				if (!registry.players.has(entity_j))
-				{
+				{ 
 					registry.collisions.emplace_with_duplicates(entity_j, entity_i);
 				}
 				// Create a collisions event

@@ -6,6 +6,19 @@
 - Left-Shift to switch worlds
 - Goal of game is to go through the different maps and make it to the end of the level
 
+# Milestone 2:
+## Required Elements:
+**[1] Improved Game AI**
+- Created a FSM
+- AI tries to detect player in the IDLE state
+- When AI detects player, and the player remains in range, it shifts to the MOVING_IN_RANGE state and starts moving towards player
+- From the MOVING_IN_RANGE state, if the player goes out of range, it will shift to the MOVING_OUT_OF_RANGE state and move towards the last detected position
+- Once AI has finished moving, and it no longer detects the player, it will shift to the IDLE state
+
+## Creative Elements:
+Basic Features:
+**1. Input Buffer**
+
 # Milestone 1:
 ## Required Elements:
 **[1] Textured geometry**
