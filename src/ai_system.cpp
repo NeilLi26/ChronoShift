@@ -21,16 +21,19 @@ void AISystem::step(float elapsed_ms)
 		// if in future, put cart at last seen location
 		if (CurrentlyInFuture) {
 			if (!aiComponent.restoredFuture) {
+				int playerTileY = (int)(playerPosition.y / GRID_CELL_HEIGHT_PX);
+				int aiTileY = (int)(aiComponent.lastDetectedPos.y / GRID_CELL_HEIGHT_PX);
 				// if player is still at same tile as last detected pos, then stop cart right before player
-				if (playerPosition.x >= (aiComponent.lastDetectedPos.x - GRID_CELL_WIDTH_PX) && (playerPosition.x <= (aiComponent.lastDetectedPos.x + GRID_CELL_WIDTH_PX))) {
+				if (playerPosition.x >= (aiComponent.lastDetectedPos.x - GRID_CELL_WIDTH_PX) && (playerPosition.x <= (aiComponent.lastDetectedPos.x + GRID_CELL_WIDTH_PX)
+					&& playerTileY == aiTileY)) {
 					aiEntityPosition.position.x = aiComponent.lastDetectedPos.x + -normalize(aiComponent.pastVelocity).x * GRID_CELL_WIDTH_PX;
 				} 
 				else {
 					aiEntityPosition.position.x = aiComponent.lastDetectedPos.x;
 				}
 
-				// if cart wasn't moved in past, restore the future y value 
-				// this is for when the cart has fallen in the future, to prevent cart from falling again
+				// if ai entity wasn't moved in past, restore the future y value 
+				// this is for when the ai entity has fallen in the future, to prevent ai entity from falling again
 				if (abs(aiComponent.lastDetectedPos.x - aiComponent.futurePosition.x) < GRID_CELL_WIDTH_PX) {
 					aiEntityPosition.position.y = aiComponent.futurePosition.y;
 				} else {
