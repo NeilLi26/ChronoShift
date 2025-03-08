@@ -18,8 +18,19 @@
 - [Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/9872a80332e355b258b5d8fe68f4f83a0e03b787/src/ai_system.cpp#L9-L91)
 
 **[2] Sprite Animation**
+- The player character has 8 different animated sprites that are animated by giving offsets to a sprite sheet.
+- The selected animation is related to the current state of the player (idle, walking, jumping, falling)
+- There are two different versions of the animation, one for the past world, one for the future world
+- [Code 1](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/27b0b58a8200841cfac3f311440ae6251929ba8b/shaders/textured.fs.glsl#L25C1-L28C2)
+- [Code 2](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/27b0b58a8200841cfac3f311440ae6251929ba8b/src/render_system.cpp#L255C3-L268C19)
+- [Code 3](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/27b0b58a8200841cfac3f311440ae6251929ba8b/src/world_system.cpp#L192C2-L252C3)
+- [Code 4](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/27b0b58a8200841cfac3f311440ae6251929ba8b/src/world_system.cpp#L295C1-L347C3)
 
 **[3] Assets**
+Since the last milestone, we have added the following assets:
+- 8 animated sprites of the player, which will likely be the final version
+- Textured sprite for the moving platforms
+- Pre-rendered backgrounds for levels 0-6, which are different for the two different time periods (
 
 **[4] Mesh-based Collision Detection & Resolution**
 
@@ -30,6 +41,8 @@
 - https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/6930e18b4a0f4e52e8943440b3cdffd705f92d53/src/world_system.cpp#L846-L869
 
 **[6] FPS Counter**
+- FPS counter is currently displayed at the top of the window.
+- [Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/27b0b58a8200841cfac3f311440ae6251929ba8b/src/world_system.cpp#L152C1-L153C145)
 
 **[7 - 9] Playability & Stability**
 - It takes over two minutes for the level designer to complete every map, so a first-time player should easily exceed two minutes of non-repetitive gameplay.
@@ -43,9 +56,11 @@
 ## Creative Elements:
 Basic Features:
 **1. Input Buffer**
-- Added input buffering as some of the levels require precise jumping
+- Added input buffering so that we can design challenge levels with very precise jumping
 - [Code 1](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/9872a80332e355b258b5d8fe68f4f83a0e03b787/src/world_system.cpp#L870-L905)
 - [Code 2](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/9872a80332e355b258b5d8fe68f4f83a0e03b787/src/world_system.cpp#L988-L1047)
+
+**2. Sound System**
 
 # Milestone 1:
 ## Required Elements:
