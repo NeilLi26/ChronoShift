@@ -14,7 +14,6 @@ void AISystem::step(float elapsed_ms)
 
 		auto& aiEntityPosition = registry.positions.get(ai);
 		auto& aiEntityMovement = registry.movements.get(ai);
-		auto& CollisionState = registry.collisionStates.get(ai);
 		auto& player = registry.players.entities[0];
 		auto& playerPosition = registry.positions.get(player).position;
 
@@ -59,14 +58,10 @@ void AISystem::step(float elapsed_ms)
 
 		} else if (currState == AI_STATE_ID::MOVING_IN_RANGE) {
 			if (abs(aiEntityPosition.position.x - playerPosition.x) <= ((aiComponent.detectionRange + 0.5f) * GRID_CELL_WIDTH_PX)) {
-				if (CollisionState.left || CollisionState.right)
-				{
-					continue;
-				}
 				aiComponent.lastDetectedPos.x = playerPosition.x;
 				// move in direction of player
 				aiEntityMovement.velocity.x = normalize(vec2(playerPosition.x - aiEntityPosition.position.x, 0)).x * AI_ENTITY_SPEED;
-				if (abs(aiEntityPosition.position.x - playerPosition.x) < (GRID_CELL_WIDTH_PX / 2)) {
+				if (abs(aiEntityPosition.position.x - playerPosition.x) <= GRID_CELL_WIDTH_PX) {
 					aiEntityMovement.velocity.x = 0;
 					currState = AI_STATE_ID::IDLE;
 				}

@@ -314,8 +314,8 @@ struct Cart {
 
 struct AiState {
 	AI_STATE_ID currState = AI_STATE_ID::IDLE;
-	// detect approx. 1 block away
-	int detectionRange = 1;
+	// detect approx. 2 block away
+	int detectionRange = 2;
 	bool restoredPast = true;
 	bool restoredFuture = true;
 	vec2 pastPosition;
