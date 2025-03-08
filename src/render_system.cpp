@@ -95,7 +95,7 @@ void RenderSystem::drawGridLine(Entity entity,
 }
 
 
-void RenderSystem::drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_ID screen_texture)
+void RenderSystem::drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_ID screen_texture, bool InFuture)
 {
 	// no associated background yet
 	if (screen_texture == SCREEN_TEXTURE_ASSET_ID::LEVEL_TEXTURE_COUNT)
@@ -154,7 +154,7 @@ void RenderSystem::drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_I
 	gl_has_errors();
 
 	GLuint texture_id =
-		background_texture_gl_handles[(GLuint)screen_texture];
+		background_texture_gl_handles[(GLuint)screen_texture + InFuture];
 
 	glBindTexture(GL_TEXTURE_2D, texture_id);
 
@@ -559,31 +559,46 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 	ScreenState& screen = registry.screenStates.get(screen_state_entity);
 
 	// drawing background
-	drawBackground(projection_2D, screen.screenTexture);
-
-	// drawing debug tiles
-	for (int i = 0; i < TileRenders.size(); i++)
+	if (screen.screenTexture != SCREEN_TEXTURE_ASSET_ID::LEVEL_TEXTURE_COUNT && !bDebugging)
 	{
-		const Entity& entity = TileRenders.entities[i];
+		drawBackground(projection_2D, screen.screenTexture, CurrentlyInFuture);
 
-		if (InCurrentWorld(CurrentlyInFuture, entity))
+		if (!CurrentlyInFuture)
 		{
-			// filter to entities that have a motion component (legacy), but are not selectable
-			// A2: draw map for drawing or playing (expect selectables)
-			if (game_screen == GAME_SCREEN_ID::PLAYING
-				&& registry.positions.has(entity)
-				&& !registry.selectables.has(entity)) {
-				drawTexturedMesh(TileRenders.components[i], entity, projection_2D);
+			auto& movingPlatforms = registry.movingPlatforms;
+			for (int i = 0; i < movingPlatforms.size(); i++)
+			{
+				Entity& curr = movingPlatforms.entities[i];
+				drawTexturedMesh(TileRenders.get(curr), curr, projection_2D);
 			}
 		}
-		else if ((game_screen == GAME_SCREEN_ID::TILE_SELECTOR)
-			&& registry.positions.has(entity)
-			&& registry.selectables.has(entity)) {
-			drawTexturedMesh(TileRenders.components[i], entity, projection_2D);
-		}
-		else if (registry.gridLines.has(entity))
+	}
+	else
+	{
+		// drawing debug tiles
+		for (int i = 0; i < TileRenders.size(); i++)
 		{
-			drawGridLine(entity, projection_2D);
+			const Entity& entity = TileRenders.entities[i];
+
+			if (InCurrentWorld(CurrentlyInFuture, entity))
+			{
+				// filter to entities that have a motion component (legacy), but are not selectable
+				// A2: draw map for drawing or playing (expect selectables)
+				if (game_screen == GAME_SCREEN_ID::PLAYING
+					&& registry.positions.has(entity)
+					&& !registry.selectables.has(entity)) {
+					drawTexturedMesh(TileRenders.components[i], entity, projection_2D);
+				}
+			}
+			else if ((game_screen == GAME_SCREEN_ID::TILE_SELECTOR)
+				&& registry.positions.has(entity)
+				&& registry.selectables.has(entity)) {
+				drawTexturedMesh(TileRenders.components[i], entity, projection_2D);
+			}
+			else if (registry.gridLines.has(entity))
+			{
+				drawGridLine(entity, projection_2D);
+			}
 		}
 	}
 

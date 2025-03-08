@@ -46,12 +46,20 @@ extern Debug debugging;
 
 enum class SCREEN_TEXTURE_ASSET_ID {
 	LEVEL0 = 0,
-	LEVEL1 = LEVEL0 + 1,
-	LEVEL2 = LEVEL1 + 1,
-	LEVEL3 = LEVEL2 + 1,
-	LEVEL4 = LEVEL3 + 1,
-	LEVEL5 = LEVEL4 + 1,
-	LEVEL_TEXTURE_COUNT = LEVEL5 + 1
+	LEVEL0A = LEVEL0 + 1,
+	LEVEL1 = LEVEL0A + 1,
+	LEVEL1A = LEVEL1 + 1,
+	LEVEL2 = LEVEL1A + 1,
+	LEVEL2A = LEVEL2 + 1,
+	LEVEL3 = LEVEL2A + 1,
+	LEVEL3A = LEVEL3 + 1,
+	LEVEL4 = LEVEL3A + 1,
+	LEVEL4A = LEVEL4 + 1,
+	LEVEL5 = LEVEL4A + 1,
+	LEVEL5A = LEVEL5 + 1,
+	LEVEL6 = LEVEL5A + 1,
+	LEVEL6A = LEVEL6 + 1,
+	LEVEL_TEXTURE_COUNT = LEVEL6A + 1
 };
 const int screen_texture_count = (int)SCREEN_TEXTURE_ASSET_ID::LEVEL_TEXTURE_COUNT;
 
@@ -324,7 +332,16 @@ struct AiState {
 	vec2 lastDetectedPos;
 };
 
-struct AttachedPosition
+struct PlayerOctagonCollider
 {
-	vec2 AttachedPosition;
+	std::vector<vec2> boundingPoints = {
+		vec2( -Player_BB_WIDTH * 0.3f, Player_BB_HEIGHT * 0.1f),
+		vec2(Player_BB_WIDTH * 0.3f, Player_BB_HEIGHT * 0.1f),
+		vec2(Player_BB_WIDTH * 0.4f, Player_BB_HEIGHT * 0.35f),
+		vec2(Player_BB_WIDTH * 0.4f, Player_BB_HEIGHT * 0.75f),
+		vec2(Player_BB_WIDTH * 0.333f, Player_BB_HEIGHT),
+		vec2(-Player_BB_WIDTH * 0.333f, Player_BB_HEIGHT),
+		vec2(-Player_BB_WIDTH * 0.4f, Player_BB_HEIGHT * 0.75f),
+		vec2(-Player_BB_WIDTH * 0.4f, Player_BB_HEIGHT * 0.35f),
+	};
 };
