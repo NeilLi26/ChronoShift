@@ -27,10 +27,18 @@
 - [Code 4](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/27b0b58a8200841cfac3f311440ae6251929ba8b/src/world_system.cpp#L295C1-L347C3)
 
 **[3] Assets**
+
 Since the last milestone, we have added the following assets:
 - 8 animated sprites of the player, which will likely be the final version
+  - [Declared Here](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/27b0b58a8200841cfac3f311440ae6251929ba8b/src/render_system.hpp#L34C1-L41C53)
+  - [Loaded Here](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/27b0b58a8200841cfac3f311440ae6251929ba8b/src/render_system_init.cpp#L68C2-L93C18)
 - Textured sprite for the moving platforms
-- Pre-rendered backgrounds for levels 0-6, which are different for the two different time periods (
+  - [Declared Here](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/27b0b58a8200841cfac3f311440ae6251929ba8b/src/render_system.hpp#L42C1-L42C49)
+  - [Loaded Here](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/27b0b58a8200841cfac3f311440ae6251929ba8b/src/render_system_init.cpp#L68C2-L93C18)
+- Pre-rendered backgrounds for levels 0-6, which are different for the two different time periods
+  - found in data/textures/Backgrounds
+  - [Declared Here](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/27b0b58a8200841cfac3f311440ae6251929ba8b/src/render_system.hpp#L52C2-L67C4)
+  - [Loaded Here](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/27b0b58a8200841cfac3f311440ae6251929ba8b/src/render_system_init.cpp#L95C1-L117C18)
 
 **[4] Mesh-based Collision Detection & Resolution**
 
