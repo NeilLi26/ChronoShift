@@ -56,9 +56,11 @@ Since the last milestone, we have added the following assets:
 - It takes over two minutes for the level designer to complete every map, so a first-time player should easily exceed two minutes of non-repetitive gameplay.
 
 **[10] Updated Test Plan**
-
+- found in: team-02/docs/test-plan.docx
+  
 **[11] Updated bug list**
-
+  - found in: team-02/docs/bug-report.xlsx
+    
 **[12] Demo Video**
 
 ## Creative Elements:
