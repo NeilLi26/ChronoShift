@@ -21,24 +21,17 @@ void AISystem::step(float elapsed_ms)
 		// if in future, put cart at last seen location
 		if (CurrentlyInFuture) {
 			if (!aiComponent.restoredFuture) {
-				// if player is still at same tile as last detected pos, then stop cart right before player
-				if (playerPosition.x >= (aiComponent.lastDetectedPos.x - GRID_CELL_WIDTH_PX) && (playerPosition.x <= (aiComponent.lastDetectedPos.x + GRID_CELL_WIDTH_PX))) {
-					aiEntityPosition.position.x = aiComponent.lastDetectedPos.x + -normalize(aiComponent.pastVelocity).x * GRID_CELL_WIDTH_PX;
-				} 
-				else {
-					aiEntityPosition.position.x = aiComponent.lastDetectedPos.x;
-				}
-
-				// if cart wasn't moved in past, restore the future y value 
-				// this is for when the cart has fallen in the future, to prevent cart from falling again
-				if (abs(aiComponent.lastDetectedPos.x - aiComponent.futurePosition.x) < GRID_CELL_WIDTH_PX) {
+				// if ai entity wasn't moved in past, restore the future y value 
+				// when ai entity has fallen in future, it shouldn't fall again if it hadn't moved in the past
+				if (aiComponent.pastPosition.x == aiComponent.futurePosition.x) {
 					aiEntityPosition.position.y = aiComponent.futurePosition.y;
 				} else {
-					aiEntityPosition.position.y = aiComponent.lastDetectedPos.y;
+					aiEntityPosition.position.y = aiComponent.pastPosition.y;
 				}
 				aiComponent.restoredFuture = true;
+				aiComponent.futurePosition.x = aiComponent.pastPosition.x;
 			}
-			aiComponent.futurePosition = aiEntityPosition.position;
+			aiComponent.futurePosition.y = aiEntityPosition.position.y;
 			aiEntityMovement.velocity.x = 0;
 			aiComponent.restoredPast = false;
 			continue;
@@ -87,6 +80,11 @@ void AISystem::step(float elapsed_ms)
 			aiComponent.pastVelocity = aiEntityMovement.velocity;
 		} else if (currState == AI_STATE_ID::MOVING_OUT_OF_RANGE) {
 			aiEntityMovement.velocity.x = normalize(vec2(aiComponent.lastDetectedPos.x - aiEntityPosition.position.x, 0)).x * AI_ENTITY_SPEED;
+			
+			if (abs(aiEntityPosition.position.x - playerPosition.x) <= ((aiComponent.detectionRange + 0.5f) * GRID_CELL_WIDTH_PX)) {
+				currState = AI_STATE_ID::MOVING_IN_RANGE;
+			}
+
 			if (abs(aiEntityPosition.position.x - aiComponent.lastDetectedPos.x) < (GRID_CELL_WIDTH_PX / 2)) {
 				aiEntityMovement.velocity.x = 0;
 				currState = AI_STATE_ID::IDLE;
