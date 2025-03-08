@@ -27,7 +27,7 @@
 - Created tutorial text on maps 0 and 1 to teach basic controls
 - As the early maps are already designed to teach the player the basics, there is no specific tutorial area
 - Plan to remove the text upon action completion in future milestones
-- [Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/9872a80332e355b258b5d8fe68f4f83a0e03b787/src/world_system.cpp#L845-L869)
+- https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/6930e18b4a0f4e52e8943440b3cdffd705f92d53/src/world_system.cpp#L846-L869
 
 **[6] FPS Counter**
 
