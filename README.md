@@ -15,10 +15,32 @@
 - From the MOVING_IN_RANGE state, if the player goes out of range, it will shift to the MOVING_OUT_OF_RANGE state and move towards the last detected position
 - Once AI has finished moving, and it no longer detects the player, it will shift to the IDLE state
 - ![FSM Diagram](docs/FSM.png)
+- [Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/9872a80332e355b258b5d8fe68f4f83a0e03b787/src/ai_system.cpp#L9-L91)
+
+**[2] Sprite Animation**
+
+**[3] Assets**
+
+**[4] Mesh-based Collision Detection & Resolution**
+
+**[5] Gameplay tutorial**
+
+**[6] FPS Counter**
+
+**[7 - 9] Playability & Stability**
+
+**[10] Updated Test Plan**
+
+**[11] Updated bug list**
+
+**[12] Demo Video**
 
 ## Creative Elements:
 Basic Features:
 **1. Input Buffer**
+- Added input buffering as some of the levels require precise jumping
+- [Code 1](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/9872a80332e355b258b5d8fe68f4f83a0e03b787/src/world_system.cpp#L870-L905)
+- [Code 2](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/9872a80332e355b258b5d8fe68f4f83a0e03b787/src/world_system.cpp#L988-L1047)
 
 # Milestone 1:
 ## Required Elements:
