@@ -22,6 +22,7 @@ public:
 	ComponentContainer<RenderRequest> PlayerRenderRequests;
 	ComponentContainer<RenderRequest> ParticleRenderRequests;
 	ComponentContainer<RenderRequest> CartRenderRequests;
+	ComponentContainer<RenderRequest> TextImageRenderRequests;
 	ComponentContainer<Animation> animations;
 	ComponentContainer<ScreenState> screenStates;
 	ComponentContainer<Deadly> deadlys;
@@ -45,6 +46,7 @@ public:
 	ComponentContainer<AABBCollider> aabbColliders;
 	ComponentContainer<Cart> carts;
 	ComponentContainer<AiState> aiStates;
+	ComponentContainer<TextImage> textImages;
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
@@ -61,6 +63,7 @@ public:
 		registry_list.push_back(&PlayerRenderRequests);
 		registry_list.push_back(&ParticleRenderRequests);
 		registry_list.push_back(&CartRenderRequests);
+		registry_list.push_back(&TextImageRenderRequests);
 		registry_list.push_back(&animations);
 		registry_list.push_back(&screenStates);
 		registry_list.push_back(&deadlys);
@@ -80,6 +83,7 @@ public:
 		registry_list.push_back(&aabbColliders);
 		registry_list.push_back(&carts);
 		registry_list.push_back(&aiStates);
+		registry_list.push_back(&textImages);
 	}
 
 	void clear_all_components() {

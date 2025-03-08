@@ -40,6 +40,12 @@ class RenderSystem {
 		textures_path("player/CharJumpFall-Sheet.png"),
 		textures_path("player/ALTCharJumpFall-Sheet.png"),
 		textures_path("platforms/movingPlatform.png"),
+		textures_path("text/moveInstructionsPast.png"),
+		textures_path("text/moveInstructionsFut.png"),
+		textures_path("text/shiftInstructionsPast.png"),
+		textures_path("text/shiftInstructionsFut.png"),
+		textures_path("text/jumpInstructionsPast.png"),
+		textures_path("text/jumpInstructionsFut.png"),
 	};
 
 	// Make sure these paths remain in sync with the associated enumerators (see TEXTURE_ASSET_ID).

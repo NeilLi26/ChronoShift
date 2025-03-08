@@ -21,3 +21,5 @@ Entity CreateTile(vec2 position, vec2 exitLocation, vec2 starPos, vec2 endPos, b
 Entity CreateSelectableTile(vec2 position, vec3 InColor, SELECT_TILE_ID select_id);
 
 Entity CreateCart(vec2 position);
+
+Entity CreateTextImage(vec2 position, vec2 scale, TEXTURE_ASSET_ID texture_asset_id, bool bIsFuture);

@@ -615,6 +615,20 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 		}
 	}
 
+	// text images
+	ComponentContainer<RenderRequest>& TextImageRenders = registry.TextImageRenderRequests;
+	for (int i = 0; i < TextImageRenders.size(); i++)
+	{
+		const Entity& entity = TextImageRenders.entities[i];
+
+		if (CurrentlyInFuture && registry.FutureWorldElements.has(entity)) {
+			drawTexturedMesh(TextImageRenders.components[i], entity, projection_2D);
+		}
+		else if (!CurrentlyInFuture && registry.PastWorldElements.has(entity)) {
+			drawTexturedMesh(TextImageRenders.components[i], entity, projection_2D);
+		}
+	}
+
 	// draw player after all tile textures
 	drawTexturedMesh(registry.PlayerRenderRequests.components[0], registry.PlayerRenderRequests.entities[0], projection_2D);
 	ComponentContainer<RenderRequest>& ParticleRenders = registry.ParticleRenderRequests;

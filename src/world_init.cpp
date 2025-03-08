@@ -272,3 +272,39 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 
 	return entity;
 }
+
+Entity CreateTextImage(vec2 position, vec2 scale, TEXTURE_ASSET_ID texture_asset_id, bool bIsFuture)
+{
+	auto entity = Entity();
+
+	TextImage& t = registry.textImages.emplace(entity);
+	t.GridX = position.x;
+	t.GridY = position.y;
+	t.scale = scale;
+	t.TextImage = texture_asset_id;
+
+	Position& transform = registry.positions.emplace(entity);
+	transform.angle = 0.f;
+	transform.position = position;
+	transform.scale = scale;
+
+	registry.TextImageRenderRequests.insert(
+		entity,
+		{
+			t.TextImage,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
+
+	if (bIsFuture)
+	{
+		registry.FutureWorldElements.emplace(entity);
+	}
+	else
+	{
+		registry.PastWorldElements.emplace(entity);
+	}
+
+	return entity;
+}

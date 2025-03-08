@@ -171,7 +171,13 @@ enum class TEXTURE_ASSET_ID {
 	PlayerFallpast = PlayerJumpFut + 1,
 	PlayerFallFut = PlayerFallpast + 1,
 	MovingPlatformTexture = PlayerFallFut + 1,
-	TEXTURE_COUNT = MovingPlatformTexture + 1
+	MoveInstructionsPast = MovingPlatformTexture + 1,
+	MoveInstructionsFut = MoveInstructionsPast + 1,
+	ShiftInstructionsPast = MoveInstructionsFut + 1,
+	ShiftInstructionsFut = ShiftInstructionsPast + 1,
+	JumpInstructionsPast = ShiftInstructionsFut + 1,
+	JumpInstructionsFut = JumpInstructionsPast + 1,
+	TEXTURE_COUNT = JumpInstructionsFut + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -344,4 +350,13 @@ struct PlayerOctagonCollider
 		vec2(-Player_BB_WIDTH * 0.4f, Player_BB_HEIGHT * 0.75f),
 		vec2(-Player_BB_WIDTH * 0.4f, Player_BB_HEIGHT * 0.35f),
 	};
+	vec2 AttachedPosition;
+};
+
+struct TextImage {
+	TEXTURE_ASSET_ID TextImage;
+	int GridX;
+	int GridY;
+
+	vec2 scale;
 };

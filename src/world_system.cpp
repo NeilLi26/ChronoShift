@@ -772,6 +772,9 @@ bool WorldSystem::load_level(const std::string& filename) {
 	for (auto& cart : registry.carts.entities) {
 		registry.remove_all_components_of(cart);
 	}
+	for (auto& textImages : registry.textImages.entities) {
+		registry.remove_all_components_of(textImages);
+	}
 
 	registry.screenStates.components[0].screenTexture = (SCREEN_TEXTURE_ASSET_ID) std::min(currMap * 2, screen_texture_count);
 
@@ -837,6 +840,32 @@ bool WorldSystem::load_level(const std::string& filename) {
 		if (filename == "level12.txt") {
 			CreateCart(vec2((3 + 0.5f) * GRID_CELL_WIDTH_PX, (2 + 0.5f) * GRID_CELL_HEIGHT_PX));
 			CreateCart(vec2((5 + 0.5f) * GRID_CELL_WIDTH_PX, (7 + 0.5f) * GRID_CELL_HEIGHT_PX));
+		}
+
+		// hardcoded tutorial text:
+		if (filename == "level0.txt") {
+			CreateTextImage(vec2((6 + 0.5) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX),
+				vec2((5.5) * GRID_CELL_WIDTH_PX, (0.75) * GRID_CELL_HEIGHT_PX),
+				TEXTURE_ASSET_ID::MoveInstructionsPast, false);
+			CreateTextImage(vec2((6 + 0.5) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX),
+				vec2((5.5) * GRID_CELL_WIDTH_PX, (0.75) * GRID_CELL_HEIGHT_PX),
+				TEXTURE_ASSET_ID::MoveInstructionsFut, true);
+
+			CreateTextImage(vec2((6 + 0.5) * GRID_CELL_WIDTH_PX, (5 + 0.5f) * GRID_CELL_HEIGHT_PX),
+				vec2((5.5) * GRID_CELL_WIDTH_PX, (0.75) * GRID_CELL_HEIGHT_PX),
+				TEXTURE_ASSET_ID::ShiftInstructionsPast, false);
+			CreateTextImage(vec2((6 + 0.5) * GRID_CELL_WIDTH_PX, (5 + 0.5f) * GRID_CELL_HEIGHT_PX),
+				vec2((5.5) * GRID_CELL_WIDTH_PX, (0.75) * GRID_CELL_HEIGHT_PX),
+				TEXTURE_ASSET_ID::ShiftInstructionsFut, true);
+		}
+
+		if (filename == "level1.txt") {
+			CreateTextImage(vec2((5 + 0.5) * GRID_CELL_WIDTH_PX, (2 + 0.5f) * GRID_CELL_HEIGHT_PX),
+				vec2((5.5) * GRID_CELL_WIDTH_PX, (0.75) * GRID_CELL_HEIGHT_PX),
+				TEXTURE_ASSET_ID::JumpInstructionsPast, false);
+			CreateTextImage(vec2((5 + 0.5) * GRID_CELL_WIDTH_PX, (2 + 0.5f) * GRID_CELL_HEIGHT_PX),
+				vec2((5.5) * GRID_CELL_WIDTH_PX, (0.75) * GRID_CELL_HEIGHT_PX),
+				TEXTURE_ASSET_ID::JumpInstructionsFut, true);
 		}
 		return true;
 	}
