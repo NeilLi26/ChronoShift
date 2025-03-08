@@ -117,6 +117,9 @@ public:
 	static inline GLfloat* particle_position_size_data;
 	static inline GLfloat* particle_color_data;
 
+	// setting development mode
+	const bool bDebugging = false;
+
 private:
 	// Internal drawing functions for each entity type
 	void drawGridLine(Entity entity, const mat3& projection);
@@ -135,7 +138,6 @@ private:
 
 	Entity screen_state_entity;
 	Entity LightUpEntity;
-	const bool bDebugging = false;
 };
 
 bool loadEffectFromFile(

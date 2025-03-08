@@ -902,7 +902,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	}
 
-	if (key == GLFW_KEY_LEFT_SHIFT)
+	if (key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT)
 	{
 		if (action == GLFW_PRESS) {
 			inputBuffer[key] = true;
@@ -933,83 +933,86 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	}
 
-	// A2: P - switch to playing mode
-	if (key == GLFW_KEY_P) {
-		if (action == GLFW_RELEASE) {
-
-			// toggle between playing and drawing modes
-			if (game_screen == GAME_SCREEN_ID::TILE_SELECTOR) {
-				game_screen = GAME_SCREEN_ID::PLAYING;
-				std::cout << "playing screen" << std::endl;
-			}
-			else if (game_screen == GAME_SCREEN_ID::PLAYING) {
-				game_screen = GAME_SCREEN_ID::TILE_SELECTOR;
-				std::cout << "level drawing screen" << std::endl;
-			}
-		}
-	}
-
-	if (key == GLFW_KEY_K) {
-		if (action == GLFW_RELEASE) {
-			if (save_level(world_level_filename)) {
-				std::cout << "INFO: level saved to: " << world_level_filename << std::endl;
-			}
-			else {
-				std::cout << "ERROR: failed to save level: " << world_level_filename << std::endl;
-			}
-		}
-	}
-
-	// A2: L - load level map
-	if (key == GLFW_KEY_L) {
-		if (action == GLFW_RELEASE) {
-			if (load_level(world_level_filename)) {
-				std::cout << "INFO: level loaded: " << world_level_filename << std::endl;
-			}
-			else {
-				std::cout << "ERROR: failed to load level: " << world_level_filename << std::endl;
-			}
-		}
-	}
-
-	if (key == GLFW_KEY_PAGE_UP && action == GLFW_RELEASE)
+	if (renderer->bDebugging)
 	{
-		currMap++;
-		registry.positions.get(registry.players.entities[0]).position = vec2(0,0);
-		world_level_filename = "level" + std::to_string(currMap) + ".txt";
-		load_level(world_level_filename);
-	}
+		// A2: P - switch to playing mode
+		if (key == GLFW_KEY_P) {
+			if (action == GLFW_RELEASE) {
 
-	if (key == GLFW_KEY_PAGE_DOWN && action == GLFW_RELEASE)
-	{
-		if (currMap > 0)
+				// toggle between playing and drawing modes
+				if (game_screen == GAME_SCREEN_ID::TILE_SELECTOR) {
+					game_screen = GAME_SCREEN_ID::PLAYING;
+					std::cout << "playing screen" << std::endl;
+				}
+				else if (game_screen == GAME_SCREEN_ID::PLAYING) {
+					game_screen = GAME_SCREEN_ID::TILE_SELECTOR;
+					std::cout << "level drawing screen" << std::endl;
+				}
+			}
+		}
+
+		if (key == GLFW_KEY_K) {
+			if (action == GLFW_RELEASE) {
+				if (save_level(world_level_filename)) {
+					std::cout << "INFO: level saved to: " << world_level_filename << std::endl;
+				}
+				else {
+					std::cout << "ERROR: failed to save level: " << world_level_filename << std::endl;
+				}
+			}
+		}
+
+		// A2: L - load level map
+		if (key == GLFW_KEY_L) {
+			if (action == GLFW_RELEASE) {
+				if (load_level(world_level_filename)) {
+					std::cout << "INFO: level loaded: " << world_level_filename << std::endl;
+				}
+				else {
+					std::cout << "ERROR: failed to load level: " << world_level_filename << std::endl;
+				}
+			}
+		}
+
+		if (key == GLFW_KEY_PAGE_UP && action == GLFW_RELEASE)
 		{
-			currMap--;
+			currMap++;
 			registry.positions.get(registry.players.entities[0]).position = vec2(0, 0);
 			world_level_filename = "level" + std::to_string(currMap) + ".txt";
 			load_level(world_level_filename);
 		}
-	}
 
-	if (SelectingNextWorld)
-	{
-		if (key == GLFW_KEY_PERIOD && action == GLFW_RELEASE)
+		if (key == GLFW_KEY_PAGE_DOWN && action == GLFW_RELEASE)
 		{
-			NextTileWorld++;
-		}
-		else if (key == GLFW_KEY_COMMA && action == GLFW_RELEASE)
-		{
-			if (NextTileWorld > 0)
+			if (currMap > 0)
 			{
-				NextTileWorld--;
+				currMap--;
+				registry.positions.get(registry.players.entities[0]).position = vec2(0, 0);
+				world_level_filename = "level" + std::to_string(currMap) + ".txt";
+				load_level(world_level_filename);
 			}
 		}
-		else if (key == GLFW_KEY_ENTER && action == GLFW_RELEASE)
+
+		if (SelectingNextWorld)
 		{
-			bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
-			CreateTile(FirstTilePos, SecondTilePos, vec2(), vec2(), true, CurrentlyInFuture, NextTileWorld, false);
-			SelectingNextWorld = false;
-			SelectedTile = SELECT_TILE_ID::TILE_COUNT;
+			if (key == GLFW_KEY_PERIOD && action == GLFW_RELEASE)
+			{
+				NextTileWorld++;
+			}
+			else if (key == GLFW_KEY_COMMA && action == GLFW_RELEASE)
+			{
+				if (NextTileWorld > 0)
+				{
+					NextTileWorld--;
+				}
+			}
+			else if (key == GLFW_KEY_ENTER && action == GLFW_RELEASE)
+			{
+				bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
+				CreateTile(FirstTilePos, SecondTilePos, vec2(), vec2(), true, CurrentlyInFuture, NextTileWorld, false);
+				SelectingNextWorld = false;
+				SelectedTile = SELECT_TILE_ID::TILE_COUNT;
+			}
 		}
 	}
 }
@@ -1049,7 +1052,7 @@ void WorldSystem::handleInputBuffer() {
 			inputBuffer[key] = false;
 		}
 		// world shift
-		if (state && key == GLFW_KEY_LEFT_SHIFT && !Shifting) {
+		if (state && (key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT) && !Shifting) {
 			registry.GlobalWorldCheck.components[0].InFuture = !registry.GlobalWorldCheck.components[0].InFuture;
 			Shifting = true;
 			inputBuffer[key] = false;
@@ -1116,10 +1119,9 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 
 			// TODO: calculate the tile location based on the mouse location
 
-			// TODO: on the drawing screen (not row 0):
-			// - remove any existing tile at the location
-			// - create a new level tile using the currently selected drawing_tile
-			//
+			if (!renderer->bDebugging)
+				return;
+
 			if (game_screen == GAME_SCREEN_ID::PLAYING && SelectedTile != (SELECT_TILE_ID)select_count)
 			{
 				if (!placingSecondTile)
@@ -1180,6 +1182,8 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 			// TODO: calc tile coordinates
 
 			// TODO: on the drawing screen, remove any tiles at the clicked location
+			if (!renderer->bDebugging)
+				return;
 
 			if (game_screen == GAME_SCREEN_ID::PLAYING)
 			{
