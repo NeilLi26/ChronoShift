@@ -25,7 +25,6 @@ public:
 	ComponentContainer<RenderRequest> TextImageRenderRequests;
 	ComponentContainer<Animation> animations;
 	ComponentContainer<ScreenState> screenStates;
-	ComponentContainer<Deadly> deadlys;
 	ComponentContainer<DebugComponent> debugComponents;
 	ComponentContainer<vec3> colors;
 	ComponentContainer<LightUp> lightUps;
@@ -44,6 +43,7 @@ public:
 	ComponentContainer<Selectable> selectables;
 	// colliders
 	ComponentContainer<AABBCollider> aabbColliders;
+	ComponentContainer<PlayerOctagonCollider> octColliders;
 	ComponentContainer<Cart> carts;
 	ComponentContainer<AiState> aiStates;
 	ComponentContainer<TextImage> textImages;
@@ -66,7 +66,6 @@ public:
 		registry_list.push_back(&TextImageRenderRequests);
 		registry_list.push_back(&animations);
 		registry_list.push_back(&screenStates);
-		registry_list.push_back(&deadlys);
 		registry_list.push_back(&debugComponents);
 		registry_list.push_back(&colors);
 		registry_list.push_back(&lightUps);
@@ -81,6 +80,7 @@ public:
 		registry_list.push_back(&exitTiles);
 		registry_list.push_back(&selectables);
 		registry_list.push_back(&aabbColliders);
+		registry_list.push_back(&octColliders);
 		registry_list.push_back(&carts);
 		registry_list.push_back(&aiStates);
 		registry_list.push_back(&textImages);
