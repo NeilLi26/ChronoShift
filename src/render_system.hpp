@@ -43,7 +43,21 @@ class RenderSystem {
 	};
 
 	// Make sure these paths remain in sync with the associated enumerators (see TEXTURE_ASSET_ID).
-	const std::array<std::string, 0> background_texture_paths = {
+	const std::array<std::string, screen_texture_count> background_texture_paths = {
+		textures_path("Backgrounds/W0.png"),
+		textures_path("Backgrounds/W0A.png"),
+		textures_path("Backgrounds/W1.png"),
+		textures_path("Backgrounds/W1A.png"),
+		textures_path("Backgrounds/W2.png"),
+		textures_path("Backgrounds/W2A.png"),
+		textures_path("Backgrounds/W3.png"),
+		textures_path("Backgrounds/W3A.png"),
+		textures_path("Backgrounds/W4.png"),
+		textures_path("Backgrounds/W4A.png"),
+		textures_path("Backgrounds/W5.png"),
+		textures_path("Backgrounds/W5A.png"),
+		textures_path("Backgrounds/W6.png"),
+		textures_path("Backgrounds/W6A.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;
@@ -100,7 +114,7 @@ public:
 private:
 	// Internal drawing functions for each entity type
 	void drawGridLine(Entity entity, const mat3& projection);
-	void drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_ID screen_texture);
+	void drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_ID screen_texture, bool InFuture);
 	void drawTexturedMesh(const RenderRequest& render_request, const Entity& entity, const mat3& projection);
 	void drawParticles(const mat3& projection);
 	void drawToScreen();
@@ -115,6 +129,7 @@ private:
 
 	Entity screen_state_entity;
 	Entity LightUpEntity;
+	const bool bDebugging = false;
 };
 
 bool loadEffectFromFile(

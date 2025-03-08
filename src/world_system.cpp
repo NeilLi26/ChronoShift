@@ -773,6 +773,8 @@ bool WorldSystem::load_level(const std::string& filename) {
 		registry.remove_all_components_of(cart);
 	}
 
+	registry.screenStates.components[0].screenTexture = (SCREEN_TEXTURE_ASSET_ID) std::min(currMap * 2, screen_texture_count);
+
 	std::cout << "Loading level file: " << filename << std::endl;
 	// TODO: clear the current (non-selectable) tile Entities
 	// TODO: open the file, read each line, and create a level tile

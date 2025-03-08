@@ -66,6 +66,7 @@ bool RenderSystem::init(GLFWwindow* window_arg)
 void RenderSystem::initializeGlTextures()
 {
     glGenTextures((GLsizei)texture_gl_handles.size(), texture_gl_handles.data());
+	glGenTextures((GLsizei)background_texture_gl_handles.size(), background_texture_gl_handles.data());
 
 	// other textures
     for(uint i = 0; i < texture_paths.size(); i++)
