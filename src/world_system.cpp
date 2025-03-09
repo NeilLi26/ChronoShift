@@ -452,10 +452,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			SoundSystem::getInstance().stopSoundEffect("level_transition");
 
 			PlayerPosition.position = NextLocation - vec2(0, Player_BB_HEIGHT * 0.5f);
-			if (PlayerMovement.velocity.y == 0.0f)
-			{
-				PlayerMovement.velocity.y = PLAYER_MAX_SPEED;
-			}
 			currMap = NextMap;
 			world_level_filename = "level" + std::to_string(currMap) + ".txt";
 			load_level(world_level_filename);
@@ -557,10 +553,6 @@ void WorldSystem::restart_game() {
 	//load_map(currMap, NextLocation);
 
 	registry.positions.get(registry.players.entities[0]).position = NextLocation - vec2(0, Player_BB_HEIGHT * 0.5f);
-	if (registry.movements.get(registry.players.entities[0]).velocity.y == 0.0f)
-	{
-		registry.movements.get(registry.players.entities[0]).velocity.y = PLAYER_MAX_SPEED;
-	} 
 	world_level_filename = "level" + std::to_string(currMap) + ".txt";
 	load_level(world_level_filename);
 
@@ -594,7 +586,6 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 
 
 	Movement& movement = registry.movements.get(other);
-	vec2 MaxMoved = vec2(movement.velocity.x * step_seconds, std::max(movement.velocity.y * step_seconds, GRID_CELL_HEIGHT_PX * 0.2f) * (movement.velocity.y >= 0.0f ? 1 : -1));
 	/*std::cout << MaxMoved.x << " " << MaxMoved.y << std::endl;*/
 	if (!registry.exitTiles.has(e)) {
 		CollisionState& collisionState = registry.collisionStates.get(other);
@@ -624,8 +615,9 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 				bShouldMoveUp = true;
 			}
 			// falling
-			if (movement.velocity.y > 0.0f)
+			if (movement.velocity.y > GRAVITY * step_seconds && collisionState.bot == false)
 			{
+				std::cout << "fallen" << std::endl;
 				if (registry.players.has(other))
 				{
 					registry.players.components[0].prevFallingVelocity = movement.velocity.y;

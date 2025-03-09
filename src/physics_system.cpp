@@ -33,10 +33,16 @@ bool collides(const AABBCollider& position1, const AABBCollider& position2)
 void handleGravity(float step_seconds) {
 	for (auto& gravityEntity : registry.gravity.entities) {
 		Gravity& gravityComponent = registry.gravity.get(gravityEntity);
-		if (registry.positions.has(gravityEntity) && registry.movements.has(gravityEntity)) {
-			Position& position = registry.positions.get(gravityEntity);
-			Movement& movement = registry.movements.get(gravityEntity);
-			movement.velocity.y += GRAVITY * step_seconds;
+		CollisionState& coll = registry.collisionStates.get(gravityEntity);
+
+		if (!coll.bot)
+		{
+			if (registry.positions.has(gravityEntity) && registry.movements.has(gravityEntity)) {
+				Position& position = registry.positions.get(gravityEntity);
+				Movement& movement = registry.movements.get(gravityEntity);
+
+				movement.velocity.y += GRAVITY * step_seconds;
+			}
 		}
 	}
 }
