@@ -67,6 +67,7 @@ Since the last milestone, we have added the following assets:
 Basic Features:
 **1. Input Buffer**
 - Added input buffering so that we can design challenge levels with very precise jumping
+- In some levels, the player will need to shift and jump multiple times in quick succession, so we added input buffering to make the game more forgiving
 - [Code 1](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/9872a80332e355b258b5d8fe68f4f83a0e03b787/src/world_system.cpp#L870-L905)
 - [Code 2](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/9872a80332e355b258b5d8fe68f4f83a0e03b787/src/world_system.cpp#L988-L1047)
 
