@@ -138,7 +138,7 @@ private:
 	bool bShouldLoadNextMap = false;
 	int NextMap = -1;
 	bool bWorldShifted = false;
-	vec2 NextLocation = vec2(7.5f * GRID_CELL_WIDTH_PX, 7.5f * GRID_CELL_HEIGHT_PX - 100);
+	vec2 NextLocation = vec2(7.5f * GRID_CELL_WIDTH_PX, 7.5f * GRID_CELL_HEIGHT_PX - 50);
 
 	// helper functions
 	void handleInputBuffer();

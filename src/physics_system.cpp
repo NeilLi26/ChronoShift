@@ -29,7 +29,7 @@ bool collides(const AABBCollider& position1, const AABBCollider& position2)
 	return true;
 }
 
-
+//https://www.geeksforgeeks.org/check-if-two-given-line-segments-intersect/
 // Function to check the orientation of the triplet (p, q, r)
 // 0 -> Collinear, 1 -> Clockwise, 2 -> Counterclockwise
 int orientation(vec2 p, vec2 q, vec2 r) {
@@ -38,12 +38,14 @@ int orientation(vec2 p, vec2 q, vec2 r) {
 	return (val > 0) ? 1 : 2; // Clockwise or Counterclockwise
 }
 
+//https://www.geeksforgeeks.org/check-if-two-given-line-segments-intersect/
 // Function to check if point q lies on segment pr
 bool onSegment(vec2 p, vec2 q, vec2 r) {
 	return (q.x <= std::max(p.x, r.x) && q.x >= std::min(p.x, r.x) &&
 		q.y <= std::max(p.y, r.y) && q.y >= std::min(p.y, r.y));
 }
 
+//https://www.geeksforgeeks.org/check-if-two-given-line-segments-intersect/
 // Function to check if two segments (p1, q1) and (p2, q2) intersect
 bool doIntersect(vec2 p1, vec2 q1, vec2 p2, vec2 q2) {
 	int o1 = orientation(p1, q1, p2);
@@ -69,26 +71,64 @@ bool meshCollides(const PlayerOctagonCollider& position1, const AABBCollider& po
 {
 	// check if any vertex of the player is inside tile/cart
 	for (vec2 vertex : position1.boundingPoints) {
+		//// top 
+		//if (doIntersect(vertex, position1.AttachedPosition,
+		//	vec2(position2.position.x - position2.scale.x / 2, position2.position.y - position2.scale.y / 2),
+		//	vec2(position2.position.x + position2.scale.x / 2, position2.position.y - position2.scale.y / 2)) ||
+		//// left
+		//	doIntersect(vertex, position1.AttachedPosition,
+		//		vec2(position2.position.x - position2.scale.x / 2, position2.position.y - position2.scale.y / 2),
+		//		vec2(position2.position.x - position2.scale.x / 2, position2.position.y + position2.scale.y / 2)) ||
+		//// right
+		//	doIntersect(vertex, position1.AttachedPosition,
+		//		vec2(position2.position.x + position2.scale.x / 2, position2.position.y - position2.scale.y / 2),
+		//		vec2(position2.position.x + position2.scale.x / 2, position2.position.y + position2.scale.y / 2)) ||
+		//// bottom
+		//	doIntersect(vertex, position1.AttachedPosition,
+		//		vec2(position2.position.x - position2.scale.x / 2, position2.position.y + position2.scale.y / 2),
+		//		vec2(position2.position.x + position2.scale.x / 2, position2.position.y + position2.scale.y / 2))			
+		//	) {
+
+		//	std::cout << "mesh collision" << std::endl;
+		//	return true;
+		//}
+
+		float scale = 2.01f;
+		//std::cout << "player position: " << position1.AttachedPosition.x << ", " << position1.AttachedPosition.y << std::endl;
+
 		// top 
-		if (doIntersect(vertex, position1.AttachedPosition,
-			vec2(position2.position.x - position2.scale.x / 2, position2.position.y - position2.scale.y / 2),
-			vec2(position2.position.x + position2.scale.x / 2, position2.position.y - position2.scale.y / 2)) ||
-		// left
-			doIntersect(vertex, position1.AttachedPosition,
-				vec2(position2.position.x - position2.scale.x / 2, position2.position.y - position2.scale.y / 2),
-				vec2(position2.position.x - position2.scale.x / 2, position2.position.y + position2.scale.y / 2)) ||
-		// right
-			doIntersect(vertex, position1.AttachedPosition,
-				vec2(position2.position.x + position2.scale.x / 2, position2.position.y - position2.scale.y / 2),
-				vec2(position2.position.x + position2.scale.x / 2, position2.position.y + position2.scale.y / 2)) ||
-		// bottom
-			doIntersect(vertex, position1.AttachedPosition,
-				vec2(position2.position.x - position2.scale.x / 2, position2.position.y + position2.scale.y / 2),
-				vec2(position2.position.x + position2.scale.x / 2, position2.position.y + position2.scale.y / 2))			
-			) {
+		if (doIntersect(vertex + position1.AttachedPosition, position1.AttachedPosition,
+			vec2(position2.position.x - position2.scale.x / scale, position2.position.y - position2.scale.y / scale),
+			vec2(position2.position.x + position2.scale.x / scale, position2.position.y - position2.scale.y / scale))) {
+			//std::cout << "top mesh collision" << std::endl;
 			return true;
 		}
+			// left
+		if (doIntersect(vertex + position1.AttachedPosition, position1.AttachedPosition,
+			vec2(position2.position.x - position2.scale.x / scale, position2.position.y - position2.scale.y / scale),
+			vec2(position2.position.x - position2.scale.x / scale, position2.position.y + position2.scale.y / scale))) {
+			//std::cout << "left mesh collision" << std::endl;
+			return true;
+		}
+			// right
+		if (doIntersect(vertex + position1.AttachedPosition, position1.AttachedPosition,
+			vec2(position2.position.x + position2.scale.x / scale, position2.position.y - position2.scale.y / scale),
+			vec2(position2.position.x + position2.scale.x / scale, position2.position.y + position2.scale.y / scale)) ){
+			//std::cout << "right mesh collision" << std::endl;
+			return true;
+		} 
+			// bottom
+		if (doIntersect(vertex + position1.AttachedPosition, position1.AttachedPosition,
+			vec2(position2.position.x - position2.scale.x / scale, position2.position.y + position2.scale.y / scale),
+			vec2(position2.position.x + position2.scale.x / scale, position2.position.y + position2.scale.y / scale)) ){
+			//std::cout << "bot mesh collision" << std::endl;
+			return true;
+		}
+		
+
+			
 	}
+	//std::cout << "no mesh collision" << std::endl;
 
 	return false;
 }
@@ -181,19 +221,19 @@ void PhysicsSystem::step(float elapsed_ms)
 				continue;
 			}
 
-			// checking for collisions in same world
-			//if ((registry.GlobalWorldCheck.components[0].InFuture == registry.FutureWorldElements.has(entity_j) || movement_registry.has(entity_j)) && collides(position_i, position_j))
-			//{
-			//	if (!registry.players.has(entity_j))
-			//	{ 
-			//		registry.collisions.emplace_with_duplicates(entity_j, entity_i);
-			//	}
-			//	// Create a collisions event
-			//	// We are abusing the ECS system a bit in that we potentially insert muliple collisions for the same entity
-			//	// CK: why the duplication, except to allow searching by entity_id
-			//	//registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-			//	
-			//}
+			 //checking for collisions in same world
+			if ((registry.GlobalWorldCheck.components[0].InFuture == registry.FutureWorldElements.has(entity_j) || movement_registry.has(entity_j)) && collides(position_i, position_j))
+			{
+				if (!registry.players.has(entity_j))
+				{ 
+					registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+				}
+				// Create a collisions event
+				// We are abusing the ECS system a bit in that we potentially insert muliple collisions for the same entity
+				// CK: why the duplication, except to allow searching by entity_id
+				//registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+				
+			}
 		}
 	}
 
