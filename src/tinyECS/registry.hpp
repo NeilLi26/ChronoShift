@@ -84,6 +84,7 @@ public:
 		registry_list.push_back(&carts);
 		registry_list.push_back(&aiStates);
 		registry_list.push_back(&textImages);
+		registry_list.push_back(&octColliders);
 	}
 
 	void clear_all_components() {
