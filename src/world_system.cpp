@@ -8,6 +8,7 @@
 #include <iostream>
 
 #include "physics_system.hpp"
+#include <sound_system.hpp>
 
 // create the world
 WorldSystem::WorldSystem() :
@@ -20,13 +21,7 @@ WorldSystem::WorldSystem() :
 
 WorldSystem::~WorldSystem() {
 	// Destroy music components
-	if (background_music != nullptr)
-		Mix_FreeMusic(background_music);
-	if (chicken_dead_sound != nullptr)
-		Mix_FreeChunk(chicken_dead_sound);
-	if (chicken_eat_sound != nullptr)
-		Mix_FreeChunk(chicken_eat_sound);
-	Mix_CloseAudio();
+	SoundSystem::getInstance().cleanup();
 
 	// Destroy all created components
 	registry.clear_all_components();
@@ -101,39 +96,46 @@ bool WorldSystem::start_and_load_sounds() {
 
 	//////////////////////////////////////
 	// Loading music and sounds with SDL
-	if (SDL_Init(SDL_INIT_AUDIO) < 0) {
-		fprintf(stderr, "Failed to initialize SDL Audio");
-		return nullptr;
+
+	// initialize SDL
+	if (!SoundSystem::getInstance().init()) {
+		return false;
 	}
 
-	if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) == -1) {
-		fprintf(stderr, "Failed to open audio device");
-		return nullptr;
+	std::cout << "Initialized SDL audio system" << std::endl;
+
+	// load all sounds and music
+	bool walking = SoundSystem::getInstance().loadSoundEffect("walking", "walking.wav");
+	bool stuck = SoundSystem::getInstance().loadSoundEffect("stuck", "stuck.wav");
+	bool shifting_to_past = SoundSystem::getInstance().loadSoundEffect("shifting_to_past", "shifting_to_past.wav");
+	bool shifting_to_future = SoundSystem::getInstance().loadSoundEffect("shifting_to_future", "shifting_to_future.wav");
+	bool jumping = SoundSystem::getInstance().loadSoundEffect("jumping", "jumping.wav");
+	bool level_transition = SoundSystem::getInstance().loadSoundEffect("level_transition", "level_transition.wav");
+	bool background_music = SoundSystem::getInstance().loadMusic("background_music", "background_music.wav");
+
+	// check if all sounds loaded properly
+	if (!walking || !stuck || !shifting_to_past || !shifting_to_future || !jumping || !level_transition || !background_music)
+	{
+		return false;
 	}
 
-	background_music = Mix_LoadMUS(audio_path("music.wav").c_str());
-	chicken_dead_sound = Mix_LoadWAV(audio_path("chicken_dead.wav").c_str());
-	chicken_eat_sound = Mix_LoadWAV(audio_path("chicken_eat.wav").c_str());
+	std::cout << "Loaded all sounds and music successfully" << std::endl;
 
-	if (background_music == nullptr || chicken_dead_sound == nullptr || chicken_eat_sound == nullptr) {
-		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n make sure the data directory is present",
-			audio_path("music.wav").c_str(),
-			audio_path("chicken_dead.wav").c_str(),
-			audio_path("chicken_eat.wav").c_str());
-		return nullptr;
-	}
+	SoundSystem::getInstance().setMusicVolume(MAX_VOLUME / 2);
+
+	return true;
 }
 
 void WorldSystem::init(RenderSystem* renderer_arg) {
 
 	this->renderer = renderer_arg;
 
-	// start playing background music indefinitely
-	std::cout << "Starting music..." << std::endl;
-	Mix_PlayMusic(background_music, -1);
-
 	// Set all states to default
 	restart_game();
+
+	// start playing background music indefinitely
+	std::cout << "Starting music..." << std::endl;
+	SoundSystem::getInstance().playMusic("background_music");
 }
 
 // Update our game world
@@ -179,14 +181,26 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		Player.isOnGround = false;
 	}
 
+	// flag to track if stuck sfx has been played
+	static bool stuck_in_wall_sfx_played = false;
+
 	if (state.left && state.right)
 	{
 		Player.stuckInWall = true;
 		PlayerMovement.velocity = vec2();
+
+		// only play stuck sfx it it hasn't been played already
+		if (!stuck_in_wall_sfx_played)
+		{
+			SoundSystem::getInstance().playSoundEffect("stuck", 0);
+			stuck_in_wall_sfx_played = true;
+		}
 	}
 	else
 	{
 		Player.stuckInWall = false;
+		stuck_in_wall_sfx_played = false;
+		SoundSystem::getInstance().stopSoundEffect("stuck");
 	}
 	// states for animations
 	PlayerState PrevState = Player.AnimState;
@@ -196,9 +210,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	{
 		if (bShouldJump)
 		{
+			SoundSystem::getInstance().playSoundEffect("jumping", 0);
 			Player.AnimState = PlayerState::Jumping;
 			bShouldJump = false;
-		}
+		} 
 		else if ((PlayerMovement.velocity.y > 0.0f && PrevState == PlayerState::Jumping) || PlayerMovement.velocity.y > PLAYER_MAX_SPEED)
 		{
 			Player.AnimState = PlayerState::Falling;
@@ -208,6 +223,12 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	else if (PlayerMovement.velocity.x != 0.0f)
 	{
  		Player.AnimState = PlayerState::WALKING;
+
+		// only play the walking sfx if it isn't already playing
+		if (!SoundSystem::getInstance().isSoundEffectPlaying("walking"))
+		{
+			SoundSystem::getInstance().playSoundEffect("walking", 0);
+		}
 
 		// waling particle spawning
 		if (time_since_last_particle <= 0.0f && CurrentlyInFuture && Player.isOnGround)
@@ -249,6 +270,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	else
 	{
 		Player.AnimState = PlayerState::Idle;
+		SoundSystem::getInstance().stopSoundEffect("walking");
 	}
 	time_since_last_particle -= elapsed_ms_since_last_update;
 
@@ -349,6 +371,27 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// shifting logic
 	if (Shifting)
 	{
+		if (!Player.stuckInWall)
+		{
+			bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
+			if (CurrentlyInFuture) {
+				SoundSystem::getInstance().stopSoundEffect("shifting_to_past");
+
+				if (!SoundSystem::getInstance().isSoundEffectPlaying("shifting_to_future"))
+				{
+					SoundSystem::getInstance().playSoundEffect("shifting_to_future");
+				}
+			}
+			else
+			{
+				SoundSystem::getInstance().stopSoundEffect("shifting_to_future");
+
+				if (!SoundSystem::getInstance().isSoundEffectPlaying("shifting_to_past"))
+				{
+					SoundSystem::getInstance().playSoundEffect("shifting_to_past");
+				}
+			}
+		}
 		if (screen.CurrShiftTime_MS < screen.MaxShiftTime_MS)
 		{
 			// add time to shifting
@@ -365,6 +408,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 
 	}
+	else 
+	{
+		SoundSystem::getInstance().stopSoundEffect("shifting");
+	}
 
 	handleInputBuffer();
 
@@ -374,6 +421,12 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	if (LevelComplete)
 	{
 		assert(registry.screenStates.components.size() <= 1);
+		
+		// only play level_transition sfx if it hasn't been played already
+		if (!SoundSystem::getInstance().isSoundEffectPlaying("level_transition"))
+		{
+			SoundSystem::getInstance().playSoundEffect("level_transition");
+		}
 
 		if (screen.Curr_Vignette_Time < screen.Max_Vignette_Time)
 		{
@@ -389,6 +442,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		{
 			LevelComplete = false; // reverse the effect
 			//load_map(NextMap, NextLocation);
+
+			SoundSystem::getInstance().stopSoundEffect("level_transition");
 
 			PlayerPosition.position = NextLocation - vec2(0, Player_BB_HEIGHT * 0.5f);
 			if (PlayerMovement.velocity.y == 0.0f)
@@ -434,6 +489,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 void WorldSystem::restart_game() {
 
 	std::cout << "Restarting..." << std::endl;
+
+	if (!start_and_load_sounds()) {
+		std::cerr << "ERROR: Failed to start or load sounds." << std::endl;
+	}
 
 	// Debugging for memory/component leaks
 	registry.list_all_components();
@@ -884,7 +943,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_RELEASE && key == GLFW_KEY_R) {
 		int w, h;
 		glfwGetWindowSize(window, &w, &h);
-
 		restart_game();
 	}
 	/*if (action == GLFW_RELEASE && key == GLFW_KEY_E) {
