@@ -621,7 +621,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 			// falling
 			if (movement.velocity.y > GRAVITY * step_seconds && collisionState.bot == false)
 			{
-				std::cout << "fallen" << std::endl;
+				//std::cout << "fallen" << std::endl;
 				if (registry.players.has(other))
 				{
 					registry.players.components[0].prevFallingVelocity = movement.velocity.y;

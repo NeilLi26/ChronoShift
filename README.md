@@ -41,6 +41,11 @@ Since the last milestone, we have added the following assets:
   - [Loaded Here](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/27b0b58a8200841cfac3f311440ae6251929ba8b/src/render_system_init.cpp#L95C1-L117C18)
 
 **[4] Mesh-based Collision Detection & Resolution**
+- ![Mesh-based Collision](docs/mesh_collision.png)
+- [Detection Code] https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/92a272c007ed7e4f401a6370ccc73da17a39c628/src/physics_system.cpp#L32-L134
+    - Used to check if line segments intersect: https://www.geeksforgeeks.org/check-if-two-given-line-segments-intersect/ 
+    - Resource used: https://cseweb.ucsd.edu/classes/wi17/cse169-a/slides/CSE169_12.pdf
+- [Resolution Code] https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/92a272c007ed7e4f401a6370ccc73da17a39c628/src/world_system.cpp#L566-L778
 
 **[5] Gameplay tutorial**
 - Created tutorial text on maps 0 and 1 to teach basic controls
