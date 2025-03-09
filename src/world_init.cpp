@@ -233,6 +233,10 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 	collider.scale = vec2({ Player_BB_WIDTH, Player_BB_HEIGHT });
 	collider.positionOffset = vec2({ 0, Player_BB_HEIGHT * 0.5f});
 
+	// mesh collision
+	PlayerOctagonCollider& octCollider = registry.octColliders.emplace(entity);
+	octCollider.AttachedPosition = position;
+
 	// store a reference to the potentially re-used mesh object
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);

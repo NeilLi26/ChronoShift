@@ -557,6 +557,10 @@ void WorldSystem::restart_game() {
 	load_level(world_level_filename);
 
 	registry.screenStates.components[0].vignetteScale = 0.0f;
+
+	// todo remove
+	//registry.movements.get(registry.players.entities[0]).velocity.y = 0;
+
 }
 
 // Compute collisions between entities
