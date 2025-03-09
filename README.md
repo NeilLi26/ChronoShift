@@ -65,6 +65,7 @@ Since the last milestone, we have added the following assets:
 
 ## Creative Elements:
 Basic Features:
+
 **1. Input Buffer**
 - Actions such as jumping and shifting are stored within an input buffer for a few frames. The action will then happen even if the player let go already. 
 - Added input buffering so that we can design challenge levels with very precise jumping
