@@ -86,6 +86,9 @@ constexpr int MaxParticles = 1000;
 // platform
 const float PLATFORM_CYCLE_TIME_SECONDS = 2.5f;
 
+// sound volume
+const int MAX_VOLUME = 128;
+
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f
 #endif

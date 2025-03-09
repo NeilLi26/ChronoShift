@@ -230,6 +230,12 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			SoundSystem::getInstance().playSoundEffect("walking", 0);
 		}
 
+		// only play the walking sfx if it isn't already playing
+		if (!SoundSystem::getInstance().isSoundEffectPlaying("walking"))
+		{
+			SoundSystem::getInstance().playSoundEffect("walking", 0);
+		}
+
 		// waling particle spawning
 		if (time_since_last_particle <= 0.0f && CurrentlyInFuture && Player.isOnGround)
 		{
