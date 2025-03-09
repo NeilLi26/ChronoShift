@@ -74,6 +74,17 @@ Basic Features:
 - [Code 2](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/9872a80332e355b258b5d8fe68f4f83a0e03b787/src/world_system.cpp#L988-L1047)
 
 **2. Sound System**
+- Distinct sfx has been added for these player actions:
+    - Walking
+    - Jumping
+    - Shifting to the past
+    - Shifting to the future
+    - Shifting and getting stuck
+    - Moving between levels
+- These are in addition to the loping background music (pre-existing)
+- Music/sfx is managed by the SoundSystem
+    - [SoundSystem](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/3eb11b67ff46854f8c9e9e525c7f004fe504c538/src/sound_system.cpp#L1-L137)
+
 
 # Milestone 1:
 ## Required Elements:
