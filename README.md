@@ -95,6 +95,7 @@ Basic Features:
 ## Do Not Grade: ##
 We have implemented a basic particle system so far, but we do not wish to have it graded yet for this milestone.
 We have implemented an in engine map editing tool that we do not wish to have graded for this milestone (if it could be graded at all).
+We have implemented a dithering effect that will appear on the screen if the player shifts inside a solid block.
 
 # Milestone 1:
 ## Required Elements:
