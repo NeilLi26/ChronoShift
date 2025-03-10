@@ -67,6 +67,8 @@ Since the last milestone, we have added the following assets:
   - found in: team-02/docs/bug-report.xlsx
     
 **[12] Demo Video**
+- Uploaded in Canvas
+- Also available [here](https://drive.google.com/file/d/1zZMqR3mt5JFS9cRLmTLI_rON-oD8bNbp/view?usp=sharing)
 
 ## Creative Elements:
 Basic Features:
