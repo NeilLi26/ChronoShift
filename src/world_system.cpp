@@ -580,9 +580,11 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 			}
 			collisionState.top = true;
 		}
+
+		// vertical collision resolution
 		if (bShouldMoveUp && !collisionState.top)
 		{
-			motionPosition.position.y = tilePosition.position.y - abs((1.f + motionEntityCollider.positionOffset.y / motionEntityCollider.scale.y) * tilePosition.scale.y);	
+			motionPosition.position.y = tilePosition.position.y - abs(0.5f * tilePosition.scale.y) - abs(0.5f * motionEntityCollider.scale.y) - abs(motionEntityCollider.positionOffset.y);
 		}
 		if (bShouldMoveDown && !collisionState.bot)
 		{
@@ -629,13 +631,14 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 				collisionState.right = true;
 			}
 		}
+		// horizontal collision resolution
 		if (bShouldMoveRight && !collisionState.right)
 		{
-			motionPosition.position.x = tilePosition.position.x + abs((1.f + motionEntityCollider.positionOffset.x / motionEntityCollider.scale.x) * tilePosition.scale.x);
+			motionPosition.position.x = tilePosition.position.x + abs(0.5f * tilePosition.scale.x) + abs(0.5f * motionEntityCollider.scale.x);
 		}
 		if (bShouldMoveLeft && !collisionState.left)
 		{
-			motionPosition.position.x = tilePosition.position.x - abs((1.f + motionEntityCollider.positionOffset.x / motionEntityCollider.scale.x) * tilePosition.scale.x);
+			motionPosition.position.x = tilePosition.position.x - abs(0.5f * tilePosition.scale.x) - abs(0.5f * motionEntityCollider.scale.x);
 		}
 		MovementEntityCalculatedPosition = motionPosition.position + motionEntityCollider.positionOffset;
 
@@ -648,14 +651,6 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 			collisionState.left = true;
 			collisionState.right = true;
 		}
-
-		//// resolving stuck in wall collision (bottom)
-		//if ((!collisionState.top && collisionState.left && collisionState.right && collisionState.bot && (bWasFalling || (tilePosition.position.y - MovementEntityCalculatedPosition.y) > tilePosition.scale.y * 0.35f))
-		//	|| (registry.movingPlatforms.has(e) && MovementEntityCalculatedPosition.y < tilePosition.position.y && !collisionState.left && !collisionState.right))
-		//{
-		//	motionPosition.position.y = tilePosition.position.y - abs((1.f + motionEntityCollider.positionOffset.y / motionEntityCollider.scale.y) * tilePosition.scale.y);
-		//}
-		//std::cout << MovementEntityCalculatedPosition.x << " " << MovementEntityCalculatedPosition.y << std::endl;
 	}
 	else {
 		// can only apply to player
