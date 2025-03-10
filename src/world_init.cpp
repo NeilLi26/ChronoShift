@@ -230,8 +230,8 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 	// collision
 	AABBCollider& collider = registry.aabbColliders.emplace(entity);
 	collider.position = position;
-	collider.scale = vec2({ Player_BB_WIDTH, Player_BB_HEIGHT });
-	collider.positionOffset = vec2({ 0, Player_BB_HEIGHT * 0.5f});
+	collider.scale = vec2({ Player_BB_WIDTH * 0.8, Player_BB_HEIGHT * 0.9 });
+	collider.positionOffset = vec2({ 0, Player_BB_HEIGHT * 0.54f});
 
 	// mesh collision
 	PlayerOctagonCollider& octCollider = registry.octColliders.emplace(entity);
