@@ -91,7 +91,7 @@ Basic Features:
 - These are in addition to the looping background music (pre-existing)
 - Music/sfx is managed by the SoundSystem
     - [SoundSystem](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/3eb11b67ff46854f8c9e9e525c7f004fe504c538/src/sound_system.cpp#L1-L137)
-    - 
+
 ## Do Not Grade: ##
 We have implemented a basic particle system so far, but we do not wish to have it graded yet for this milestone.
 We have implemented an in engine map editing tool that we do not wish to have graded for this milestone (if it could be graded at all).
