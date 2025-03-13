@@ -542,12 +542,13 @@ void WorldSystem::restart_game() {
 	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, (WINDOW_HEIGHT_PX - (2.2 * Player_BB_HEIGHT)) / 2});
 	// createPlayer(renderer, { WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 - GRID_CELL_HEIGHT_PX / 2 });
 
-	if (registry.selectables.size() == 0) {
+	if (renderer->bDebugging && registry.selectables.size() == 0) {
 		// TODO A2: create the selectable tiles for the tile-selector screen
 		CreateSelectableTile(vec2(0.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(1.0f, 0.2f, 0.2f), SELECT_TILE_ID::BASE_TILE);
 		CreateSelectableTile(vec2(1.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.0f, 0.2f, 1.0f), SELECT_TILE_ID::MOVING_TILE);
 		CreateSelectableTile(vec2(2.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.0f, 0.8f, 0.8f), SELECT_TILE_ID::END_TILE);
 		CreateSelectableTile(vec2(3.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.2f, 1.0f, 0.2f), SELECT_TILE_ID::MOVING_CART);
+		CreateSelectableTile(vec2(4.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.5f, 0.5f, 0.5f), SELECT_TILE_ID::VENT_TILE);
 	}
 
 	// creating tile map
@@ -789,7 +790,7 @@ bool WorldSystem::save_level(const std::string& filename) {
 
 	// Write to the file
 	auto& Tiles = registry.tiles;
-	for (int i = 0; i < Tiles.components.size(); i++)
+	for (uint i = 0; i < Tiles.components.size(); i++)
 	{
 		Entity& e = Tiles.entities[i];
 		Tile& t = Tiles.components[i];
@@ -816,12 +817,20 @@ bool WorldSystem::save_level(const std::string& filename) {
 		}
 	}
 	auto& carts = registry.carts;
-	for (int i = 0; i < carts.components.size(); i++)
+	for (uint i = 0; i < carts.components.size(); i++)
 	{
-		Entity& e = carts.entities[i];
-		Cart& c = registry.carts.get(e);
+		Cart& c = carts.components[i];
 
 		SaveFile << "cart " << (int)(c.StartingPosition.x / GRID_CELL_WIDTH_PX) << " " << (int)(c.StartingPosition.y / GRID_CELL_HEIGHT_PX) << "\n"; // if it is moving tile
+	}
+
+	auto& vents = registry.vents;
+	for (uint i = 0; i < vents.components.size(); i++)
+	{
+		Entity& e = vents.entities[i];
+		VentTiles& v = registry.vents.get(e);
+
+		SaveFile << "vent " << (int)(v.VentBottom.x / GRID_CELL_WIDTH_PX) << " " << (int)(v.VentBottom.y / GRID_CELL_HEIGHT_PX) << " " << v.VentHeight << "\n"; // if it is moving tile
 	}
 	// Close the file
 	SaveFile.close();
@@ -902,6 +911,10 @@ bool WorldSystem::load_level(const std::string& filename) {
 				else if (type == "cart")
 				{
 					CreateCart(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX));
+				}
+				else if (type == "vent")
+				{
+					CreateVent(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX), NextMap);
 				}
 			}
 		}
@@ -1168,22 +1181,6 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 		std::cout << "mouse position: " << mouse_pos_x << ", " << mouse_pos_y << std::endl;
 		std::cout << "mouse tile position: " << tile_x << ", " << tile_y << std::endl;
 
-		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-		// TODO A1: place invaders on the left, except top left spot
-		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
-		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-		// TODO A1: place a tower on the right, except top right spot
-		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
-			// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-			// TODO A1: right-click removes towers
-			// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
-			// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-			// TODO A1: left-click adds new tower (removing any existing towers), up to max_towers
-			// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
 		bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
 		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 		// TODO A2: left-click adds a tile (or cycles to next tile if already occupied)
@@ -1204,21 +1201,23 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 					{
 						CreateTile(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX), vec2(0, 0), vec2(0, 0), vec2(0, 0), true, CurrentlyInFuture, -1, false);
 					}
-					else if (SelectedTile == (SELECT_TILE_ID::MOVING_TILE) || SelectedTile == SELECT_TILE_ID::END_TILE)
+					else if (SelectedTile == SELECT_TILE_ID::MOVING_TILE || SelectedTile == SELECT_TILE_ID::END_TILE || SelectedTile == SELECT_TILE_ID::VENT_TILE)
 					{
 						placingSecondTile = true;
 						FirstTilePos = vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX);
 					}
 					else if (SelectedTile == SELECT_TILE_ID::MOVING_CART)
 					{
+						SelectedTile = (SELECT_TILE_ID)select_count;
 						CreateCart(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX));
 					}
 				}
 				else
 				{
+					placingSecondTile = false;
+
 					if(SelectedTile == (SELECT_TILE_ID::MOVING_TILE))
 					{
-						placingSecondTile = false;
 						SelectedTile = (SELECT_TILE_ID)select_count;
 						CreateTile(FirstTilePos, vec2(0, 0), FirstTilePos, vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX), true, CurrentlyInFuture, -1, true);
 					} 
@@ -1226,8 +1225,12 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 					{
 						NextTileWorld = currMap;
 						SelectingNextWorld = true;
-						placingSecondTile = false;
 						SecondTilePos = vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX);
+					}
+					else if (SelectedTile == SELECT_TILE_ID::VENT_TILE)
+					{
+						SelectedTile = (SELECT_TILE_ID)select_count;
+						CreateVent(FirstTilePos,  (int)(FirstTilePos.y / GRID_CELL_HEIGHT_PX) - tile_y);
 					}
 					
 				}
@@ -1238,7 +1241,7 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 			else if (game_screen == GAME_SCREEN_ID::TILE_SELECTOR)
 			{
 				auto& SelectableTiles = registry.selectables;
-				for (int i = 0; i < SelectableTiles.components.size(); i++)
+				for (uint i = 0; i < SelectableTiles.components.size(); i++)
 				{
 					Entity& e = SelectableTiles.entities[i];
 					Position& p = registry.positions.get(e);
@@ -1266,7 +1269,7 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 			if (game_screen == GAME_SCREEN_ID::PLAYING)
 			{
 				auto& Tiles = registry.tiles;
-				for (int i = 0; i < Tiles.components.size(); i++)
+				for (uint i = 0; i < Tiles.components.size(); i++)
 				{
 					Entity& e = Tiles.entities[i];
 					Tile& t = registry.tiles.get(e);
@@ -1274,16 +1277,18 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 					{
 						Position& p = registry.positions.get(e);
 
-						if (!registry.selectables.has(e) && vec2((int) p.position.x / GRID_CELL_WIDTH_PX, (int)p.position.y / GRID_CELL_HEIGHT_PX) == vec2((tile_x), (tile_y)))
+						if (!registry.selectables.has(e) && vec2((int) p.position.x / GRID_CELL_WIDTH_PX, (int)p.position.y / GRID_CELL_HEIGHT_PX) == vec2((tile_x), (tile_y))
+							&& CurrentlyInFuture == registry.FutureWorldElements.has(e))
 						{
 							//std::cout << "removing" << std::endl;
 							registry.remove_all_components_of(e);
+							return;
 						}
 					}
 				}
 				auto& carts = registry.carts;
 
-				for (int i = 0; i < carts.components.size(); i++)
+				for (uint i = 0; i < carts.components.size(); i++)
 				{
 					Entity& e = carts.entities[i];
 					if (registry.positions.has(e))
@@ -1294,6 +1299,7 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 						{
 							//std::cout << "removing" << std::endl;
 							registry.remove_all_components_of(e);
+							return;
 						}
 					}
 				}

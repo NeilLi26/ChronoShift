@@ -141,11 +141,11 @@ void handleGravity(float step_seconds) {
 
 		if (!coll.bot)
 		{
-			if (registry.positions.has(gravityEntity) && registry.movements.has(gravityEntity)) {
-				Position& position = registry.positions.get(gravityEntity);
+			if (registry.movements.has(gravityEntity)) {
 				Movement& movement = registry.movements.get(gravityEntity);
 
 				movement.velocity.y += GRAVITY * step_seconds;
+				//std::cout << "falling at speed: " << movement.velocity.y << std::endl;
 			}
 		}
 	}
@@ -160,7 +160,13 @@ void PhysicsSystem::step(float elapsed_ms)
 	auto& position_registry = registry.positions;
 	auto& movement_registry = registry.movements;
 	auto& aabb_collision_registry = registry.aabbColliders;
-	Position& PlayerPosition = position_registry.get(registry.players.entities[0]);
+	auto& vents_registry = registry.vents;
+
+	auto& carts_registry = registry.carts;
+
+	// Player Data
+	Entity& PlayerEntity = registry.players.entities[0];
+	Position& PlayerPosition = position_registry.get(PlayerEntity);
 
 	for(uint i = 0; i< movement_registry.size(); i++)
 	{
@@ -173,6 +179,45 @@ void PhysicsSystem::step(float elapsed_ms)
 		if (aabb_collision_registry.has(entity))
 		{
 			aabb_collision_registry.get(entity).position = position.position;
+		}
+	}
+
+	if (!registry.GlobalWorldCheck.components[0].InFuture)
+	{
+		for (uint i = 0; i < vents_registry.size(); i++)
+		{
+			VentTiles& vt = vents_registry.components[i];
+			vt.blockedPosY = (vt.VentHeight + 0.5f) * GRID_CELL_HEIGHT_PX;
+
+			for (uint j = 0; j < movement_registry.size(); j++)
+			{
+				Entity entity = movement_registry.entities[j];
+				Position& position = position_registry.get(entity);
+				AABBCollider& collider = aabb_collision_registry.get(entity);
+				vec2& calculatedPosition = position.position + collider.positionOffset;
+
+				if (std::abs(calculatedPosition.x - vt.VentBottom.x) < (std::abs(collider.scale.x) + GRID_CELL_WIDTH_PX) * 0.5f
+					&& calculatedPosition.y < vt.VentBottom.y + 0.5f * GRID_CELL_HEIGHT_PX && calculatedPosition.y > vt.VentBottom.y - vt.blockedPosY - 0.5f * GRID_CELL_HEIGHT_PX)
+				{
+					if (registry.players.has(entity))
+					{
+						Movement& move = movement_registry.components[j];
+						CollisionState& coll = registry.collisionStates.get(entity);
+
+						if (move.velocity.y > 1.5f * JUMP_STRENGTH)
+						{
+							move.velocity.y += -3.0f * GRAVITY * step_seconds;
+							//std::cout << "rising at speed: " << move.velocity.y << std::endl;
+						}
+						else
+						{
+							move.velocity.y = 1.5f * JUMP_STRENGTH;
+							//std::cout << "rising at max speed: " << move.velocity.y << std::endl;
+						}
+					}
+				}
+
+			}
 		}
 	}
 
@@ -245,11 +290,9 @@ void PhysicsSystem::step(float elapsed_ms)
 
 	handleGravity(step_seconds);
 
-	// Ensure player stays within window
-	Entity& PlayerEntity = registry.players.entities[0];
-	Position& playerPosition = registry.positions.get(PlayerEntity);
+	
 	// player has reached the floor, reset jump
-	if (playerPosition.position.y > (WINDOW_HEIGHT_PX - Player_BB_HEIGHT / 2)) {
+	if (PlayerPosition.position.y > (WINDOW_HEIGHT_PX - Player_BB_HEIGHT / 2)) {
 		registry.players.get(PlayerEntity).isOnGround = true;
 		Movement& playerMovements = registry.movements.get(PlayerEntity);
 	}

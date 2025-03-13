@@ -180,7 +180,8 @@ enum class SELECT_TILE_ID {
 	MOVING_TILE = BASE_TILE + 1,
 	END_TILE = MOVING_TILE + 1,
 	MOVING_CART = END_TILE + 1,
-	TILE_COUNT = MOVING_CART + 1
+	VENT_TILE = MOVING_CART + 1,
+	TILE_COUNT = VENT_TILE + 1
 };
 const int select_count = (int)SELECT_TILE_ID::TILE_COUNT;
 
@@ -355,4 +356,15 @@ struct TextImage {
 	int GridY;
 
 	vec2 scale;
+};
+
+struct VentTiles {
+	vec2 VentBottom;
+	int VentHeight;
+	float blockedPosY;
+};
+
+struct VentParticle
+{
+	VentTiles* vent;
 };

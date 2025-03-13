@@ -118,6 +118,18 @@ Entity CreateTile(vec2 position, vec2 exitlocation, vec2 starPos, vec2 endPos, b
 	return entity;
 }
 
+Entity CreateVent(vec2 position, uint Height)
+{
+	auto entity = Entity();
+
+	VentTiles& vt = registry.vents.emplace(entity);
+	vt.VentBottom = position;
+	vt.VentHeight = Height;
+	vt.blockedPosY = (Height + 0.5f) * GRID_CELL_HEIGHT_PX;
+
+	return entity;
+}
+
 Entity CreateCart(vec2 position)
 {
 	auto entity = Entity();
