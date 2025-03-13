@@ -894,8 +894,12 @@ bool WorldSystem::load_level(const std::string& filename) {
 
 		// hardcoded cart:
 		if (filename == "level12.txt") {
-			CreateCart(vec2((3 + 0.5f) * GRID_CELL_WIDTH_PX, (2 + 0.5f) * GRID_CELL_HEIGHT_PX));
-			CreateCart(vec2((5 + 0.5f) * GRID_CELL_WIDTH_PX, (7 + 0.5f) * GRID_CELL_HEIGHT_PX));
+			CreateCart(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX));
+			CreateCart(vec2((9 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
+		} 
+		else if (filename == "level13.txt") {
+			CreateCart(vec2((3 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
+			CreateCart(vec2((9 + 0.5f) * GRID_CELL_WIDTH_PX, (6 + 0.5f) * GRID_CELL_HEIGHT_PX));
 		}
 
 		// hardcoded tutorial text:
@@ -914,8 +918,7 @@ bool WorldSystem::load_level(const std::string& filename) {
 				vec2((5.5) * GRID_CELL_WIDTH_PX, (0.75) * GRID_CELL_HEIGHT_PX),
 				TEXTURE_ASSET_ID::ShiftInstructionsFut, true);
 		}
-
-		if (filename == "level1.txt") {
+		else if (filename == "level1.txt") {
 			CreateTextImage(vec2((5 + 0.5) * GRID_CELL_WIDTH_PX, (2 + 0.5f) * GRID_CELL_HEIGHT_PX),
 				vec2((5.5) * GRID_CELL_WIDTH_PX, (0.75) * GRID_CELL_HEIGHT_PX),
 				TEXTURE_ASSET_ID::JumpInstructionsPast, false);
