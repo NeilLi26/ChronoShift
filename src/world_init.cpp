@@ -125,6 +125,7 @@ Entity CreateCart(vec2 position)
 	// need position and movement, collidable
 
 	Cart& c = registry.carts.emplace(entity);
+	c.StartingPosition = position;
 
 	auto& ai = registry.aiStates.emplace(entity);
 	ai.lastDetectedPos = position;

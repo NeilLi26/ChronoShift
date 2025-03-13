@@ -118,7 +118,7 @@ public:
 	static inline GLfloat* particle_color_data;
 
 	// setting development mode
-	const bool bDebugging = false;
+	const bool bDebugging = true;
 
 private:
 	// Internal drawing functions for each entity type

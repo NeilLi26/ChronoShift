@@ -547,6 +547,7 @@ void WorldSystem::restart_game() {
 		CreateSelectableTile(vec2(0.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(1.0f, 0.2f, 0.2f), SELECT_TILE_ID::BASE_TILE);
 		CreateSelectableTile(vec2(1.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.0f, 0.2f, 1.0f), SELECT_TILE_ID::MOVING_TILE);
 		CreateSelectableTile(vec2(2.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.0f, 0.8f, 0.8f), SELECT_TILE_ID::END_TILE);
+		CreateSelectableTile(vec2(3.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.2f, 1.0f, 0.2f), SELECT_TILE_ID::MOVING_CART);
 	}
 
 	// creating tile map
@@ -791,7 +792,7 @@ bool WorldSystem::save_level(const std::string& filename) {
 	for (int i = 0; i < Tiles.components.size(); i++)
 	{
 		Entity& e = Tiles.entities[i];
-		Tile& t = registry.tiles.get(e);
+		Tile& t = Tiles.components[i];
 		
 		if (!registry.selectables.has(e) && t.Collidable)
 		{
@@ -814,7 +815,14 @@ bool WorldSystem::save_level(const std::string& filename) {
 				(int)(t.endPos.x / GRID_CELL_HEIGHT_PX) << " " << (int)(t.endPos.y / GRID_CELL_HEIGHT_PX) << " " << (int)isInFuture << "\n"; // if it is moving tile
 		}
 	}
+	auto& carts = registry.carts;
+	for (int i = 0; i < carts.components.size(); i++)
+	{
+		Entity& e = carts.entities[i];
+		Cart& c = registry.carts.get(e);
 
+		SaveFile << "cart " << (int)(c.StartingPosition.x / GRID_CELL_WIDTH_PX) << " " << (int)(c.StartingPosition.y / GRID_CELL_HEIGHT_PX) << "\n"; // if it is moving tile
+	}
 	// Close the file
 	SaveFile.close();
 	return true;
@@ -846,7 +854,7 @@ bool WorldSystem::load_level(const std::string& filename) {
 	{
 		std::string line;
 
-		std::string tile;
+		std::string type;
 		int tile_x;
 		int tile_y;
 		int NextMap;
@@ -864,7 +872,7 @@ bool WorldSystem::load_level(const std::string& filename) {
 			std::getline(level_file, line);
 
 			//reset
-			tile = "";
+			type = "";
 			tile_x = 0;
 			tile_y = 0;
 			NextMap = -1;
@@ -880,14 +888,21 @@ bool WorldSystem::load_level(const std::string& filename) {
 			if (line.length() > 0)
 			{
 				std::stringstream ss_line(line);
-				ss_line >> tile >> tile_x >> tile_y >> NextMap >> exit_x >> exit_y >> moving >> move_start_x >> move_start_y >> move_end_x >> move_end_y >> inFuture;
-				//ss_line >> tile >> tile_x >> tile_y >> NextMap >> exit_x >> exit_y >> moving >> inFuture;
-				//std::cout << "tile x: " << tile_x << "     tile y: " << tile_y << "     tile texture: " << tile_texture << std::endl;
-				//CreateTile(vec2(tile_x, tile_y), vec2(exit_x, exit_y), vec2(), vec2(), NextMap, inFuture, NextMap, moving);
-				CreateTile(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX),
-					vec2((exit_x + 0.5f) * GRID_CELL_WIDTH_PX, (exit_y + 0.5f) * GRID_CELL_HEIGHT_PX),
-					vec2((move_start_x + 0.5f) * GRID_CELL_WIDTH_PX, (move_start_y + 0.5f) * GRID_CELL_HEIGHT_PX),
-					vec2((move_end_x + 0.5f) * GRID_CELL_WIDTH_PX, (move_end_y + 0.5f) * GRID_CELL_HEIGHT_PX), true, inFuture, NextMap, moving);
+				ss_line >> type >> tile_x >> tile_y >> NextMap >> exit_x >> exit_y >> moving >> move_start_x >> move_start_y >> move_end_x >> move_end_y >> inFuture;
+				if (type == "tile")
+				{
+					//ss_line >> tile >> tile_x >> tile_y >> NextMap >> exit_x >> exit_y >> moving >> inFuture;
+					//std::cout << "tile x: " << tile_x << "     tile y: " << tile_y << "     tile texture: " << tile_texture << std::endl;
+					//CreateTile(vec2(tile_x, tile_y), vec2(exit_x, exit_y), vec2(), vec2(), NextMap, inFuture, NextMap, moving);
+					CreateTile(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX),
+						vec2((exit_x + 0.5f) * GRID_CELL_WIDTH_PX, (exit_y + 0.5f) * GRID_CELL_HEIGHT_PX),
+						vec2((move_start_x + 0.5f) * GRID_CELL_WIDTH_PX, (move_start_y + 0.5f) * GRID_CELL_HEIGHT_PX),
+						vec2((move_end_x + 0.5f) * GRID_CELL_WIDTH_PX, (move_end_y + 0.5f) * GRID_CELL_HEIGHT_PX), true, inFuture, NextMap, moving);
+				}
+				else if (type == "cart")
+				{
+					CreateCart(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX));
+				}
 			}
 		}
 		level_file.close();
@@ -1194,6 +1209,10 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 						placingSecondTile = true;
 						FirstTilePos = vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX);
 					}
+					else if (SelectedTile == SELECT_TILE_ID::MOVING_CART)
+					{
+						CreateCart(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX));
+					}
 				}
 				else
 				{
@@ -1210,6 +1229,7 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 						placingSecondTile = false;
 						SecondTilePos = vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX);
 					}
+					
 				}
 			}
 
@@ -1256,7 +1276,23 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 
 						if (!registry.selectables.has(e) && vec2((int) p.position.x / GRID_CELL_WIDTH_PX, (int)p.position.y / GRID_CELL_HEIGHT_PX) == vec2((tile_x), (tile_y)))
 						{
-							std::cout << "removing" << std::endl;
+							//std::cout << "removing" << std::endl;
+							registry.remove_all_components_of(e);
+						}
+					}
+				}
+				auto& carts = registry.carts;
+
+				for (int i = 0; i < carts.components.size(); i++)
+				{
+					Entity& e = carts.entities[i];
+					if (registry.positions.has(e))
+					{
+						Position& p = registry.positions.get(e);
+
+						if (vec2((int)p.position.x / GRID_CELL_WIDTH_PX, (int)p.position.y / GRID_CELL_HEIGHT_PX) == vec2((tile_x), (tile_y)))
+						{
+							//std::cout << "removing" << std::endl;
 							registry.remove_all_components_of(e);
 						}
 					}
