@@ -44,9 +44,13 @@ public:
 	// colliders
 	ComponentContainer<AABBCollider> aabbColliders;
 	ComponentContainer<PlayerOctagonCollider> octColliders;
+	// ai
 	ComponentContainer<Cart> carts;
 	ComponentContainer<AiState> aiStates;
+	// tutorial
 	ComponentContainer<TextImage> textImages;
+	// vents
+	ComponentContainer<VentTiles> vents;
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
@@ -85,6 +89,7 @@ public:
 		registry_list.push_back(&aiStates);
 		registry_list.push_back(&textImages);
 		registry_list.push_back(&octColliders);
+		registry_list.push_back(&vents);
 	}
 
 	void clear_all_components() {
@@ -109,10 +114,6 @@ public:
 	void remove_all_components_of(Entity e) {
 		for (ContainerInterface* reg : registry_list)
 			reg->remove(e);
-	}
-
-	void SortParticles() {
-		std::sort(&particles.components[0], &particles.components[MaxParticles]);
 	}
 };
 
