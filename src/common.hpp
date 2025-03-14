@@ -81,7 +81,8 @@ const float JUMP_STRENGTH = -400.0f * WINDOW_SCALE_PX;
 const float AI_ENTITY_SPEED = 60.f;
 
 // particles
-constexpr int MaxParticles = 1000;
+constexpr int MaxParticles = 4000;
+constexpr float VentSpawnTime = 25.0f;
 
 // platform
 const float PLATFORM_CYCLE_TIME_SECONDS = 2.5f;

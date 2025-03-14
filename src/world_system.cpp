@@ -848,7 +848,15 @@ bool WorldSystem::load_level(const std::string& filename) {
 	for (auto& textImages : registry.textImages.entities) {
 		registry.remove_all_components_of(textImages);
 	}
-
+	for (auto& vent : registry.vents.entities) {
+		registry.remove_all_components_of(vent);
+	}
+	for (auto& ventParticle : registry.ventParticles.entities) {
+		registry.remove_all_components_of(ventParticle);
+	}
+	for (auto& particle : registry.particles.entities) {
+		registry.remove_all_components_of(particle);
+	}
 	registry.screenStates.components[0].screenTexture = (SCREEN_TEXTURE_ASSET_ID) std::min(currMap * 2, screen_texture_count);
 
 	std::cout << "Loading level file: " << filename << std::endl;
@@ -1301,6 +1309,22 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 							registry.remove_all_components_of(e);
 							return;
 						}
+					}
+				}
+
+				auto& vents = registry.vents;
+
+				for (uint i = 0; i < vents.components.size(); i++)
+				{
+					VentTiles& v = vents.components[i];
+
+					if (vec2((int)v.VentBottom.x / GRID_CELL_WIDTH_PX, (int)v.VentBottom.y / GRID_CELL_HEIGHT_PX) == vec2((tile_x), (tile_y)))
+					{
+						Entity& e = vents.entities[i];
+
+						//std::cout << "removing" << std::endl;
+						registry.remove_all_components_of(e);
+						return;
 					}
 				}
 			}

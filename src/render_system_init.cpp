@@ -57,9 +57,10 @@ bool RenderSystem::init(GLFWwindow* window_arg)
 	initializeGlEffects();
 	initializeGlGeometryBuffers();
 
-	particle_position_size_data = new GLfloat[MaxParticles * 4];
-	particle_color_data = new GLfloat[MaxParticles * 4];
-
+	walking_particle_position_size_data = new GLfloat[MaxParticles * 4];
+	walking_particle_color_data = new GLfloat[MaxParticles * 4];
+	vent_particle_position_size_data = new GLfloat[MaxParticles * 4];
+	vent_particle_color_data = new GLfloat[MaxParticles * 4];
 	return true;
 }
 

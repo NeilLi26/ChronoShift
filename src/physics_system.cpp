@@ -182,12 +182,13 @@ void PhysicsSystem::step(float elapsed_ms)
 		}
 	}
 
+	// checking for vent physics
 	if (!registry.GlobalWorldCheck.components[0].InFuture)
 	{
 		for (uint i = 0; i < vents_registry.size(); i++)
 		{
 			VentTiles& vt = vents_registry.components[i];
-			vt.blockedPosY = (vt.VentHeight + 0.5f) * GRID_CELL_HEIGHT_PX;
+			bool blocked = false;
 
 			for (uint j = 0; j < movement_registry.size(); j++)
 			{
@@ -196,8 +197,8 @@ void PhysicsSystem::step(float elapsed_ms)
 				AABBCollider& collider = aabb_collision_registry.get(entity);
 				vec2& calculatedPosition = position.position + collider.positionOffset;
 
-				if (std::abs(calculatedPosition.x - vt.VentBottom.x) < (std::abs(collider.scale.x) + GRID_CELL_WIDTH_PX) * 0.5f
-					&& calculatedPosition.y < vt.VentBottom.y + 0.5f * GRID_CELL_HEIGHT_PX && calculatedPosition.y > vt.VentBottom.y - vt.blockedPosY - 0.5f * GRID_CELL_HEIGHT_PX)
+				if (std::abs(calculatedPosition.x - vt.VentBottom.x) < GRID_CELL_WIDTH_PX * 0.5f
+					&& calculatedPosition.y < vt.VentBottom.y + 0.5f * GRID_CELL_HEIGHT_PX && calculatedPosition.y > vt.blockedPosY - 0.5f * GRID_CELL_HEIGHT_PX)
 				{
 					if (registry.players.has(entity))
 					{
@@ -215,10 +216,21 @@ void PhysicsSystem::step(float elapsed_ms)
 							//std::cout << "rising at max speed: " << move.velocity.y << std::endl;
 						}
 					}
+					else
+					{
+						blocked = true;
+						vt.blockedPosY = std::max(vt.blockedPosY, calculatedPosition.y);
+					}
 				}
-
+			}
+			// if the player gets blocked
+			if (!blocked)
+			{
+				vt.blockedPosY = vt.VentBottom.y - (vt.VentHeight + 0.5f) * GRID_CELL_HEIGHT_PX;
 			}
 		}
+
+		
 	}
 
 	// check for collisions between all moving entities

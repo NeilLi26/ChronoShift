@@ -51,6 +51,7 @@ public:
 	ComponentContainer<TextImage> textImages;
 	// vents
 	ComponentContainer<VentTiles> vents;
+	ComponentContainer<VentParticle> ventParticles;
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
@@ -90,6 +91,7 @@ public:
 		registry_list.push_back(&textImages);
 		registry_list.push_back(&octColliders);
 		registry_list.push_back(&vents);
+		registry_list.push_back(&ventParticles);
 	}
 
 	void clear_all_components() {

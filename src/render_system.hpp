@@ -114,8 +114,11 @@ public:
 
 	Entity get_screen_state_entity() { return screen_state_entity; }
 
-	static inline GLfloat* particle_position_size_data;
-	static inline GLfloat* particle_color_data;
+	static inline GLfloat* walking_particle_position_size_data;
+	static inline GLfloat* walking_particle_color_data;
+
+	static inline GLfloat* vent_particle_position_size_data;
+	static inline GLfloat* vent_particle_color_data;
 
 	// setting development mode
 	const bool bDebugging = true;
