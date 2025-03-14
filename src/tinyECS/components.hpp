@@ -362,9 +362,18 @@ struct VentTiles {
 	vec2 VentBottom;
 	int VentHeight;
 	float blockedPosY;
+	float CurrSpawnTime = 0.0f;
 };
 
 struct VentParticle
 {
+	glm::vec3 pos, velocity;
+	float r, g, b = 0.0f; // Color
+	float a = 1.0f;
+	float size, angle, weight;
+
+	float startScale;
+	float endScale;
+
 	VentTiles* vent;
 };

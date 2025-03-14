@@ -338,20 +338,45 @@ void RenderSystem::drawParticles(const mat3& projection)
 	GEOMETRY_BUFFER_ID particle_pos_size_id = GEOMETRY_BUFFER_ID::PARTICLE_POS_SIZE;
 	GEOMETRY_BUFFER_ID particle_color_id = GEOMETRY_BUFFER_ID::PARTICLE_COLOR;
 
-	int ParticlesCount = registry.particles.size();
 
-	// Buffer sub data
-	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)particle_pos_size_id]);
-	glBufferData(GL_ARRAY_BUFFER, MaxParticles * 4 * sizeof(GLfloat), particle_position_size_data, GL_STREAM_DRAW); // Buffer orphaning, a common way to improve streaming perf. See above link for details.
-	glBufferSubData(GL_ARRAY_BUFFER, 0, ParticlesCount * 4 * sizeof(GLfloat), particle_position_size_data);
-	glBindBuffer(GL_ARRAY_BUFFER, 0);
-	gl_has_errors();
+	bool bIsInFut = registry.GlobalWorldCheck.components[0].InFuture;
 
-	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)particle_color_id]);
-	glBufferData(GL_ARRAY_BUFFER, MaxParticles * 4 * sizeof(GLfloat), particle_color_data, GL_STREAM_DRAW); // Buffer orphaning, a common way to improve streaming perf. See above link for details.
-	glBufferSubData(GL_ARRAY_BUFFER, 0, ParticlesCount * 4 * sizeof(GLfloat), particle_color_data);
-	glBindBuffer(GL_ARRAY_BUFFER, 0);
-	gl_has_errors();
+	int ParticlesCount = 0;
+	if (bIsInFut)
+	{
+		ParticlesCount = registry.particles.size();
+
+		// Buffer sub data
+		glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)particle_pos_size_id]);
+		glBufferData(GL_ARRAY_BUFFER, MaxParticles * 4 * sizeof(GLfloat), walking_particle_position_size_data, GL_STREAM_DRAW); // Buffer orphaning, a common way to improve streaming perf. See above link for details.
+		glBufferSubData(GL_ARRAY_BUFFER, 0, ParticlesCount * 4 * sizeof(GLfloat), walking_particle_position_size_data);
+		glBindBuffer(GL_ARRAY_BUFFER, 0);
+		gl_has_errors();
+
+		glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)particle_color_id]);
+		glBufferData(GL_ARRAY_BUFFER, MaxParticles * 4 * sizeof(GLfloat), walking_particle_color_data, GL_STREAM_DRAW); // Buffer orphaning, a common way to improve streaming perf. See above link for details.
+		glBufferSubData(GL_ARRAY_BUFFER, 0, ParticlesCount * 4 * sizeof(GLfloat), walking_particle_color_data);
+		glBindBuffer(GL_ARRAY_BUFFER, 0);
+		gl_has_errors();
+	}
+	else
+	{
+		ParticlesCount = registry.ventParticles.size();
+
+		// Buffer sub data
+		glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)particle_pos_size_id]);
+		glBufferData(GL_ARRAY_BUFFER, MaxParticles * 4 * sizeof(GLfloat), vent_particle_position_size_data, GL_STREAM_DRAW); // Buffer orphaning, a common way to improve streaming perf. See above link for details.
+		glBufferSubData(GL_ARRAY_BUFFER, 0, ParticlesCount * 4 * sizeof(GLfloat), vent_particle_position_size_data);
+		glBindBuffer(GL_ARRAY_BUFFER, 0);
+		gl_has_errors();
+
+		glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(uint)particle_color_id]);
+		glBufferData(GL_ARRAY_BUFFER, MaxParticles * 4 * sizeof(GLfloat), vent_particle_color_data, GL_STREAM_DRAW); // Buffer orphaning, a common way to improve streaming perf. See above link for details.
+		glBufferSubData(GL_ARRAY_BUFFER, 0, ParticlesCount * 4 * sizeof(GLfloat), vent_particle_color_data);
+		glBindBuffer(GL_ARRAY_BUFFER, 0);
+		gl_has_errors();
+	}
+	
 
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -634,10 +659,7 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 	ComponentContainer<RenderRequest>& ParticleRenders = registry.ParticleRenderRequests;
 
 	// draw particles
-	if (CurrentlyInFuture)
-	{
-		drawParticles(projection_2D);
-	}
+	drawParticles(projection_2D);
 	
 	screen.vignetteCenter = projection_2D * screen.vignetteCenter;
 

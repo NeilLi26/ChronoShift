@@ -125,7 +125,7 @@ Entity CreateVent(vec2 position, uint Height)
 	VentTiles& vt = registry.vents.emplace(entity);
 	vt.VentBottom = position;
 	vt.VentHeight = Height;
-	vt.blockedPosY = (Height + 0.5f) * GRID_CELL_HEIGHT_PX;
+	vt.blockedPosY = position.y - (Height + 0.5f) * GRID_CELL_HEIGHT_PX;
 
 	return entity;
 }
@@ -222,6 +222,30 @@ Particle& createParticle(vec2 position, vec2 velocity, float minY, vec3 inColor,
 	p.b = inColor.b;
 	p.a = 1.0f;
 	registry.FutureWorldElements.emplace(entity);
+
+	return p;
+}
+
+VentParticle& createVentParticle(vec2 position, vec3 inColor, float startScale, float endScale, VentTiles& vent)
+{
+	auto entity = Entity();
+
+	VentParticle& p = registry.ventParticles.emplace(entity);
+	p.vent = &vent;
+	p.startScale = startScale;
+	p.endScale = endScale;
+
+	// velocity and position setting
+	p.pos = vec3(position, -20.0f);
+	p.velocity = vec3(0.0f, JUMP_STRENGTH, 0.0f);
+	p.size = PARTICLE_WIDTH * startScale;
+
+	// color setting
+	p.r = inColor.r;
+	p.g = inColor.g;
+	p.b = inColor.b * 1.2f;
+	p.a = 0.7f;
+	registry.PastWorldElements.emplace(entity);
 
 	return p;
 }
