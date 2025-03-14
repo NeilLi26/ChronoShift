@@ -142,9 +142,13 @@ void handleGravity(float step_seconds) {
 		if (!coll.bot)
 		{
 			if (registry.movements.has(gravityEntity)) {
-				Movement& movement = registry.movements.get(gravityEntity);
+				Position& p = registry.positions.get(gravityEntity);
+				if (p.position.x >= 0.0f && p.position.x <= WINDOW_WIDTH_PX)
+				{
+					Movement& movement = registry.movements.get(gravityEntity);
 
-				movement.velocity.y += GRAVITY * step_seconds;
+					movement.velocity.y += GRAVITY * step_seconds;
+				}
 				//std::cout << "falling at speed: " << movement.velocity.y << std::endl;
 			}
 		}

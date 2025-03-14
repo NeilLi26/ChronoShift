@@ -506,10 +506,7 @@ void RenderSystem::drawToScreen()
 
 	unsigned int VignetteEnabledLoc = glGetUniformLocation(vignette_program, "enableVignette");
 	glUniform1f(VignetteEnabledLoc, registry.lightUps.components[0].LightupAmount);
-	gl_has_errors();
-
-	float VignetteScaleLoc = glGetUniformLocation(vignette_program, "vignette_scale");
-	glUniform1f(VignetteScaleLoc, screen.vignetteScale);
+	//glUniform1f(VignetteEnabledLoc, 0.0f);
 	gl_has_errors();
 
 	unsigned int StuckInWallLoc = glGetUniformLocation(vignette_program, "StuckInWall");
