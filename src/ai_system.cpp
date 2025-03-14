@@ -39,6 +39,26 @@ bool isInRange(Entity& aiEntity, vec2& playerPosition, AiState& aiComponent) {
 			&& (aiTileY == playerTileY));
 }
 
+// find the first solid tile in the future that is underneath the ai
+int findFirstSolidTile(vec2 aiPosition, Entity& currAiEntity) {
+	int tileNum = NUM_GRIDS_VERTICAL;
+	int aiTileX = (int)(aiPosition.x / GRID_CELL_WIDTH_PX);
+	int aiTileY = (int)(aiPosition.y / GRID_CELL_HEIGHT_PX);
+	for (auto& entity : registry.aabbColliders.entities) {
+		auto& currPosition = registry.positions.get(entity).position;
+		int currTileX = (int)(currPosition.x / GRID_CELL_WIDTH_PX);
+		int currTileY = (int)(currPosition.y / GRID_CELL_HEIGHT_PX);
+		// search all tiles in the same column that are not the current ai or the player
+		if (registry.FutureWorldElements.has(entity) && entity != currAiEntity && registry.players.entities[0] && aiTileX == currTileX) {
+			if (currTileY > aiTileY && currTileY < tileNum) {
+				tileNum = currTileY;
+			}
+		}
+	}
+	return tileNum;
+
+}
+
 void AISystem::step(float elapsed_ms)
 {
 	(void)elapsed_ms; // placeholder to silence unused warning until implemented
@@ -57,17 +77,10 @@ void AISystem::step(float elapsed_ms)
 		// if in future, put cart at last seen location
 		if (CurrentlyInFuture) {
 			if (!aiComponent.restoredFuture) {
-				// if ai entity wasn't moved in past, restore the future y value 
-				// when ai entity has fallen in future, it shouldn't fall again if it hadn't moved in the past
-				if (aiComponent.pastPosition.x == aiComponent.futurePosition.x) {
-					aiEntityPosition.position.y = aiComponent.futurePosition.y;
-				} else {
-					aiEntityPosition.position.y = aiComponent.pastPosition.y;
-				}
+				int tileNum = findFirstSolidTile(aiEntityPosition.position, ai);
+				aiEntityPosition.position.y = (tileNum - 0.5) * GRID_CELL_HEIGHT_PX;
 				aiComponent.restoredFuture = true;
-				aiComponent.futurePosition.x = aiComponent.pastPosition.x;
 			}
-			aiComponent.futurePosition.y = aiEntityPosition.position.y;
 			aiEntityMovement.velocity.x = 0;
 			aiComponent.restoredPast = false;
 			continue;

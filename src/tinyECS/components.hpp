@@ -328,7 +328,7 @@ struct AiState {
 	// detect approx. 2 block away
 	int detectionRange = 2;
 	bool restoredPast = true;
-	bool restoredFuture = true;
+	bool restoredFuture = false;
 	vec2 pastPosition;
 	vec2 pastVelocity;
 	vec2 futurePosition;
