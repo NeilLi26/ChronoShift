@@ -451,13 +451,14 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 			SoundSystem::getInstance().stopSoundEffect("level_transition");
 
-			PlayerPosition.position = NextLocation - vec2(0, Player_BB_HEIGHT * 0.5f);
+			PlayerPosition.position = NextLocation - vec2(0, Player_BB_HEIGHT * 0.5f) + vec2(0.0f, 3.0f);
+			std::cout << "entering new world at speed: " << PlayerMovement.velocity.y << std::endl;
 			currMap = NextMap;
 			world_level_filename = "level" + std::to_string(currMap) + ".txt";
 			load_level(world_level_filename);
 			
 			screen.vignetteScale = 1.0f;
-			screen.vignetteCenter = vec3(PlayerPosition.position.x + (Player_BB_HEIGHT * 0.5f), PlayerPosition.position.y + (Player_BB_HEIGHT * 0.5f), 1.0f);
+			screen.vignetteCenter = vec3(PlayerPosition.position.x + (Player_BB_HEIGHT * 0.5f), PlayerPosition.position.y + (Player_BB_HEIGHT * 0.5f) + 3.0f * WINDOW_SCALE_PX, 1.0f);
 		}
 	}
 	else if (screen.vignetteScale >= -2.5f)
@@ -554,15 +555,13 @@ void WorldSystem::restart_game() {
 	// creating tile map
 	//load_map(currMap, NextLocation);
 
-	registry.positions.get(registry.players.entities[0]).position = NextLocation - vec2(0, Player_BB_HEIGHT * 0.5f);
+	registry.positions.get(registry.players.entities[0]).position = NextLocation - vec2(0, Player_BB_HEIGHT * 0.5f - 3.0f * WINDOW_SCALE_PX);
+	registry.collisionStates.get(registry.players.entities[0]).bot = true;
 	world_level_filename = "level" + std::to_string(currMap) + ".txt";
 	load_level(world_level_filename);
 
 	registry.screenStates.components[0].vignetteScale = 0.0f;
-
-	// todo remove
-	//registry.movements.get(registry.players.entities[0]).velocity.y = 0;
-
+	//registry.movements.get(registry.players.entities[0]).velocity.y = 0.0f;
 }
 
 // Compute collisions between entities
@@ -620,10 +619,11 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 			{
 				bShouldMoveUp = true;
 			}
+			//std::cout << "fell on ground at speed: " << movement.velocity.y << std::endl;
 			// falling
-			if (movement.velocity.y > GRAVITY * step_seconds && collisionState.bot == false)
+			if (movement.velocity.y > GRAVITY * 0.1f && collisionState.bot == false)
 			{
-				//std::cout << "fallen" << std::endl;
+				std::cout << "fallen" << std::endl;
 				if (registry.players.has(other))
 				{
 					registry.players.components[0].prevFallingVelocity = movement.velocity.y;
