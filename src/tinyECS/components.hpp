@@ -171,7 +171,8 @@ enum class TEXTURE_ASSET_ID {
 	ShiftInstructionsFut = ShiftInstructionsPast + 1,
 	JumpInstructionsPast = ShiftInstructionsFut + 1,
 	JumpInstructionsFut = JumpInstructionsPast + 1,
-	TEXTURE_COUNT = JumpInstructionsFut + 1
+	SphereNormal = JumpInstructionsFut + 1,
+	TEXTURE_COUNT = SphereNormal + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 

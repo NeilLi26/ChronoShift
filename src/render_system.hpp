@@ -46,6 +46,7 @@ class RenderSystem {
 		textures_path("text/shiftInstructionsFut.png"),
 		textures_path("text/jumpInstructionsPast.png"),
 		textures_path("text/jumpInstructionsFut.png"),
+		textures_path("player/sphereNormalMap.png")
 	};
 
 	// Make sure these paths remain in sync with the associated enumerators (see TEXTURE_ASSET_ID).
