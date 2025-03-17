@@ -349,3 +349,32 @@ Entity CreateTextImage(vec2 position, vec2 scale, TEXTURE_ASSET_ID texture_asset
 
 	return entity;
 }
+
+Entity CreateLevelSelectButton(vec2 position, int levelNum) {
+	auto entity = Entity();
+	LevelSelectButton& button = registry.levelSelectButtons.emplace(entity);
+	button.position = position;
+	button.levelNum = levelNum;
+
+	vec3& color = registry.colors.emplace(entity);
+	color = vec3(0.82f, 0.973f, 0.988f);
+	button.originalColor = color;
+	button.hoverColor = vec3(0.593f, 0.23f, 0.01f);
+
+
+	auto& transform = registry.positions.emplace(entity);
+	transform.angle = 0.f;
+	transform.position = position;
+	transform.scale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX });
+
+	registry.LevelButtonRenderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::TEXTURE_COUNT,
+			EFFECT_ASSET_ID::EGG,
+			GEOMETRY_BUFFER_ID::DEBUG_LINE
+		}
+	);
+
+	return entity;
+}

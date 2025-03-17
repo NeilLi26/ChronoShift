@@ -304,8 +304,9 @@ struct CollisionState {
 enum class GAME_SCREEN_ID {
 	PLAYING = 0,
 	TILE_SELECTOR = PLAYING + 1,
+	LEVEL_SELECTOR = TILE_SELECTOR + 1,
 
-	GAME_SCREEN_COUNT = TILE_SELECTOR + 1
+	GAME_SCREEN_COUNT = LEVEL_SELECTOR + 1
 };
 
 struct Selectable {
@@ -376,4 +377,11 @@ struct VentParticle
 	float endScale;
 
 	VentTiles* vent;
+};
+
+struct LevelSelectButton {
+	vec2 position;
+	int levelNum;
+	vec3 originalColor;
+	vec3 hoverColor;
 };

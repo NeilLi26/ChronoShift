@@ -136,6 +136,8 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	// start playing background music indefinitely
 	std::cout << "Starting music..." << std::endl;
 	SoundSystem::getInstance().playMusic("background_music");
+	createLevelSelectorScreen();
+
 }
 
 // Update our game world
@@ -562,6 +564,13 @@ void WorldSystem::restart_game() {
 
 	registry.screenStates.components[0].vignetteScale = 0.0f;
 	//registry.movements.get(registry.players.entities[0]).velocity.y = 0.0f;
+}
+
+void WorldSystem::createLevelSelectorScreen() {
+	CreateLevelSelectButton(vec2(100.0f, 100.0f), 0);
+	CreateLevelSelectButton(vec2(200.0f, 100.0f), 1);
+	CreateLevelSelectButton(vec2(300.0f, 100.0f), 2);
+	CreateLevelSelectButton(vec2(400.0f, 100.0f), 3);
 }
 
 // Compute collisions between entities
@@ -1027,6 +1036,14 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	}
 
+	if (key == GLFW_KEY_U && action == GLFW_PRESS) {
+		if (game_screen == GAME_SCREEN_ID::PLAYING) {
+			game_screen = GAME_SCREEN_ID::LEVEL_SELECTOR;
+		} else if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
+			game_screen = GAME_SCREEN_ID::PLAYING;
+		}
+	}
+
 	if (renderer->bDebugging)
 	{
 		// A2: P - switch to playing mode
@@ -1172,11 +1189,46 @@ void WorldSystem::handleInputBuffer() {
 	}
 }
 
+void WorldSystem::handleLevelButtons(int action) {
+	if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
+		for (auto& button : registry.levelSelectButtons.entities) {
+			auto& buttonComponent = registry.levelSelectButtons.get(button);
+			auto& transform = registry.positions.get(button);
+			auto& color = registry.colors.get(button);
+			float sizeX = transform.scale.x / 2;
+			float sizeY = transform.scale.y / 2;
+
+			if ((transform.position.x - sizeX <= mouse_pos_x)
+				&& (mouse_pos_x <= transform.position.x + sizeX)
+				&& (transform.position.y - sizeY <= mouse_pos_y)
+				&& (mouse_pos_y <= transform.position.y + sizeY)) {
+				color = buttonComponent.hoverColor;
+				if (action == GLFW_PRESS) {
+					std::cout << "pressed button" << std::endl;
+					std::string levelFile = "level" + std::to_string(buttonComponent.levelNum) + ".txt";
+					load_level(levelFile);
+					game_screen = GAME_SCREEN_ID::PLAYING;
+				}
+				/*
+				if (action == GLFW_RELEASE) {
+					color = vec3(1.0f, 1.0f, 1.0f);
+					std::cout << "released button" << std::endl;
+				}*/
+
+			} else {
+				color = buttonComponent.originalColor;
+			}
+		}
+	}
+}
+
 void WorldSystem::on_mouse_move(vec2 mouse_position) {
 
 	// record the current mouse position
 	mouse_pos_x = mouse_position.x;
 	mouse_pos_y = mouse_position.y;
+
+	handleLevelButtons(0);
 }
 
 void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
@@ -1196,6 +1248,30 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 		if (button == GLFW_MOUSE_BUTTON_LEFT) {
 
 			// TODO: calculate the tile location based on the mouse location
+
+			// TODO M3: handle button mouse click
+			handleLevelButtons(action);
+			/*if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
+				for (auto& button : registry.levelSelectButtons.entities) {
+					auto& buttonComponent = registry.levelSelectButtons.get(button);
+					auto& transform = registry.positions.get(button);
+					auto& color = registry.colors.get(button);
+
+					if ((transform.position.x - transform.scale.x <= mouse_pos_x)
+						&& (mouse_pos_x <= transform.position.x + transform.scale.x)
+						&& (transform.position.y - transform.scale.y <= mouse_pos_y)
+						&& (mouse_pos_y <= transform.position.y + transform.scale.y)) {
+						if (action == GLFW_PRESS) {
+							color = vec3(0.0f, 0.0f, 0.0f);
+							std::cout << "pressed button" << std::endl;
+						}
+						else {
+							color = vec3(1.0f, 1.0f, 1.0f);
+						}
+
+					}
+				}
+			}*/
 
 			if (!renderer->bDebugging)
 				return;
