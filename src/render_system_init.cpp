@@ -223,8 +223,8 @@ void RenderSystem::initializeGlGeometryBuffers()
 	std::vector<uint16_t> line_indices;
 
 	constexpr float depth = 0.5f;
-	 constexpr vec3 red = { 0.8, 0.1, 0.1 };
-	//constexpr vec3 red = { 1.0, 1.0, 1.0 };
+	 //constexpr vec3 red = { 0.8, 0.1, 0.1 };
+	constexpr vec3 red = { 1.0, 1.0, 1.0 };
 
 	// Corner points
 	line_vertices = {
