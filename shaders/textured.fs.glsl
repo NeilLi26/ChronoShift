@@ -9,11 +9,11 @@ uniform sampler2D normal0;
 uniform vec3 fcolor;
 uniform float frameOffset;
 uniform int currFrame;
-uniform bool usingNormal;
+uniform bool usingNormal = false;
 uniform float flippedNormal;
 
 const float ambientLighting = 0.4f;
-const vec3 cameraPos = vec3(0.0f, 0.0f, 2.0f);
+const vec3 cameraPos = vec3(0.0f, 0.0f, 2.50f);
 const float WidthToHeightRatioSquared = (840.0f/600.0f) * (840.0f/600.0f);
 //const vec4 LightColor = vec4(1.0f, 0.0f, 0.0f, 1.0f);
 //const vec4 LightColor = vec4(1.0f);
@@ -26,7 +26,7 @@ vec3 CalculateNormalIntensity()
 {
 //	vec3 normal = normalize(texture(normal0, texcoord).xyz * 2.0f - 1.0f);
 	vec3 normal = normalize(texture(normal0, vec2(texcoord.x * 2.0f - 0.5f, texcoord.y * 2.0f - 1.0f)).xyz * 2.0f - 1.0f);
-	normal.x *= flippedNormal;
+	normal.x *= flippedNormal * Resolution.x / Resolution.y;
 	// light data
 	vec3 lightPos = vec3(0.5f, 0.2f, 0.5f);
 	vec3 lightVec = vec3(lightPos.xy - (gl_FragCoord.xy / Resolution.xy), lightPos.z);

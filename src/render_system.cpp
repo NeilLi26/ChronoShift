@@ -145,6 +145,10 @@ void RenderSystem::drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_I
 	int Currframe = 0;
 	float frameOffset = 1.0f;
 
+	unsigned int StuckInWallLoc = glGetUniformLocation(program, "usingNormal");
+	glUniform1i(StuckInWallLoc, false);
+	gl_has_errors();
+
 	GLuint frameOffset_loc = glGetUniformLocation(program, "frameOffset");
 	glUniform1f(frameOffset_loc, frameOffset);
 	gl_has_errors();
