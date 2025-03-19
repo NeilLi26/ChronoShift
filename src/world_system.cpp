@@ -509,10 +509,18 @@ void WorldSystem::restart_game() {
 	inputBuffer.clear();
 	currFrame = 0;
 
+	// remove everything except the level select buttons
+	for (int i = (int)registry.positions.components.size() - 1; i >= 0; --i) {
+		if (!registry.levelSelectButtons.has(registry.positions.entities[i])) {
+				registry.remove_all_components_of(registry.positions.entities[i]);
+		}
+	}
+
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
-	while (registry.positions.entities.size() > 0)
-		registry.remove_all_components_of(registry.positions.entities.back());
+	//while (registry.positions.entities.size() > 0)
+	//	registry.remove_all_components_of(registry.positions.entities.back());
+
 
 	// debugging for memory/component leaks
 	registry.list_all_components();
@@ -566,11 +574,37 @@ void WorldSystem::restart_game() {
 	//registry.movements.get(registry.players.entities[0]).velocity.y = 0.0f;
 }
 
+vec2 convertFromTilePos(ivec2 tilePos) {
+	return vec2(tilePos.x * GRID_CELL_WIDTH_PX + Player_BB_WIDTH * 0.5f, tilePos.y * GRID_CELL_HEIGHT_PX + Player_BB_HEIGHT * 0.5f);
+}
+
 void WorldSystem::createLevelSelectorScreen() {
-	CreateLevelSelectButton(vec2(100.0f, 100.0f), 0);
-	CreateLevelSelectButton(vec2(200.0f, 100.0f), 1);
-	CreateLevelSelectButton(vec2(300.0f, 100.0f), 2);
-	CreateLevelSelectButton(vec2(400.0f, 100.0f), 3);
+	float xPosColumn1 = WINDOW_WIDTH_PX / 2 - 2 * (GRID_CELL_WIDTH_PX + 10.0f);
+	float xPosColumn2 = WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX - 10.0f;
+	float xPosColumn3 = WINDOW_WIDTH_PX / 2;
+	float xPosColumn4 = WINDOW_WIDTH_PX / 2 + GRID_CELL_WIDTH_PX + 10.0f;
+	float xPosColumn5 = WINDOW_WIDTH_PX / 2 + 2 * (GRID_CELL_WIDTH_PX + 10.0f);
+
+	float yPosCluster1 = WINDOW_HEIGHT_PX / 2 - 1 * GRID_CELL_HEIGHT_PX - 10.0f;
+	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster1), 0, convertFromTilePos(ivec2(6, 7)));
+	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster1), 1, convertFromTilePos(ivec2(0, 7)));
+	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster1), 2, convertFromTilePos(ivec2(0, 7)));
+	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster1), 3, convertFromTilePos(ivec2(0, 3)));
+	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster1), 4, convertFromTilePos(ivec2(0, 8)));
+
+	float yPosCluster2 = WINDOW_HEIGHT_PX / 2;
+	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster2), 5, convertFromTilePos(ivec2(13, 8)));
+	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster2), 6, convertFromTilePos(ivec2(0, 8)));
+	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster2), 7, convertFromTilePos(ivec2(0, 8)));
+	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster2), 8, convertFromTilePos(ivec2(12, 8)));
+	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster2), 9, convertFromTilePos(ivec2(0, 8)));
+
+	float yPosCluster3 = WINDOW_HEIGHT_PX / 2 + 1 * GRID_CELL_HEIGHT_PX + 10.0f;
+	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster3), 10, convertFromTilePos(ivec2(13, 8)));
+	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster3), 11, convertFromTilePos(ivec2(0, 3)));
+	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster3), 12, convertFromTilePos(ivec2(1, 8)));
+	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster3), 13, convertFromTilePos(ivec2(12, 8)));
+	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster3), 14, convertFromTilePos(ivec2(13, 8)));
 }
 
 // Compute collisions between entities
@@ -1206,7 +1240,14 @@ void WorldSystem::handleLevelButtons(int action) {
 				if (action == GLFW_PRESS) {
 					std::cout << "pressed button" << std::endl;
 					std::string levelFile = "level" + std::to_string(buttonComponent.levelNum) + ".txt";
+					std::cout << "level file: " << levelFile << std::endl;
+					currMap = buttonComponent.levelNum;
 					load_level(levelFile);
+					registry.GlobalWorldCheck.components[0].InFuture = false;
+					auto& player = registry.players.entities[0];
+					auto& playerTransform = registry.positions.get(player);
+					playerTransform.position = buttonComponent.playerStartPos;
+					//restart_game();
 					game_screen = GAME_SCREEN_ID::PLAYING;
 				}
 				/*

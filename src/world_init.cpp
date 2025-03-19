@@ -350,11 +350,12 @@ Entity CreateTextImage(vec2 position, vec2 scale, TEXTURE_ASSET_ID texture_asset
 	return entity;
 }
 
-Entity CreateLevelSelectButton(vec2 position, int levelNum) {
+Entity CreateLevelSelectButton(vec2 position, int levelNum, vec2 playerStartPos) {
 	auto entity = Entity();
 	LevelSelectButton& button = registry.levelSelectButtons.emplace(entity);
 	button.position = position;
 	button.levelNum = levelNum;
+	button.playerStartPos = playerStartPos;
 
 	vec3& color = registry.colors.emplace(entity);
 	color = vec3(0.82f, 0.973f, 0.988f);

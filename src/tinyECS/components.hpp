@@ -384,4 +384,5 @@ struct LevelSelectButton {
 	int levelNum;
 	vec3 originalColor;
 	vec3 hoverColor;
+	vec2 playerStartPos;
 };

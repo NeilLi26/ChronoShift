@@ -561,6 +561,9 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 	
 	// white background
 	glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
+	if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
+		glClearColor((32.0f / 255.0f), (0.0f / 255.0f), (71.0f / 255.0f), 1.0f);
+	}
 
 	glClearDepth(10.f);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
