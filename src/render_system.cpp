@@ -6,9 +6,71 @@
 // internal
 #include "render_system.hpp"
 #include "tinyECS/registry.hpp"
+#include <glm/gtc/type_ptr.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+
+void RenderSystem::renderText(std::string text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans)
+{
+	glBindVertexArray(m_font_VAO);
+
+	// activate the shader program
+	glUseProgram(m_font_shaderProgram);
+
+	// get shader uniforms
+	GLint textColor_location =
+		glGetUniformLocation(m_font_shaderProgram, "textColor");
+	glUniform3f(textColor_location, color.x, color.y, color.z);
+
+	GLint transformLoc =
+		glGetUniformLocation(m_font_shaderProgram, "transform");
+	glUniformMatrix4fv(transformLoc, 1, GL_FALSE, glm::value_ptr(trans));
+
+	glBindVertexArray(m_font_VAO);
+
+	// iterate through all characters
+	std::string::const_iterator c;
+	for (c = text.begin(); c != text.end(); c++)
+	{
+		Character ch = m_ftCharacters[*c];
+
+		float xpos = x + ch.Bearing.x * scale;
+		float ypos = (WINDOW_HEIGHT_PX - y) - (ch.Size.y - ch.Bearing.y) * scale;
+
+		float w = ch.Size.x * scale;
+		float h = ch.Size.y * scale;
+		// update VBO for each character
+		float vertices[6][4] = {
+			{ xpos,     ypos + h,   0.0f, 0.0f },
+			{ xpos,     ypos,       0.0f, 1.0f },
+			{ xpos + w, ypos,       1.0f, 1.0f },
+
+			{ xpos,     ypos + h,   0.0f, 0.0f },
+			{ xpos + w, ypos,       1.0f, 1.0f },
+			{ xpos + w, ypos + h,   1.0f, 0.0f }
+		};
+
+		// render glyph texture over quad
+		glBindTexture(GL_TEXTURE_2D, ch.TextureID);
+		// std::cout << "binding texture: " << ch.character << " = " << ch.TextureID << std::endl;
+
+		// update content of VBO memory
+		glBindBuffer(GL_ARRAY_BUFFER, m_font_VBO);
+		glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
+		glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+		// render quad
+		glDrawArrays(GL_TRIANGLES, 0, 6);
+
+		// now advance cursors for next glyph (note that advance is number of 1/64 pixels)
+		x += (ch.Advance >> 6) * scale; // bitshift by 6 to get value in pixels (2^6 = 64)
+	}
+	glBindVertexArray(0);
+	glBindTexture(GL_TEXTURE_2D, 0);
+}
 
 void RenderSystem::drawGridLine(Entity entity,
 								const mat3& projection) {
+	glBindVertexArray(vao);
 
 	GridLine& gridLine = registry.gridLines.get(entity);
 
@@ -97,6 +159,8 @@ void RenderSystem::drawGridLine(Entity entity,
 
 void RenderSystem::drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_ID screen_texture, bool InFuture)
 {
+	glBindVertexArray(vao);
+
 	// no associated background yet
 	if (screen_texture == SCREEN_TEXTURE_ASSET_ID::LEVEL_TEXTURE_COUNT)
 		return;
@@ -199,6 +263,8 @@ void RenderSystem::drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_I
 void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const Entity& entity,
 									const mat3 &projection)
 {
+	glBindVertexArray(vao);
+
 	Position & pos = registry.positions.get(entity);
 	// Transformation code, see Rendering and Transformation in the template
 	// specification for more info Incrementally updates transformation matrix,
@@ -334,6 +400,8 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 
 void RenderSystem::drawParticles(const mat3& projection)
 {
+	glBindVertexArray(vao);
+
 	GEOMETRY_BUFFER_ID particle_shape_id = GEOMETRY_BUFFER_ID::SPRITE;
 	GEOMETRY_BUFFER_ID particle_pos_size_id = GEOMETRY_BUFFER_ID::PARTICLE_POS_SIZE;
 	GEOMETRY_BUFFER_ID particle_color_id = GEOMETRY_BUFFER_ID::PARTICLE_COLOR;
@@ -460,6 +528,8 @@ void RenderSystem::drawParticles(const mat3& projection)
 // then draw the intermediate texture
 void RenderSystem::drawToScreen()
 {
+	glBindVertexArray(vao);
+
 	// Setting shaders
 	// get the vignette texture, sprite mesh, and program
 	glUseProgram(effects[(GLuint)EFFECT_ASSET_ID::VIGNETTE]);
@@ -672,8 +742,10 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 		// draw particles
 		drawParticles(projection_2D);
 	
-		screen.vignetteCenter = projection_2D * screen.vignetteCenter;
-	}
+	screen.vignetteCenter = projection_2D * screen.vignetteCenter;
+
+	// render text calls should happen here
+	renderText("Text Rendering In", GRID_CELL_WIDTH_PX * 2.0f, GRID_CELL_HEIGHT_PX * 5.0f, 1.0f, vec3(0.0f));
 	// draw framebuffer to screen
 	// adding "vignette" effect when applied
 	drawToScreen();

@@ -6,7 +6,7 @@
 #include "common.hpp"
 #include "tinyECS/components.hpp"
 #include "tinyECS/tiny_ecs.hpp"
-
+#include <map>
 // System responsible for setting up OpenGL and for rendering all the
 // visual entities in the game
 class RenderSystem {
@@ -113,6 +113,7 @@ public:
 	mat3 createProjectionMatrix();
 
 	Entity get_screen_state_entity() { return screen_state_entity; }
+	bool fontInit(const std::string& font_filename, unsigned int font_default_size);
 
 	static inline GLfloat* walking_particle_position_size_data;
 	static inline GLfloat* walking_particle_color_data;
@@ -125,6 +126,7 @@ public:
 
 private:
 	// Internal drawing functions for each entity type
+	void renderText(std::string text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans = glm::mat4(1.0f));
 	void drawGridLine(Entity entity, const mat3& projection);
 	void drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_ID screen_texture, bool InFuture);
 	void drawTexturedMesh(const RenderRequest& render_request, const Entity& entity, const mat3& projection);
@@ -141,7 +143,14 @@ private:
 
 	Entity screen_state_entity;
 	Entity LightUpEntity;
+
+	// font elements
+	std::map<char, Character> m_ftCharacters;
+	GLuint m_font_shaderProgram;
+	GLuint m_font_VAO;
+	GLuint m_font_VBO;
+
+	GLuint vao;
 };
 
-bool loadEffectFromFile(
-	const std::string& vs_path, const std::string& fs_path, GLuint& out_program);
+bool loadEffectFromFile(const std::string& vs_path, const std::string& fs_path, GLuint& out_program);
