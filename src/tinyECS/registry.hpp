@@ -23,6 +23,7 @@ public:
 	ComponentContainer<RenderRequest> ParticleRenderRequests;
 	ComponentContainer<RenderRequest> CartRenderRequests;
 	ComponentContainer<RenderRequest> TextImageRenderRequests;
+	ComponentContainer<RenderRequest> LevelButtonRenderRequests;
 	ComponentContainer<Animation> animations;
 	ComponentContainer<ScreenState> screenStates;
 	ComponentContainer<DebugComponent> debugComponents;
@@ -52,6 +53,7 @@ public:
 	// vents
 	ComponentContainer<VentTiles> vents;
 	ComponentContainer<VentParticle> ventParticles;
+	ComponentContainer<LevelSelectButton> levelSelectButtons;
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
@@ -69,6 +71,7 @@ public:
 		registry_list.push_back(&ParticleRenderRequests);
 		registry_list.push_back(&CartRenderRequests);
 		registry_list.push_back(&TextImageRenderRequests);
+		registry_list.push_back(&LevelButtonRenderRequests);
 		registry_list.push_back(&animations);
 		registry_list.push_back(&screenStates);
 		registry_list.push_back(&debugComponents);
@@ -92,6 +95,7 @@ public:
 		registry_list.push_back(&octColliders);
 		registry_list.push_back(&vents);
 		registry_list.push_back(&ventParticles);
+		registry_list.push_back(&levelSelectButtons);
 	}
 
 	void clear_all_components() {

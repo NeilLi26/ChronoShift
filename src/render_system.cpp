@@ -624,25 +624,28 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 	// First render to the custom framebuffer
 	glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
 	gl_has_errors();
-	
+
 	// clear backbuffer
 	glViewport(0, 0, w, h);
 	glDepthRange(0.00001, 10);
-	
+
 	// white background
 	glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
+	if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
+		glClearColor((32.0f / 255.0f), (0.0f / 255.0f), (71.0f / 255.0f), 1.0f);
+	}
 
 	glClearDepth(10.f);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	glDisable(GL_DEPTH_TEST); // native OpenGL does not work with a depth buffer
-							  // and alpha blending, one would have to sort
-							  // sprites back to front
+	// and alpha blending, one would have to sort
+	// sprites back to front
 	gl_has_errors();
 
 	mat3 projection_2D = createProjectionMatrix();
-	
+
 	bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
 
 	ComponentContainer<RenderRequest>& TileRenders = registry.TileRenderRequests;
@@ -650,88 +653,109 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 	// getting screen
 	ScreenState& screen = registry.screenStates.get(screen_state_entity);
 
-	// drawing background
-	if (screen.screenTexture != SCREEN_TEXTURE_ASSET_ID::LEVEL_TEXTURE_COUNT && !bDebugging)
-	{
-		drawBackground(projection_2D, screen.screenTexture, CurrentlyInFuture);
-
-		if (!CurrentlyInFuture)
+	if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
+		// TODO M3: level select screen
+		renderText("LEVEL SELECT", WINDOW_WIDTH_PX / 10, 200.f, 1.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+		ComponentContainer<RenderRequest>& buttonRenders = registry.LevelButtonRenderRequests;
+		for (int i = 0; i < buttonRenders.size(); i++)
 		{
-			auto& movingPlatforms = registry.movingPlatforms;
-			for (int i = 0; i < movingPlatforms.size(); i++)
-			{
-				Entity& curr = movingPlatforms.entities[i];
-				drawTexturedMesh(TileRenders.get(curr), curr, projection_2D);
+			const Entity& entity = buttonRenders.entities[i];
+			auto& buttonComponent = registry.levelSelectButtons.get(entity);
+			if (registry.positions.has(entity) && !registry.selectables.has(entity)) {
+				drawTexturedMesh(buttonRenders.components[i], entity, projection_2D);
+				float textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 0.20f;
+				float textYPos = buttonComponent.position.y + GRID_CELL_HEIGHT_PX * 0.27f;
+				if (buttonComponent.levelNum >= 10) {
+					textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 0.45f;
+				}
+				renderText(std::to_string(buttonComponent.levelNum), textXPos, textYPos, 0.9f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
 			}
 		}
 	}
-	else
-	{
-		// drawing debug tiles
-		for (int i = 0; i < TileRenders.size(); i++)
+	else {
+		// drawing background
+		if (screen.screenTexture != SCREEN_TEXTURE_ASSET_ID::LEVEL_TEXTURE_COUNT && !bDebugging)
 		{
-			const Entity& entity = TileRenders.entities[i];
+			drawBackground(projection_2D, screen.screenTexture, CurrentlyInFuture);
 
-			if (InCurrentWorld(CurrentlyInFuture, entity))
+			if (!CurrentlyInFuture)
 			{
-				// filter to entities that have a motion component (legacy), but are not selectable
-				// A2: draw map for drawing or playing (expect selectables)
-				if (game_screen == GAME_SCREEN_ID::PLAYING
-					&& registry.positions.has(entity)
-					&& !registry.selectables.has(entity)) {
-					drawTexturedMesh(TileRenders.components[i], entity, projection_2D);
+				auto& movingPlatforms = registry.movingPlatforms;
+				for (int i = 0; i < movingPlatforms.size(); i++)
+				{
+					Entity& curr = movingPlatforms.entities[i];
+					drawTexturedMesh(TileRenders.get(curr), curr, projection_2D);
 				}
 			}
-			else if ((game_screen == GAME_SCREEN_ID::TILE_SELECTOR)
-				&& registry.positions.has(entity)
-				&& registry.selectables.has(entity)) {
-				drawTexturedMesh(TileRenders.components[i], entity, projection_2D);
-			}
-			else if (registry.gridLines.has(entity))
+		}
+		else
+		{
+			// drawing debug tiles
+			for (int i = 0; i < TileRenders.size(); i++)
 			{
-				drawGridLine(entity, projection_2D);
+				const Entity& entity = TileRenders.entities[i];
+
+				if (InCurrentWorld(CurrentlyInFuture, entity))
+				{
+					// filter to entities that have a motion component (legacy), but are not selectable
+					// A2: draw map for drawing or playing (expect selectables)
+					if (game_screen == GAME_SCREEN_ID::PLAYING
+						&& registry.positions.has(entity)
+						&& !registry.selectables.has(entity)) {
+						drawTexturedMesh(TileRenders.components[i], entity, projection_2D);
+					}
+				}
+				else if ((game_screen == GAME_SCREEN_ID::TILE_SELECTOR)
+					&& registry.positions.has(entity)
+					&& registry.selectables.has(entity)) {
+					drawTexturedMesh(TileRenders.components[i], entity, projection_2D);
+				}
+				else if (registry.gridLines.has(entity))
+				{
+					drawGridLine(entity, projection_2D);
+				}
 			}
 		}
-	}
 
-	// carts
-	ComponentContainer<RenderRequest>& CartRenders = registry.CartRenderRequests;
-	for (int i = 0; i < CartRenders.size(); i++)
-	{
-		const Entity& entity = CartRenders.entities[i];
+		// carts
+		ComponentContainer<RenderRequest>& CartRenders = registry.CartRenderRequests;
+		for (int i = 0; i < CartRenders.size(); i++)
+		{
+			const Entity& entity = CartRenders.entities[i];
 
-		// TODO: if current world is future, draw it at future position
-		// else draw it at currentPosition
-		if (registry.positions.has(entity) && !registry.selectables.has(entity)) {
-			drawTexturedMesh(CartRenders.components[i], entity, projection_2D);
+			// TODO: if current world is future, draw it at future position
+			// else draw it at currentPosition
+			if (registry.positions.has(entity) && !registry.selectables.has(entity)) {
+				drawTexturedMesh(CartRenders.components[i], entity, projection_2D);
+			}
 		}
-	}
 
-	// text images
-	ComponentContainer<RenderRequest>& TextImageRenders = registry.TextImageRenderRequests;
-	for (int i = 0; i < TextImageRenders.size(); i++)
-	{
-		const Entity& entity = TextImageRenders.entities[i];
+		// text images
+		ComponentContainer<RenderRequest>& TextImageRenders = registry.TextImageRenderRequests;
+		for (int i = 0; i < TextImageRenders.size(); i++)
+		{
+			const Entity& entity = TextImageRenders.entities[i];
 
-		if (CurrentlyInFuture && registry.FutureWorldElements.has(entity)) {
-			drawTexturedMesh(TextImageRenders.components[i], entity, projection_2D);
+			if (CurrentlyInFuture && registry.FutureWorldElements.has(entity)) {
+				drawTexturedMesh(TextImageRenders.components[i], entity, projection_2D);
+			}
+			else if (!CurrentlyInFuture && registry.PastWorldElements.has(entity)) {
+				drawTexturedMesh(TextImageRenders.components[i], entity, projection_2D);
+			}
 		}
-		else if (!CurrentlyInFuture && registry.PastWorldElements.has(entity)) {
-			drawTexturedMesh(TextImageRenders.components[i], entity, projection_2D);
-		}
+
+		// draw player after all tile textures
+		drawTexturedMesh(registry.PlayerRenderRequests.components[0], registry.PlayerRenderRequests.entities[0], projection_2D);
+		ComponentContainer<RenderRequest>& ParticleRenders = registry.ParticleRenderRequests;
+
+		// draw particles
+		drawParticles(projection_2D);
+
+		screen.vignetteCenter = projection_2D * screen.vignetteCenter;
+
+		// render text calls should happen here
+		renderText("Text Rendering In", GRID_CELL_WIDTH_PX * 2.0f, GRID_CELL_HEIGHT_PX * 5.0f, 1.0f, vec3(0.0f));
 	}
-
-	// draw player after all tile textures
-	drawTexturedMesh(registry.PlayerRenderRequests.components[0], registry.PlayerRenderRequests.entities[0], projection_2D);
-	ComponentContainer<RenderRequest>& ParticleRenders = registry.ParticleRenderRequests;
-
-	// draw particles
-	drawParticles(projection_2D);
-	
-	screen.vignetteCenter = projection_2D * screen.vignetteCenter;
-
-	// render text calls should happen here
-	renderText("Text Rendering In", GRID_CELL_WIDTH_PX * 2.0f, GRID_CELL_HEIGHT_PX * 5.0f, 1.0f, vec3(0.0f));
 	// draw framebuffer to screen
 	// adding "vignette" effect when applied
 	drawToScreen();
