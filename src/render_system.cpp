@@ -624,11 +624,11 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 	// First render to the custom framebuffer
 	glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
 	gl_has_errors();
-	
+
 	// clear backbuffer
 	glViewport(0, 0, w, h);
 	glDepthRange(0.00001, 10);
-	
+
 	// white background
 	glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
 	if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
@@ -640,12 +640,12 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	glDisable(GL_DEPTH_TEST); // native OpenGL does not work with a depth buffer
-							  // and alpha blending, one would have to sort
-							  // sprites back to front
+	// and alpha blending, one would have to sort
+	// sprites back to front
 	gl_has_errors();
 
 	mat3 projection_2D = createProjectionMatrix();
-	
+
 	bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
 
 	ComponentContainer<RenderRequest>& TileRenders = registry.TileRenderRequests;
@@ -655,15 +655,24 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 
 	if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
 		// TODO M3: level select screen
+		renderText("LEVEL SELECT", WINDOW_WIDTH_PX / 10, 200.f, 1.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
 		ComponentContainer<RenderRequest>& buttonRenders = registry.LevelButtonRenderRequests;
 		for (int i = 0; i < buttonRenders.size(); i++)
 		{
 			const Entity& entity = buttonRenders.entities[i];
+			auto& buttonComponent = registry.levelSelectButtons.get(entity);
 			if (registry.positions.has(entity) && !registry.selectables.has(entity)) {
 				drawTexturedMesh(buttonRenders.components[i], entity, projection_2D);
+				float textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 0.20f;
+				float textYPos = buttonComponent.position.y + GRID_CELL_HEIGHT_PX * 0.27f;
+				if (buttonComponent.levelNum >= 10) {
+					textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 0.45f;
+				}
+				renderText(std::to_string(buttonComponent.levelNum), textXPos, textYPos, 0.9f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
 			}
 		}
-	} else {
+	}
+	else {
 		// drawing background
 		if (screen.screenTexture != SCREEN_TEXTURE_ASSET_ID::LEVEL_TEXTURE_COUNT && !bDebugging)
 		{
@@ -741,11 +750,12 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 
 		// draw particles
 		drawParticles(projection_2D);
-	
-	screen.vignetteCenter = projection_2D * screen.vignetteCenter;
 
-	// render text calls should happen here
-	renderText("Text Rendering In", GRID_CELL_WIDTH_PX * 2.0f, GRID_CELL_HEIGHT_PX * 5.0f, 1.0f, vec3(0.0f));
+		screen.vignetteCenter = projection_2D * screen.vignetteCenter;
+
+		// render text calls should happen here
+		renderText("Text Rendering In", GRID_CELL_WIDTH_PX * 2.0f, GRID_CELL_HEIGHT_PX * 5.0f, 1.0f, vec3(0.0f));
+	}
 	// draw framebuffer to screen
 	// adding "vignette" effect when applied
 	drawToScreen();

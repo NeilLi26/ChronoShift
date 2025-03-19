@@ -358,9 +358,9 @@ Entity CreateLevelSelectButton(vec2 position, int levelNum, vec2 playerStartPos)
 	button.playerStartPos = playerStartPos;
 
 	vec3& color = registry.colors.emplace(entity);
-	color = vec3(0.82f, 0.973f, 0.988f);
+	color = vec3((16.f / 255.f), (62.f / 255.f), (122.f / 255.f));
 	button.originalColor = color;
-	button.hoverColor = vec3(0.593f, 0.23f, 0.01f);
+	button.hoverColor = vec3((31.f / 255.f), (90.f / 255.f), (139.f / 255.f));
 
 
 	auto& transform = registry.positions.emplace(entity);

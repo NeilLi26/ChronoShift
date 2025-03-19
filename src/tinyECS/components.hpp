@@ -385,7 +385,7 @@ struct LevelSelectButton {
 	vec3 originalColor;
 	vec3 hoverColor;
 	vec2 playerStartPos;
-}
+};
 
 // font character structure
 struct Character {
