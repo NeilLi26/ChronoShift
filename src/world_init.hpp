@@ -11,7 +11,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 position);
 
 // particles
 Particle& createParticle(vec2 position, vec2 velocity = vec2(0.0, 0.0), float minY = 0.0f, vec3 inColor = vec3(1.0f, 0.0f, 0.0f), float scale = 1.0f);
-VentParticle& createVentParticle(vec2 position, vec3 inColor, float startScale, float endScale, VentTiles& vent);
+VentParticle& createVentParticle(vec2 position, vec3 inColor, float startScale, float endScale, VentTiles& vent, vec2 ventDir);
 
 // grid lines to show tile positions
 Entity createGridLine(vec2 start_pos, vec2 end_pos);
@@ -21,7 +21,7 @@ Entity CreateTile(vec2 position, vec2 exitLocation, vec2 starPos, vec2 endPos, b
 
 Entity CreateSelectableTile(vec2 position, vec3 InColor, SELECT_TILE_ID select_id);
 
-Entity CreateVent(vec2 position, uint Height);
+Entity CreateVent(vec2 position, uint Height, vec2 ventDir);
 
 Entity CreateCart(vec2 position);
 

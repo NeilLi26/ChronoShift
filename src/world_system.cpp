@@ -821,7 +821,7 @@ bool WorldSystem::save_level(const std::string& filename) {
 	{
 		Cart& c = carts.components[i];
 
-		SaveFile << "cart " << (int)(c.StartingPosition.x / GRID_CELL_WIDTH_PX) << " " << (int)(c.StartingPosition.y / GRID_CELL_HEIGHT_PX) << "\n"; // if it is moving tile
+		SaveFile << "cart " << (int)(c.StartingPosition.x / GRID_CELL_WIDTH_PX) << " " << (int)(c.StartingPosition.y / GRID_CELL_HEIGHT_PX) << "\n";
 	}
 
 	auto& vents = registry.vents;
@@ -830,7 +830,8 @@ bool WorldSystem::save_level(const std::string& filename) {
 		Entity& e = vents.entities[i];
 		VentTiles& v = registry.vents.get(e);
 
-		SaveFile << "vent " << (int)(v.VentBottom.x / GRID_CELL_WIDTH_PX) << " " << (int)(v.VentBottom.y / GRID_CELL_HEIGHT_PX) << " " << v.VentHeight << "\n"; // if it is moving tile
+		SaveFile << "vent " << (int)(v.VentStart.x / GRID_CELL_WIDTH_PX) << " " << (int)(v.VentStart.y / GRID_CELL_HEIGHT_PX) << " " << v.VentLength << 
+			" " << v.VentDir.x << " " << v.VentDir.y << "\n"; 
 	}
 	// Close the file
 	SaveFile.close();
@@ -922,7 +923,7 @@ bool WorldSystem::load_level(const std::string& filename) {
 				}
 				else if (type == "vent")
 				{
-					CreateVent(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX), NextMap);
+					CreateVent(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX), NextMap, vec2(exit_x, exit_y));
 				}
 			}
 		}
@@ -1238,7 +1239,38 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 					else if (SelectedTile == SELECT_TILE_ID::VENT_TILE)
 					{
 						SelectedTile = (SELECT_TILE_ID)select_count;
-						CreateVent(FirstTilePos,  (int)(FirstTilePos.y / GRID_CELL_HEIGHT_PX) - tile_y);
+						int firstTileY = (int)(FirstTilePos.y / GRID_CELL_HEIGHT_PX);
+						int firstTileX = (int)(FirstTilePos.x / GRID_CELL_WIDTH_PX);
+						int ventLength = 0;
+						vec2 tileDir = vec2(0.0f);
+						/*if (tile_y == firstTileY)
+						{
+							ventLength = std::abs(tile_x - firstTileX + 1);
+
+							if (firstTileX < tile_x)
+							{
+								tileDir.x = -1.0f;
+							}
+							else
+							{
+								tileDir.x = 1.0f;
+							}
+						}
+						else*/ 
+						if (tile_x == firstTileX)
+						{
+							ventLength = std::abs(tile_y - firstTileY);
+
+							if (firstTileY < tile_y)
+							{
+								tileDir.y = -1.0f;
+							}
+							else
+							{
+								tileDir.y = 1.0f;
+							}
+						}
+						CreateVent(FirstTilePos, ventLength, tileDir);
 					}
 					
 				}
@@ -1318,7 +1350,7 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 				{
 					VentTiles& v = vents.components[i];
 
-					if (vec2((int)v.VentBottom.x / GRID_CELL_WIDTH_PX, (int)v.VentBottom.y / GRID_CELL_HEIGHT_PX) == vec2((tile_x), (tile_y)))
+					if (vec2((int)v.VentStart.x / GRID_CELL_WIDTH_PX, (int)v.VentStart.y / GRID_CELL_HEIGHT_PX) == vec2((tile_x), (tile_y)))
 					{
 						Entity& e = vents.entities[i];
 
