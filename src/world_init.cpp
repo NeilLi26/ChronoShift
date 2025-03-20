@@ -118,14 +118,15 @@ Entity CreateTile(vec2 position, vec2 exitlocation, vec2 starPos, vec2 endPos, b
 	return entity;
 }
 
-Entity CreateVent(vec2 position, uint Height)
+Entity CreateVent(vec2 position, uint Height, vec2 ventDir)
 {
 	auto entity = Entity();
 
 	VentTiles& vt = registry.vents.emplace(entity);
-	vt.VentBottom = position;
-	vt.VentHeight = Height;
-	vt.blockedPosY = position.y - (Height + 0.5f) * GRID_CELL_HEIGHT_PX;
+	vt.VentStart = position;
+	vt.VentLength = Height;
+	vt.VentDir = ventDir;
+	vt.blockedLength = Height * GRID_CELL_HEIGHT_PX;
 
 	return entity;
 }
@@ -226,7 +227,7 @@ Particle& createParticle(vec2 position, vec2 velocity, float minY, vec3 inColor,
 	return p;
 }
 
-VentParticle& createVentParticle(vec2 position, vec3 inColor, float startScale, float endScale, VentTiles& vent)
+VentParticle& createVentParticle(vec2 position, vec3 inColor, float startScale, float endScale, VentTiles& vent, vec2 ventDir)
 {
 	auto entity = Entity();
 
@@ -237,7 +238,7 @@ VentParticle& createVentParticle(vec2 position, vec3 inColor, float startScale, 
 
 	// velocity and position setting
 	p.pos = vec3(position, -20.0f);
-	p.velocity = vec3(0.0f, JUMP_STRENGTH, 0.0f);
+	p.velocity = JUMP_STRENGTH * vec3(ventDir.x, ventDir.y, 0.0f);
 	p.size = PARTICLE_WIDTH * startScale;
 
 	// color setting

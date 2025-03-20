@@ -360,9 +360,10 @@ struct TextImage {
 };
 
 struct VentTiles {
-	vec2 VentBottom;
-	int VentHeight;
-	float blockedPosY;
+	vec2 VentStart;
+	int VentLength;
+	vec2 VentDir;
+	float blockedLength;
 	float CurrSpawnTime = 0.0f;
 };
 
