@@ -24,6 +24,7 @@ public:
 	ComponentContainer<RenderRequest> CartRenderRequests;
 	ComponentContainer<RenderRequest> TextImageRenderRequests;
 	ComponentContainer<RenderRequest> LevelButtonRenderRequests;
+	ComponentContainer<RenderRequest> MainMenuButtonRenderRequests;
 	ComponentContainer<Animation> animations;
 	ComponentContainer<ScreenState> screenStates;
 	ComponentContainer<DebugComponent> debugComponents;
@@ -54,6 +55,7 @@ public:
 	ComponentContainer<VentTiles> vents;
 	ComponentContainer<VentParticle> ventParticles;
 	ComponentContainer<LevelSelectButton> levelSelectButtons;
+	ComponentContainer<MainMenuButton> mainMenuButtons;
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
@@ -96,6 +98,7 @@ public:
 		registry_list.push_back(&vents);
 		registry_list.push_back(&ventParticles);
 		registry_list.push_back(&levelSelectButtons);
+		registry_list.push_back(&mainMenuButtons);
 	}
 
 	void clear_all_components() {
