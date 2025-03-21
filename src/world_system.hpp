@@ -52,6 +52,9 @@ public:
 	void WorldSystem::createLevelSelectorScreen();
 	void WorldSystem::handleLevelButtons(int action);
 
+	void WorldSystem::createMainMenuScreen();
+	void WorldSystem::handleMainMenuButtons(int action);
+
 private:
 
 	float mouse_pos_x = 0.0f;
@@ -80,10 +83,14 @@ private:
 
 	int numGridsVertical = (int)((WINDOW_HEIGHT_PX - GRID_CELL_HEIGHT_PX) / GRID_CELL_HEIGHT_PX);
 	int numGridsHorizontal = (int)((WINDOW_WIDTH_PX - GRID_CELL_WIDTH_PX) / GRID_CELL_WIDTH_PX);
+
 	// Game state
 	RenderSystem* renderer;
-	GAME_SCREEN_ID game_screen = GAME_SCREEN_ID::PLAYING;
+	GAME_SCREEN_ID game_screen = GAME_SCREEN_ID::MAIN_MENU;
 	SELECT_TILE_ID SelectedTile = (SELECT_TILE_ID)select_count;
+
+	// UI
+	bool justSwitchedScreen = false;
 
 	// drawing logic
 	bool placingSecondTile = false;

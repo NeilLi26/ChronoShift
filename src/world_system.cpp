@@ -136,8 +136,10 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	// start playing background music indefinitely
 	std::cout << "Starting music..." << std::endl;
 	SoundSystem::getInstance().playMusic("background_music");
-	createLevelSelectorScreen();
 
+	// create UI
+	createMainMenuScreen();
+	createLevelSelectorScreen();
 }
 
 // Update our game world
@@ -509,9 +511,9 @@ void WorldSystem::restart_game() {
 	inputBuffer.clear();
 	currFrame = 0;
 
-	// remove everything except the level select buttons
+	// remove everything except the main menu and level select buttons
 	for (int i = (int)registry.positions.components.size() - 1; i >= 0; --i) {
-		if (!registry.levelSelectButtons.has(registry.positions.entities[i])) {
+		if (!registry.levelSelectButtons.has(registry.positions.entities[i]) && !registry.mainMenuButtons.has(registry.positions.entities[i])) {
 				registry.remove_all_components_of(registry.positions.entities[i]);
 		}
 	}
@@ -605,6 +607,28 @@ void WorldSystem::createLevelSelectorScreen() {
 	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster3), 12, convertFromTilePos(ivec2(1, 8)));
 	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster3), 13, convertFromTilePos(ivec2(12, 8)));
 	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster3), 14, convertFromTilePos(ivec2(13, 8)));
+}
+
+void WorldSystem::createMainMenuScreen() {
+	float button_width = GRID_CELL_WIDTH_PX * 5;
+	float button_height = GRID_CELL_HEIGHT_PX;
+
+	float x_pos = WINDOW_WIDTH_PX / 2;
+
+	float start_y_pos = WINDOW_HEIGHT_PX / 2 - 1 * GRID_CELL_HEIGHT_PX - 15.0f;
+	float resume_y_pos = WINDOW_HEIGHT_PX / 2;
+	float level_select_y_pos = WINDOW_HEIGHT_PX / 2 + 1 * GRID_CELL_HEIGHT_PX + 15.0f;
+	float quit_y_pos = WINDOW_HEIGHT_PX / 2 + 2 * GRID_CELL_HEIGHT_PX + 30.0f;
+
+	vec2 start_scale = vec2({ button_width, button_height });
+	vec2 resume_scale = vec2({ button_width, button_height});
+	vec2 level_select_scale = vec2({ button_width, button_height });
+	vec2 quit_scale = vec2({ button_width, button_height });
+
+	createMainMenuButton(vec2(x_pos, start_y_pos), start_scale, "Start");
+	createMainMenuButton(vec2(x_pos, resume_y_pos), resume_scale, "Resume");
+	createMainMenuButton(vec2(x_pos, level_select_y_pos), level_select_scale, "Level Select");
+	createMainMenuButton(vec2(x_pos, quit_y_pos), quit_scale, "Quit");
 }
 
 // Compute collisions between entities
@@ -1034,51 +1058,47 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	Movement& PlayerMotion = registry.movements.get(PlayerEntity);
 	Position& PlayerPosition = registry.positions.get(PlayerEntity);
 
-	if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT || key == GLFW_KEY_D || key == GLFW_KEY_RIGHT))
-	{
-		inputBuffer[key] = true;
-
-	}
-
-	if (key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT)
-	{
-		if (action == GLFW_PRESS) {
+	// only register player actions when playing
+	if (game_screen != GAME_SCREEN_ID::MAIN_MENU && game_screen != GAME_SCREEN_ID::LEVEL_SELECTOR) {
+		if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT || key == GLFW_KEY_D || key == GLFW_KEY_RIGHT))
+		{
 			inputBuffer[key] = true;
+
 		}
-		if (action == GLFW_RELEASE) {
-			inputBufferFrameTracker[key] = currFrame;
+
+		if (key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT)
+		{
+			if (action == GLFW_PRESS) {
+				inputBuffer[key] = true;
+			}
+			if (action == GLFW_RELEASE) {
+				inputBufferFrameTracker[key] = currFrame;
+			}
+		}
+
+		if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT || key == GLFW_KEY_A || key == GLFW_KEY_LEFT))
+		{
+			// only set velocity to 0 if both left and right buttons aren't being pressed
+			inputBuffer[key] = false;
+			if (!inputBuffer[GLFW_KEY_D] && !inputBuffer[GLFW_KEY_A] && !inputBuffer[GLFW_KEY_RIGHT] && !inputBuffer[GLFW_KEY_LEFT]) {
+				PlayerMotion.velocity.x = 0.0f;
+			}
+
+		}
+
+		// M1: jump with space/w/up
+		if (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP && !Player.stuckInWall) {
+			if (action == GLFW_PRESS) {
+				inputBuffer[key] = true;
+			}
+			if (action == GLFW_RELEASE) {
+				inputBufferFrameTracker[key] = currFrame;
+			}
+
 		}
 	}
 
-	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT || key == GLFW_KEY_A || key == GLFW_KEY_LEFT))
-	{
-		// only set velocity to 0 if both left and right buttons aren't being pressed
-		inputBuffer[key] = false;
-		if (!inputBuffer[GLFW_KEY_D] && !inputBuffer[GLFW_KEY_A] && !inputBuffer[GLFW_KEY_RIGHT] && !inputBuffer[GLFW_KEY_LEFT]) {
-			PlayerMotion.velocity.x = 0.0f;
-		}
-
-	}
-
-	// M1: jump with space/w/up
-	if (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP && !Player.stuckInWall) {
-		if (action == GLFW_PRESS) {
-			inputBuffer[key] = true;
-		}
-		if (action == GLFW_RELEASE) {
-			inputBufferFrameTracker[key] = currFrame;
-		}
-
-	}
-
-	if (key == GLFW_KEY_U && action == GLFW_PRESS) {
-		if (game_screen == GAME_SCREEN_ID::PLAYING) {
-			game_screen = GAME_SCREEN_ID::LEVEL_SELECTOR;
-		} else if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
-			game_screen = GAME_SCREEN_ID::PLAYING;
-		}
-	}
-
+	// debugging actions
 	if (renderer->bDebugging)
 	{
 		// A2: P - switch to playing mode
@@ -1094,6 +1114,16 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 					game_screen = GAME_SCREEN_ID::TILE_SELECTOR;
 					std::cout << "level drawing screen" << std::endl;
 				}
+			}
+		}
+
+		// U - level selector
+		if (key == GLFW_KEY_U && action == GLFW_PRESS) {
+			if (game_screen == GAME_SCREEN_ID::PLAYING) {
+				game_screen = GAME_SCREEN_ID::LEVEL_SELECTOR;
+			}
+			else if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
+				game_screen = GAME_SCREEN_ID::PLAYING;
 			}
 		}
 
@@ -1198,10 +1228,12 @@ void WorldSystem::handleInputBuffer() {
 			inputBuffer[key] = false;
 		}
 		// world shift
-		if (state && (key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT) && !Shifting) {
-			registry.GlobalWorldCheck.components[0].InFuture = !registry.GlobalWorldCheck.components[0].InFuture;
-			Shifting = true;
-			inputBuffer[key] = false;
+		if (game_screen != GAME_SCREEN_ID::MAIN_MENU && game_screen != GAME_SCREEN_ID::LEVEL_SELECTOR) {
+			if (state && (key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT) && !Shifting) {
+				registry.GlobalWorldCheck.components[0].InFuture = !registry.GlobalWorldCheck.components[0].InFuture;
+				Shifting = true;
+				inputBuffer[key] = false;
+			}
 		}
 
 	}
@@ -1225,6 +1257,14 @@ void WorldSystem::handleInputBuffer() {
 }
 
 void WorldSystem::handleLevelButtons(int action) {
+	/* ignore first click so that a level is not immediately loaded when switching
+	 * from main menu to level selector
+	*/ 
+	if (justSwitchedScreen) {
+		justSwitchedScreen = false;
+		return;
+	}
+
 	if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
 		for (auto& button : registry.levelSelectButtons.entities) {
 			auto& buttonComponent = registry.levelSelectButtons.get(button);
@@ -1242,23 +1282,87 @@ void WorldSystem::handleLevelButtons(int action) {
 					std::cout << "pressed button" << std::endl;
 					std::string levelFile = "level" + std::to_string(buttonComponent.levelNum) + ".txt";
 					std::cout << "level file: " << levelFile << std::endl;
+
 					currMap = buttonComponent.levelNum;
 					load_level(levelFile);
+
 					registry.GlobalWorldCheck.components[0].InFuture = false;
 					auto& player = registry.players.entities[0];
 					auto& playerTransform = registry.positions.get(player);
 					playerTransform.position = buttonComponent.playerStartPos;
-					//restart_game();
+
 					game_screen = GAME_SCREEN_ID::PLAYING;
 				}
-				/*
-				if (action == GLFW_RELEASE) {
-					color = vec3(1.0f, 1.0f, 1.0f);
-					std::cout << "released button" << std::endl;
-				}*/
-
 			} else {
 				color = buttonComponent.originalColor;
+			}
+		}
+	}
+}
+
+void WorldSystem::handleMainMenuButtons(int action) {
+	if (game_screen == GAME_SCREEN_ID::MAIN_MENU) {
+		for (auto& button_entity : registry.mainMenuButtons.entities) {
+			auto& button = registry.mainMenuButtons.get(button_entity);
+			auto& transform = registry.positions.get(button_entity);
+			auto& color = registry.colors.get(button_entity);
+			float size_x = transform.scale.x / 2;
+			float size_y = transform.scale.y / 2;
+
+			// TODO: disable resume button until save file is present
+			// if (button.text == "Resume" && !saveFileExists())
+			if (button.text == "Resume") {
+				button.isEnabled = false;
+				button.originalColor = button.greyedOutColor;
+				button.hoverColor = button.greyedOutColor;
+			} else {
+				button.isEnabled = true;
+			}
+
+			
+			// check if button has been clicked
+			if ((transform.position.x - size_x <= mouse_pos_x)
+				&& (mouse_pos_x <= transform.position.x + size_x)
+				&& (transform.position.y - size_y <= mouse_pos_y)
+				&& (mouse_pos_y <= transform.position.y + size_y)) 
+			{
+
+				color = button.hoverColor;
+
+				// check if button is enabled
+				if (button.isEnabled) 
+				{
+					if (action == GLFW_PRESS) 
+					{
+						std::cout << "pressed button: " << button.text << std::endl;
+
+						if (button.text == "Start") 
+						{
+							registry.GlobalWorldCheck.components[0].InFuture = false;
+							game_screen = GAME_SCREEN_ID::PLAYING;
+							load_level("level0.txt");
+						}
+						else if (button.text == "Resume") 
+						{
+							// TODO: load correct level from save file
+							// registry.GlobalWorldCheck.components[0].InFuture = false;
+							// game_screen = GAME_SCREEN_ID::PLAYING;
+							// load_level("level0.txt");
+						}
+						else if (button.text == "Level Select") 
+						{
+							game_screen = GAME_SCREEN_ID::LEVEL_SELECTOR;
+							justSwitchedScreen = true;
+						}
+						else 
+						{
+							close_window();
+						}
+					}
+				}
+			}
+			else {
+				color = button.originalColor;
 			}
 		}
 	}
@@ -1270,6 +1374,8 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 	mouse_pos_x = mouse_position.x;
 	mouse_pos_y = mouse_position.y;
 
+	// for button hovering
+	handleMainMenuButtons(0);
 	handleLevelButtons(0);
 }
 
@@ -1288,32 +1394,9 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 		// TODO A2: left-click adds a tile (or cycles to next tile if already occupied)
 		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 		if (button == GLFW_MOUSE_BUTTON_LEFT) {
-
-			// TODO: calculate the tile location based on the mouse location
-
-			// TODO M3: handle button mouse click
+			// handle button mouse click on UI
+			handleMainMenuButtons(action);
 			handleLevelButtons(action);
-			/*if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
-				for (auto& button : registry.levelSelectButtons.entities) {
-					auto& buttonComponent = registry.levelSelectButtons.get(button);
-					auto& transform = registry.positions.get(button);
-					auto& color = registry.colors.get(button);
-
-					if ((transform.position.x - transform.scale.x <= mouse_pos_x)
-						&& (mouse_pos_x <= transform.position.x + transform.scale.x)
-						&& (transform.position.y - transform.scale.y <= mouse_pos_y)
-						&& (mouse_pos_y <= transform.position.y + transform.scale.y)) {
-						if (action == GLFW_PRESS) {
-							color = vec3(0.0f, 0.0f, 0.0f);
-							std::cout << "pressed button" << std::endl;
-						}
-						else {
-							color = vec3(1.0f, 1.0f, 1.0f);
-						}
-
-					}
-				}
-			}*/
 
 			if (!renderer->bDebugging)
 				return;
@@ -1322,7 +1405,7 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 			{
 				if (!placingSecondTile)
 				{
-					std::cout << "spawnnig" << std::endl;
+					std::cout << "spawning" << std::endl;
 					if (SelectedTile == (SELECT_TILE_ID::BASE_TILE))
 					{
 						CreateTile(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX), vec2(0, 0), vec2(0, 0), vec2(0, 0), true, CurrentlyInFuture, -1, false);

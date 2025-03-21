@@ -54,7 +54,7 @@ int main()
 		t = now;
 		GAME_SCREEN_ID game_screen = world_system.get_game_screen();
 
-		if (game_screen != GAME_SCREEN_ID::LEVEL_SELECTOR) {
+		if (game_screen != GAME_SCREEN_ID::LEVEL_SELECTOR && game_screen != GAME_SCREEN_ID::MAIN_MENU) {
 			// CK: be mindful of the order of your systems and rearrange this list only if necessary
 			moving_platform_system.step(elapsed_ms);
 			physics_system.step(elapsed_ms);

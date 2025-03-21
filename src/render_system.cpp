@@ -631,7 +631,9 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 
 	// white background
 	glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
-	if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
+
+	// dark blue background for UI
+	if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR || game_screen == GAME_SCREEN_ID::MAIN_MENU) {
 		glClearColor((32.0f / 255.0f), (0.0f / 255.0f), (71.0f / 255.0f), 1.0f);
 	}
 
@@ -653,8 +655,51 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 	// getting screen
 	ScreenState& screen = registry.screenStates.get(screen_state_entity);
 
-	if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
-		// TODO M3: level select screen
+	if (game_screen == GAME_SCREEN_ID::MAIN_MENU) {
+		// game title
+		renderText("CHRONOSHIFT", WINDOW_WIDTH_PX / 8.5, 200.f, 1.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+
+		// buttons
+		ComponentContainer<RenderRequest>& button_renders = registry.MainMenuButtonRenderRequests;
+		for (int i = 0; i < button_renders.size(); i++) {
+			const Entity& button_entity = button_renders.entities[i];
+			MainMenuButton& button = registry.mainMenuButtons.get(button_entity);
+
+			// only render buttons and not selectable tiles
+			if (registry.positions.has(button_entity) && !registry.selectables.has(button_entity) && !registry.levelSelectButtons.has(button_entity)) {
+
+				if (button.text == "Start") {
+					float text_x_pos = button.position.x - GRID_CELL_WIDTH_PX * 0.9f;
+					float text_y_pos = button.position.y + GRID_CELL_HEIGHT_PX * 0.27f;
+
+					drawTexturedMesh(button_renders.components[i], button_entity, projection_2D);
+					renderText(button.text, text_x_pos, text_y_pos, 0.6f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+				}
+				else if (button.text == "Resume") {
+					float text_x_pos = button.position.x - GRID_CELL_WIDTH_PX * 1.25f;
+					float text_y_pos = button.position.y + GRID_CELL_HEIGHT_PX * 0.27f;
+
+					drawTexturedMesh(button_renders.components[i], button_entity, projection_2D);
+					renderText(button.text, text_x_pos, text_y_pos, 0.6f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+				}
+				else if (button.text == "Level Select") {
+					float text_x_pos = button.position.x - GRID_CELL_WIDTH_PX * 2.3f;
+					float text_y_pos = button.position.y + GRID_CELL_HEIGHT_PX * 0.27f;
+
+					drawTexturedMesh(button_renders.components[i], button_entity, projection_2D);
+					renderText(button.text, text_x_pos, text_y_pos, 0.6f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+				}
+				else {
+					float text_x_pos = button.position.x - GRID_CELL_WIDTH_PX * 0.6f;
+					float text_y_pos = button.position.y + GRID_CELL_HEIGHT_PX * 0.27f;
+
+					drawTexturedMesh(button_renders.components[i], button_entity, projection_2D);
+					renderText(button.text, text_x_pos, text_y_pos, 0.6f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+				}
+			}
+		}
+	} else if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
+		// M3: level select screen
 		renderText("LEVEL SELECT", WINDOW_WIDTH_PX / 10, 200.f, 1.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
 		ComponentContainer<RenderRequest>& buttonRenders = registry.LevelButtonRenderRequests;
 		for (int i = 0; i < buttonRenders.size(); i++)
@@ -754,7 +799,7 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 		screen.vignetteCenter = projection_2D * screen.vignetteCenter;
 
 		// render text calls should happen here
-		renderText("Text Rendering In", GRID_CELL_WIDTH_PX * 2.0f, GRID_CELL_HEIGHT_PX * 5.0f, 1.0f, vec3(0.0f));
+		// renderText("Text Rendering In", GRID_CELL_WIDTH_PX * 2.0f, GRID_CELL_HEIGHT_PX * 5.0f, 1.0f, vec3(0.0f));
 	}
 	// draw framebuffer to screen
 	// adding "vignette" effect when applied

@@ -305,8 +305,8 @@ enum class GAME_SCREEN_ID {
 	PLAYING = 0,
 	TILE_SELECTOR = PLAYING + 1,
 	LEVEL_SELECTOR = TILE_SELECTOR + 1,
-
-	GAME_SCREEN_COUNT = LEVEL_SELECTOR + 1
+	MAIN_MENU = LEVEL_SELECTOR + 1,
+	GAME_SCREEN_COUNT = MAIN_MENU + 1
 };
 
 struct Selectable {
@@ -378,6 +378,15 @@ struct VentParticle
 	float endScale;
 
 	VentTiles* vent;
+};
+
+struct MainMenuButton {
+	vec2 position;
+	std::string text;
+	vec3 originalColor;
+	vec3 hoverColor;
+	vec3 greyedOutColor;
+	bool isEnabled = true;
 };
 
 struct LevelSelectButton {

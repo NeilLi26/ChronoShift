@@ -380,3 +380,33 @@ Entity CreateLevelSelectButton(vec2 position, int levelNum, vec2 playerStartPos)
 
 	return entity;
 }
+
+Entity createMainMenuButton(vec2 position, vec2 scale, std::string text) {
+	auto entity = Entity();
+
+	MainMenuButton& button = registry.mainMenuButtons.emplace(entity);
+	button.position = position;
+	button.text = text;
+
+	vec3& color = registry.colors.emplace(entity);
+	color = vec3((16.f / 255.f), (62.f / 255.f), (122.f / 255.f));
+	button.originalColor = color;
+	button.greyedOutColor = vec3((100.f / 255.f), (100.f / 255.f), (122.f / 255.f));
+	button.hoverColor = vec3((31.f / 255.f), (90.f / 255.f), (139.f / 255.f));
+
+	auto& transform = registry.positions.emplace(entity);
+	transform.angle = 0.f;
+	transform.position = position;
+	transform.scale = scale;
+
+	registry.MainMenuButtonRenderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::TEXTURE_COUNT,
+			EFFECT_ASSET_ID::EGG,
+			GEOMETRY_BUFFER_ID::DEBUG_LINE
+		}
+	);
+
+	return entity;
+}

@@ -28,3 +28,5 @@ Entity CreateCart(vec2 position);
 Entity CreateTextImage(vec2 position, vec2 scale, TEXTURE_ASSET_ID texture_asset_id, bool bIsFuture);
 
 Entity CreateLevelSelectButton(vec2 position, int levelNum, vec2 playerStartPos);
+
+Entity createMainMenuButton(vec2 position, vec2 scale, std::string text);
