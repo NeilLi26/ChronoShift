@@ -110,6 +110,7 @@ bool WorldSystem::start_and_load_sounds() {
 	bool shifting_to_past = SoundSystem::getInstance().loadSoundEffect("shifting_to_past", "shifting_to_past.wav");
 	bool shifting_to_future = SoundSystem::getInstance().loadSoundEffect("shifting_to_future", "shifting_to_future.wav");
 	bool jumping = SoundSystem::getInstance().loadSoundEffect("jumping", "jumping.wav");
+	bool thud = SoundSystem::getInstance().loadSoundEffect("thud", "thud.wav");
 	bool level_transition = SoundSystem::getInstance().loadSoundEffect("level_transition", "level_transition.wav");
 	bool mouse_click_1 = SoundSystem::getInstance().loadSoundEffect("mouse_click_1", "mouse_click_1.wav");
 	bool mouse_click_2 = SoundSystem::getInstance().loadSoundEffect("mouse_click_2", "mouse_click_2.wav");
@@ -290,7 +291,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// spawn particles on fall
 	if (Player.wasFalling)
 	{
+		SoundSystem::getInstance().playSoundEffect("thud", 0);
 		Player.wasFalling = false;
+
 		if (CurrentlyInFuture)
 		{
 			int numParticles = (uniform_dist(rng) * 3 + 3) * Player.prevFallingVelocity * 0.6f / PLAYER_MAX_SPEED;
