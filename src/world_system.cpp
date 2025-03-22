@@ -1191,10 +1191,10 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			{
 				Readable& readable = registry.readables.components[i];
 
-				if (sqrt((PlayerPosition.position.x - readable.pos.x) * (PlayerPosition.position.x - readable.pos.x) +
-						 (PlayerPosition.position.y - readable.pos.y) * (PlayerPosition.position.y - readable.pos.y)) / GRID_CELL_WIDTH_PX <= readable.radius) {
+				if (readable.bPlayerOn) {
 					game_screen = GAME_SCREEN_ID::READABLE_DISPLAY;
 
+					readable.bPlayerOn = true;
 					currentReadableFile = readable.readable_id;
 					currentReadableLine = 0;
 					readable_filename = "readable" + std::to_string(currentReadableFile) + ".txt";

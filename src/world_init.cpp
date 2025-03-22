@@ -428,6 +428,7 @@ Entity CreateReadable(vec2 position, int readable_id, float radius)
 	readable.pos = position;
 	readable.radius = radius;
 	readable.readable_id = readable_id;
+	readable.bPlayerOn = false;
 
 	return entity;
 }

@@ -451,8 +451,6 @@ RenderSystem::~RenderSystem()
 	    registry.remove_all_components_of(registry.TileRenderRequests.entities.back());
 	while (registry.PlayerRenderRequests.entities.size() > 0)
 		registry.remove_all_components_of(registry.PlayerRenderRequests.entities.back());
-	while (registry.ParticleRenderRequests.entities.size() > 0)
-		registry.remove_all_components_of(registry.ParticleRenderRequests.entities.back());
 }
 
 // Initialize the screen texture from a standard sprite

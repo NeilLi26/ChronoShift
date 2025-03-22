@@ -414,6 +414,7 @@ struct Readable
 	vec2 pos;
 	float radius = 1.f;
 	int readable_id;
+	bool bPlayerOn;
 };
 
 struct Textbox
