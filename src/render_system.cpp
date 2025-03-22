@@ -744,7 +744,7 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 				{
 					// filter to entities that have a motion component (legacy), but are not selectable
 					// A2: draw map for drawing or playing (expect selectables)
-					if (game_screen == GAME_SCREEN_ID::PLAYING
+					if (game_screen == GAME_SCREEN_ID::PLAYING || game_screen == GAME_SCREEN_ID::READABLE_DISPLAY
 						&& registry.positions.has(entity)
 						&& !registry.selectables.has(entity)) {
 						drawTexturedMesh(TileRenders.components[i], entity, projection_2D);
@@ -781,7 +781,10 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 		{
 			const Entity& entity = TextImageRenders.entities[i];
 
-			if (CurrentlyInFuture && registry.FutureWorldElements.has(entity)) {
+			if (TextImageRenders.get(entity).used_texture == TEXTURE_ASSET_ID::TextboxPast) {
+				// do it AFTER player
+			} 
+			else if (CurrentlyInFuture && registry.FutureWorldElements.has(entity)) {
 				drawTexturedMesh(TextImageRenders.components[i], entity, projection_2D);
 			}
 			else if (!CurrentlyInFuture && registry.PastWorldElements.has(entity)) {
@@ -796,10 +799,26 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 		// draw particles
 		drawParticles(projection_2D);
 
+		for (int i = 0; i < TextImageRenders.size(); i++)
+		{
+			const Entity& entity = TextImageRenders.entities[i];
+
+			if (TextImageRenders.get(entity).used_texture == TEXTURE_ASSET_ID::TextboxPast 
+				&& !CurrentlyInFuture && registry.PastWorldElements.has(entity)) {
+				drawTexturedMesh(TextImageRenders.components[i], entity, projection_2D);
+			}
+		}
+
 		screen.vignetteCenter = projection_2D * screen.vignetteCenter;
 
 		// render text calls should happen here
-		// renderText("Text Rendering In", GRID_CELL_WIDTH_PX * 2.0f, GRID_CELL_HEIGHT_PX * 5.0f, 1.0f, vec3(0.0f));
+
+		if (game_screen == GAME_SCREEN_ID::READABLE_DISPLAY) {
+			Textbox& textbox = registry.textboxes.components[0];
+			for (int i = 0; i < textbox.text.size(); i++) {
+				renderText(textbox.text[i], GRID_CELL_WIDTH_PX * 0.5f, GRID_CELL_HEIGHT_PX* (8.5f + 0.5 * i), 0.5f, vec3((166.f / 255.f), (252.f / 255.f), (219.f / 255.f)));
+			}
+		}
 	}
 	// draw framebuffer to screen
 	// adding "vignette" effect when applied

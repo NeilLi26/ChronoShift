@@ -56,6 +56,8 @@ public:
 	ComponentContainer<VentParticle> ventParticles;
 	ComponentContainer<LevelSelectButton> levelSelectButtons;
 	ComponentContainer<MainMenuButton> mainMenuButtons;
+	ComponentContainer<Readable> readables;
+	ComponentContainer<Textbox> textboxes;
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()

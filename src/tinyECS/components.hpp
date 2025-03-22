@@ -171,7 +171,8 @@ enum class TEXTURE_ASSET_ID {
 	ShiftInstructionsFut = ShiftInstructionsPast + 1,
 	JumpInstructionsPast = ShiftInstructionsFut + 1,
 	JumpInstructionsFut = JumpInstructionsPast + 1,
-	TEXTURE_COUNT = JumpInstructionsFut + 1
+	TextboxPast = JumpInstructionsFut + 1,
+	TEXTURE_COUNT = TextboxPast + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -306,7 +307,8 @@ enum class GAME_SCREEN_ID {
 	TILE_SELECTOR = PLAYING + 1,
 	LEVEL_SELECTOR = TILE_SELECTOR + 1,
 	MAIN_MENU = LEVEL_SELECTOR + 1,
-	GAME_SCREEN_COUNT = MAIN_MENU + 1
+	READABLE_DISPLAY = MAIN_MENU + 1,
+	GAME_SCREEN_COUNT = READABLE_DISPLAY + 1
 };
 
 struct Selectable {
@@ -404,4 +406,16 @@ struct Character {
 	glm::ivec2   Bearing;    // Offset from baseline to left/top of glyph
 	unsigned int Advance;    // Offset to advance to next glyph
 	char character;
+};
+
+struct Readable
+{
+	vec2 pos;
+	float radius = 1.f;
+	int readable_id;
+};
+
+struct Textbox
+{
+	std::vector<std::string> text;
 };

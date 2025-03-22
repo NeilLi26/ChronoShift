@@ -410,3 +410,24 @@ Entity createMainMenuButton(vec2 position, vec2 scale, std::string text) {
 
 	return entity;
 }
+
+Entity CreateReadable(vec2 position, int readable_id, float radius)
+{
+	auto entity = Entity();
+
+	Readable& readable = registry.readables.emplace(entity);
+	readable.pos = position;
+	readable.radius = radius;
+	readable.readable_id = readable_id;
+
+	return entity;
+}
+
+Entity CreateTextbox()
+{
+	auto entity = Entity();
+
+	Textbox& textbox = registry.textboxes.emplace(entity);
+
+	return entity;
+}

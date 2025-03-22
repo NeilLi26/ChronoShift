@@ -554,6 +554,7 @@ void WorldSystem::restart_game() {
 	LevelComplete = false;
 	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, (WINDOW_HEIGHT_PX - (2.2 * Player_BB_HEIGHT)) / 2});
 	// createPlayer(renderer, { WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 - GRID_CELL_HEIGHT_PX / 2 });
+	CreateTextbox();
 
 	if (renderer->bDebugging && registry.selectables.size() == 0) {
 		// TODO A2: create the selectable tiles for the tile-selector screen
@@ -846,6 +847,49 @@ bool WorldSystem::is_over() const {
 	return bool(glfwWindowShouldClose(window));
 }
 
+bool WorldSystem::read_next_readable_line(const std::string& filename) {
+	std::cout << "Reading from readable file: " << filename << std::endl;
+
+	Textbox& textbox = registry.textboxes.components[0];
+
+	std::string fullFile = readableFullPath + filename;
+	std::ifstream level_file(fullFile);
+
+	while (!textbox.text.empty()) {
+		textbox.text.pop_back();
+	}
+
+	if (level_file.is_open())
+	{
+		std::string line;
+
+		for (int i = 0; i < currentReadableLine; i++) {
+			if (!level_file.eof()) {
+				std::getline(level_file, line);
+			}
+			else {
+				assert("Impossible to have previously read until `currentReadableLine`, as the file is not long enough.");
+			}
+		}
+
+		// read 3 lines from the file
+		for (int i = 0; i < 3; i++) {
+			if (!level_file.eof()) {
+				std::getline(level_file, line);
+				textbox.text.push_back(line);
+				currentReadableLine++;
+			}
+			else {
+				currentReadableLine = -1;
+				break;
+			}
+		}
+		level_file.close();
+		return true;
+	}
+	return false;
+}
+
 bool WorldSystem::save_level(const std::string& filename) {
 
 	std::cout << "Saving level file: " << filename << std::endl;
@@ -924,6 +968,9 @@ bool WorldSystem::load_level(const std::string& filename) {
 	}
 	for (auto& particle : registry.particles.entities) {
 		registry.remove_all_components_of(particle);
+	}
+	for (auto& readable : registry.readables.entities) {
+		registry.readables.remove(readable);
 	}
 	registry.screenStates.components[0].screenTexture = (SCREEN_TEXTURE_ASSET_ID) std::min(currMap * 2, screen_texture_count);
 
@@ -1030,6 +1077,19 @@ bool WorldSystem::load_level(const std::string& filename) {
 				vec2((5.5) * GRID_CELL_WIDTH_PX, (0.75) * GRID_CELL_HEIGHT_PX),
 				TEXTURE_ASSET_ID::JumpInstructionsFut, true);
 		}
+
+		// hardcoded readable creation
+		if (filename == "level1.txt") {
+			CreateReadable(vec2((3 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX), 0);
+			CreateReadable(vec2((10 + 0.5f) * GRID_CELL_WIDTH_PX, (7 + 0.5f) * GRID_CELL_HEIGHT_PX), 1);
+		}
+		else if (filename == "level3.txt") {
+			CreateReadable(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX), 2);
+		}
+		else if (filename == "level5.txt") {
+			CreateReadable(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX), 3);
+		}
+
 		return true;
 	}
 	return false;
@@ -1059,7 +1119,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	Position& PlayerPosition = registry.positions.get(PlayerEntity);
 
 	// only register player actions when playing
-	if (game_screen != GAME_SCREEN_ID::MAIN_MENU && game_screen != GAME_SCREEN_ID::LEVEL_SELECTOR) {
+	if (game_screen != GAME_SCREEN_ID::MAIN_MENU && game_screen != GAME_SCREEN_ID::LEVEL_SELECTOR && game_screen != GAME_SCREEN_ID::READABLE_DISPLAY) {
 		if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT || key == GLFW_KEY_D || key == GLFW_KEY_RIGHT))
 		{
 			inputBuffer[key] = true;
@@ -1095,6 +1155,52 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				inputBufferFrameTracker[key] = currFrame;
 			}
 
+		}
+
+		if (action == GLFW_PRESS && key == GLFW_KEY_E 
+			&& !registry.GlobalWorldCheck.components[0].InFuture
+			&& !Player.stuckInWall) {
+			for (uint i = 0; i < registry.readables.size(); i++)
+			{
+				Readable& readable = registry.readables.components[i];
+
+				if (sqrt((PlayerPosition.position.x - readable.pos.x) * (PlayerPosition.position.x - readable.pos.x) +
+						 (PlayerPosition.position.y - readable.pos.y) * (PlayerPosition.position.y - readable.pos.y)) / GRID_CELL_WIDTH_PX <= readable.radius) {
+					game_screen = GAME_SCREEN_ID::READABLE_DISPLAY;
+
+					currentReadableFile = readable.readable_id;
+					currentReadableLine = 0;
+					readable_filename = "readable" + std::to_string(currentReadableFile) + ".txt";
+					read_next_readable_line(readable_filename);
+
+					CreateTextImage(vec2((6.5 + 0.5) * GRID_CELL_WIDTH_PX, (8.4 + 0.5f) * GRID_CELL_HEIGHT_PX),
+						vec2((13.5) * GRID_CELL_WIDTH_PX, (2.0) * GRID_CELL_HEIGHT_PX),
+						TEXTURE_ASSET_ID::TextboxPast, false);
+
+					inputBuffer[GLFW_KEY_D] = false;
+					inputBuffer[GLFW_KEY_RIGHT] = false;
+					inputBuffer[GLFW_KEY_A] = false;
+					inputBuffer[GLFW_KEY_LEFT] = false;
+					PlayerMotion.velocity.x = 0.0f;
+				}
+			}
+		}
+	}
+	else if (game_screen == GAME_SCREEN_ID::READABLE_DISPLAY) {
+		if (action == GLFW_PRESS && key == GLFW_KEY_E && !registry.GlobalWorldCheck.components[0].InFuture) {
+			read_next_readable_line(readable_filename);
+			if (currentReadableLine == -1) {
+				currentReadableFile = -1;
+				game_screen = GAME_SCREEN_ID::PLAYING;
+				for (uint i = 0; i < registry.textImages.size(); i++) {
+					Entity& textImageEntity = registry.textImages.entities[i];
+					TextImage& textImage = registry.textImages.get(textImageEntity);
+					if (textImage.TextImage == TEXTURE_ASSET_ID::TextboxPast) {
+						registry.remove_all_components_of(textImageEntity);
+						break;
+					}
+				}
+			}
 		}
 	}
 

@@ -46,6 +46,7 @@ class RenderSystem {
 		textures_path("text/shiftInstructionsFut.png"),
 		textures_path("text/jumpInstructionsPast.png"),
 		textures_path("text/jumpInstructionsFut.png"),
+		textures_path("text/textboxPast.png"),
 	};
 
 	// Make sure these paths remain in sync with the associated enumerators (see TEXTURE_ASSET_ID).
@@ -122,7 +123,7 @@ public:
 	static inline GLfloat* vent_particle_color_data;
 
 	// setting development mode
-	const bool bDebugging = true;
+	const bool bDebugging = false;
 
 private:
 	// Internal drawing functions for each entity type
