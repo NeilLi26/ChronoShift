@@ -708,6 +708,13 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 			auto& buttonComponent = registry.levelSelectButtons.get(entity);
 			if (registry.positions.has(entity) && !registry.selectables.has(entity)) {
 				drawTexturedMesh(buttonRenders.components[i], entity, projection_2D);
+				if (buttonComponent.levelNum == -1) {
+					float textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 1.20f;
+					float textYPos = buttonComponent.position.y + GRID_CELL_HEIGHT_PX * 0.27f;
+					renderText("Back", textXPos, textYPos, 0.9f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+					continue;
+				}
+
 				float textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 0.20f;
 				float textYPos = buttonComponent.position.y + GRID_CELL_HEIGHT_PX * 0.27f;
 				if (buttonComponent.levelNum >= 10) {

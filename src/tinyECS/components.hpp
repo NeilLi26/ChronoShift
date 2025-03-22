@@ -397,6 +397,7 @@ struct LevelSelectButton {
 	vec3 originalColor;
 	vec3 hoverColor;
 	vec2 playerStartPos;
+	bool isEnabled = true;
 };
 
 // font character structure
