@@ -742,15 +742,12 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 		}
 		else
 		{
-			// drawing debug tiles
 			for (int i = 0; i < TileRenders.size(); i++)
 			{
 				const Entity& entity = TileRenders.entities[i];
 
 				if (InCurrentWorld(CurrentlyInFuture, entity))
 				{
-					// filter to entities that have a motion component (legacy), but are not selectable
-					// A2: draw map for drawing or playing (expect selectables)
 					if (game_screen == GAME_SCREEN_ID::PLAYING || game_screen == GAME_SCREEN_ID::READABLE_DISPLAY
 						&& registry.positions.has(entity)
 						&& !registry.selectables.has(entity)) {
@@ -782,6 +779,17 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 			}
 		}
 
+		auto& readables = registry.readables;
+		// rendering readable interaction
+		for (int i = 0; i < readables.size(); i++)
+		{
+			auto& readable = readables.components[i];
+			if ((game_screen == GAME_SCREEN_ID::PLAYING || game_screen == GAME_SCREEN_ID::READABLE_DISPLAY)
+				&& readables.components[i].bPlayerOn) {
+				renderText("E", readable.pos.x - 0.12 * GRID_CELL_WIDTH_PX, readable.pos.y - 0.3 * GRID_CELL_HEIGHT_PX, 0.5f, vec3(255.0f, 255.0f, 51.0f) / 255.0f);
+			}
+		}
+
 		// text images
 		ComponentContainer<RenderRequest>& TextImageRenders = registry.TextImageRenderRequests;
 		for (int i = 0; i < TextImageRenders.size(); i++)
@@ -801,7 +809,6 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 
 		// draw player after all tile textures
 		drawTexturedMesh(registry.PlayerRenderRequests.components[0], registry.PlayerRenderRequests.entities[0], projection_2D);
-		ComponentContainer<RenderRequest>& ParticleRenders = registry.ParticleRenderRequests;
 
 		// draw particles
 		drawParticles(projection_2D);

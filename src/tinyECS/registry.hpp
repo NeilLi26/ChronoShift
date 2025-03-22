@@ -20,7 +20,6 @@ public:
 	ComponentContainer<Mesh*> meshPtrs;
 	ComponentContainer<RenderRequest> TileRenderRequests;
 	ComponentContainer<RenderRequest> PlayerRenderRequests;
-	ComponentContainer<RenderRequest> ParticleRenderRequests;
 	ComponentContainer<RenderRequest> CartRenderRequests;
 	ComponentContainer<RenderRequest> TextImageRenderRequests;
 	ComponentContainer<RenderRequest> LevelButtonRenderRequests;
@@ -72,7 +71,6 @@ public:
 		registry_list.push_back(&particles);
 		registry_list.push_back(&TileRenderRequests);
 		registry_list.push_back(&PlayerRenderRequests);
-		registry_list.push_back(&ParticleRenderRequests);
 		registry_list.push_back(&CartRenderRequests);
 		registry_list.push_back(&TextImageRenderRequests);
 		registry_list.push_back(&LevelButtonRenderRequests);
