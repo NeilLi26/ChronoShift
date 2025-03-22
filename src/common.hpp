@@ -87,6 +87,8 @@ constexpr float VentSpawnTime = 25.0f;
 // platform
 const float PLATFORM_CYCLE_TIME_SECONDS = 2.5f;
 
+const vec3 GREYED_OUT_COLOR = vec3((100.f / 255.f), (100.f / 255.f), (122.f / 255.f));
+
 // sound volume
 const int MAX_VOLUME = 128;
 

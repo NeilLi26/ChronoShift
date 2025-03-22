@@ -580,7 +580,24 @@ vec2 convertFromTilePos(ivec2 tilePos) {
 	return vec2(tilePos.x * GRID_CELL_WIDTH_PX + Player_BB_WIDTH * 0.5f, tilePos.y * GRID_CELL_HEIGHT_PX + Player_BB_HEIGHT * 0.5f);
 }
 
+// TODO M3: to enable or disable level button. 
+//			use this when player unlocks new level.
+void toggleLevelSelectorButton(int levelNum, bool isEnabled) {
+	for (auto& button : registry.levelSelectButtons.entities) {
+		auto& buttonComponent = registry.levelSelectButtons.get(button);
+
+		if (buttonComponent.levelNum == levelNum) {
+			buttonComponent.isEnabled = isEnabled;
+			buttonComponent.originalColor = GREYED_OUT_COLOR;
+			buttonComponent.hoverColor = GREYED_OUT_COLOR;
+		}
+	}
+}
+
+// TODO M3: after saving and loading is done, 
+//			toggle the hardcoded "true" values
 void WorldSystem::createLevelSelectorScreen() {
+	vec2 defaultScale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX });
 	float xPosColumn1 = WINDOW_WIDTH_PX / 2 - 2 * (GRID_CELL_WIDTH_PX + 10.0f);
 	float xPosColumn2 = WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX - 10.0f;
 	float xPosColumn3 = WINDOW_WIDTH_PX / 2;
@@ -588,25 +605,31 @@ void WorldSystem::createLevelSelectorScreen() {
 	float xPosColumn5 = WINDOW_WIDTH_PX / 2 + 2 * (GRID_CELL_WIDTH_PX + 10.0f);
 
 	float yPosCluster1 = WINDOW_HEIGHT_PX / 2 - 1 * GRID_CELL_HEIGHT_PX - 10.0f;
-	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster1), 0, convertFromTilePos(ivec2(6, 7)));
-	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster1), 1, convertFromTilePos(ivec2(0, 7)));
-	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster1), 2, convertFromTilePos(ivec2(0, 7)));
-	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster1), 3, convertFromTilePos(ivec2(0, 3)));
-	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster1), 4, convertFromTilePos(ivec2(0, 8)));
+	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster1), 0, convertFromTilePos(ivec2(6, 7)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster1), 1, convertFromTilePos(ivec2(0, 7)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster1), 2, convertFromTilePos(ivec2(0, 7)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster1), 3, convertFromTilePos(ivec2(0, 3)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster1), 4, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
 
 	float yPosCluster2 = WINDOW_HEIGHT_PX / 2;
-	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster2), 5, convertFromTilePos(ivec2(13, 8)));
-	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster2), 6, convertFromTilePos(ivec2(0, 8)));
-	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster2), 7, convertFromTilePos(ivec2(0, 8)));
-	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster2), 8, convertFromTilePos(ivec2(12, 8)));
-	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster2), 9, convertFromTilePos(ivec2(0, 8)));
+	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster2), 5, convertFromTilePos(ivec2(13, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster2), 6, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster2), 7, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster2), 8, convertFromTilePos(ivec2(12, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster2), 9, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
 
 	float yPosCluster3 = WINDOW_HEIGHT_PX / 2 + 1 * GRID_CELL_HEIGHT_PX + 10.0f;
-	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster3), 10, convertFromTilePos(ivec2(13, 8)));
-	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster3), 11, convertFromTilePos(ivec2(0, 3)));
-	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster3), 12, convertFromTilePos(ivec2(1, 8)));
-	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster3), 13, convertFromTilePos(ivec2(12, 8)));
-	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster3), 14, convertFromTilePos(ivec2(13, 8)));
+	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster3), 10, convertFromTilePos(ivec2(13, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster3), 11, convertFromTilePos(ivec2(0, 3)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster3), 12, convertFromTilePos(ivec2(1, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster3), 13, convertFromTilePos(ivec2(12, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster3), 14, convertFromTilePos(ivec2(13, 8)), defaultScale, true);
+	toggleLevelSelectorButton(14, false);
+	toggleLevelSelectorButton(3, false);
+
+	// create back button
+	vec2 backButtonScale = vec2(GRID_CELL_WIDTH_PX * 3, GRID_CELL_HEIGHT_PX);
+	CreateLevelSelectButton(vec2(200.0f, WINDOW_HEIGHT_PX - 100.0f), -1, vec2(0.0f, 0.0f), backButtonScale, true);
 }
 
 void WorldSystem::createMainMenuScreen() {
@@ -1278,20 +1301,23 @@ void WorldSystem::handleLevelButtons(int action) {
 				&& (transform.position.y - sizeY <= mouse_pos_y)
 				&& (mouse_pos_y <= transform.position.y + sizeY)) {
 				color = buttonComponent.hoverColor;
-				if (action == GLFW_PRESS) {
-					std::cout << "pressed button" << std::endl;
-					std::string levelFile = "level" + std::to_string(buttonComponent.levelNum) + ".txt";
-					std::cout << "level file: " << levelFile << std::endl;
+				if (action == GLFW_PRESS && buttonComponent.isEnabled) {
+					if (buttonComponent.levelNum == -1) {
+						game_screen = GAME_SCREEN_ID::MAIN_MENU;
+					}
+					else {
+						std::string levelFile = "level" + std::to_string(buttonComponent.levelNum) + ".txt";
 
-					currMap = buttonComponent.levelNum;
-					load_level(levelFile);
+						currMap = buttonComponent.levelNum;
+						load_level(levelFile);
 
-					registry.GlobalWorldCheck.components[0].InFuture = false;
-					auto& player = registry.players.entities[0];
-					auto& playerTransform = registry.positions.get(player);
-					playerTransform.position = buttonComponent.playerStartPos;
+						registry.GlobalWorldCheck.components[0].InFuture = false;
+						auto& player = registry.players.entities[0];
+						auto& playerTransform = registry.positions.get(player);
+						playerTransform.position = buttonComponent.playerStartPos;
 
-					game_screen = GAME_SCREEN_ID::PLAYING;
+						game_screen = GAME_SCREEN_ID::PLAYING;
+					}
 				}
 			} else {
 				color = buttonComponent.originalColor;
