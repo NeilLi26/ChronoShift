@@ -111,10 +111,13 @@ bool WorldSystem::start_and_load_sounds() {
 	bool shifting_to_future = SoundSystem::getInstance().loadSoundEffect("shifting_to_future", "shifting_to_future.wav");
 	bool jumping = SoundSystem::getInstance().loadSoundEffect("jumping", "jumping.wav");
 	bool level_transition = SoundSystem::getInstance().loadSoundEffect("level_transition", "level_transition.wav");
+	bool mouse_click_1 = SoundSystem::getInstance().loadSoundEffect("mouse_click_1", "mouse_click_1.wav");
+	bool mouse_click_2 = SoundSystem::getInstance().loadSoundEffect("mouse_click_2", "mouse_click_2.wav");
 	bool background_music = SoundSystem::getInstance().loadMusic("background_music", "background_music.wav");
 
 	// check if all sounds loaded properly
-	if (!walking || !stuck || !shifting_to_past || !shifting_to_future || !jumping || !level_transition || !background_music)
+	if (!walking || !stuck || !shifting_to_past || !shifting_to_future || !jumping || !level_transition  || 
+		!mouse_click_1 || !mouse_click_2 || !background_music)
 	{
 		return false;
 	}
@@ -1406,6 +1409,8 @@ void WorldSystem::handleLevelButtons(int action) {
 				&& (mouse_pos_y <= transform.position.y + sizeY)) {
 				color = buttonComponent.hoverColor;
 				if (action == GLFW_PRESS && buttonComponent.isEnabled) {
+					SoundSystem::getInstance().playSoundEffect("mouse_click_2", 0);
+
 					if (buttonComponent.levelNum == -1) {
 						game_screen = GAME_SCREEN_ID::MAIN_MENU;
 					}
@@ -1464,6 +1469,8 @@ void WorldSystem::handleMainMenuButtons(int action) {
 				{
 					if (action == GLFW_PRESS) 
 					{
+						SoundSystem::getInstance().playSoundEffect("mouse_click_1", 0);
+
 						std::cout << "pressed button: " << button.text << std::endl;
 
 						if (button.text == "Start") 
