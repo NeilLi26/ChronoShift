@@ -150,8 +150,8 @@ Entity CreateCart(vec2 position)
 	AABBCollider& collider = registry.aabbColliders.emplace(entity);
 	collider.position = position;
 	// TODO: fix the collisions:
-	collider.scale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX - 1 });
-	collider.positionOffset = vec2();
+	collider.scale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX});
+	collider.positionOffset = vec2(0.0f);
 	auto& collisionState = registry.collisionStates.emplace(entity);
 
 	vec3& color = registry.colors.emplace(entity);

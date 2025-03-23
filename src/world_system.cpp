@@ -564,6 +564,82 @@ void WorldSystem::restart_game() {
 	//registry.movements.get(registry.players.entities[0]).velocity.y = 0.0f;
 }
 
+vec2 convertFromTilePos(ivec2 tilePos) {
+	return vec2(tilePos.x * GRID_CELL_WIDTH_PX + Player_BB_WIDTH * 0.5f, tilePos.y * GRID_CELL_HEIGHT_PX);
+}
+
+// TODO M3: to enable or disable level button. 
+//			use this when player unlocks new level.
+void toggleLevelSelectorButton(int levelNum, bool isEnabled) {
+	for (auto& button : registry.levelSelectButtons.entities) {
+		auto& buttonComponent = registry.levelSelectButtons.get(button);
+
+		if (buttonComponent.levelNum == levelNum) {
+			buttonComponent.isEnabled = isEnabled;
+			buttonComponent.originalColor = GREYED_OUT_COLOR;
+			buttonComponent.hoverColor = GREYED_OUT_COLOR;
+		}
+	}
+}
+
+// TODO M3: after saving and loading is done, 
+//			toggle the hardcoded "true" values
+void WorldSystem::createLevelSelectorScreen() {
+	vec2 defaultScale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX });
+	float xPosColumn1 = WINDOW_WIDTH_PX / 2 - 2 * (GRID_CELL_WIDTH_PX + 10.0f);
+	float xPosColumn2 = WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX - 10.0f;
+	float xPosColumn3 = WINDOW_WIDTH_PX / 2;
+	float xPosColumn4 = WINDOW_WIDTH_PX / 2 + GRID_CELL_WIDTH_PX + 10.0f;
+	float xPosColumn5 = WINDOW_WIDTH_PX / 2 + 2 * (GRID_CELL_WIDTH_PX + 10.0f);
+
+	float yPosCluster1 = WINDOW_HEIGHT_PX / 2 - 1 * GRID_CELL_HEIGHT_PX - 10.0f;
+	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster1), 0, convertFromTilePos(ivec2(6, 7)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster1), 1, convertFromTilePos(ivec2(0, 7)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster1), 2, convertFromTilePos(ivec2(0, 7)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster1), 3, convertFromTilePos(ivec2(0, 3)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster1), 4, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
+
+	float yPosCluster2 = WINDOW_HEIGHT_PX / 2;
+	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster2), 5, convertFromTilePos(ivec2(13, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster2), 6, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster2), 7, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster2), 8, convertFromTilePos(ivec2(12, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster2), 9, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
+
+	float yPosCluster3 = WINDOW_HEIGHT_PX / 2 + 1 * GRID_CELL_HEIGHT_PX + 10.0f;
+	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster3), 10, convertFromTilePos(ivec2(13, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster3), 11, convertFromTilePos(ivec2(0, 3)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster3), 12, convertFromTilePos(ivec2(1, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster3), 13, convertFromTilePos(ivec2(12, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster3), 14, convertFromTilePos(ivec2(13, 8)), defaultScale, true);
+
+	// create back button
+	vec2 backButtonScale = vec2(GRID_CELL_WIDTH_PX * 3, GRID_CELL_HEIGHT_PX);
+	CreateLevelSelectButton(vec2(200.0f, WINDOW_HEIGHT_PX - 100.0f), -1, vec2(0.0f, 0.0f), backButtonScale, true);
+}
+
+void WorldSystem::createMainMenuScreen() {
+	float button_width = GRID_CELL_WIDTH_PX * 5;
+	float button_height = GRID_CELL_HEIGHT_PX;
+
+	float x_pos = WINDOW_WIDTH_PX / 2;
+
+	float start_y_pos = WINDOW_HEIGHT_PX / 2 - 1 * GRID_CELL_HEIGHT_PX - 15.0f;
+	float resume_y_pos = WINDOW_HEIGHT_PX / 2;
+	float level_select_y_pos = WINDOW_HEIGHT_PX / 2 + 1 * GRID_CELL_HEIGHT_PX + 15.0f;
+	float quit_y_pos = WINDOW_HEIGHT_PX / 2 + 2 * GRID_CELL_HEIGHT_PX + 30.0f;
+
+	vec2 start_scale = vec2({ button_width, button_height });
+	vec2 resume_scale = vec2({ button_width, button_height});
+	vec2 level_select_scale = vec2({ button_width, button_height });
+	vec2 quit_scale = vec2({ button_width, button_height });
+
+	createMainMenuButton(vec2(x_pos, start_y_pos), start_scale, "Start");
+	createMainMenuButton(vec2(x_pos, resume_y_pos), resume_scale, "Resume");
+	createMainMenuButton(vec2(x_pos, level_select_y_pos), level_select_scale, "Level Select");
+	createMainMenuButton(vec2(x_pos, quit_y_pos), quit_scale, "Quit");
+}
+
 // Compute collisions between entities
 void WorldSystem::handle_collisions(float elapsed_ms) {
 	std::vector<Entity> EntitiesToRemove = {};
@@ -582,7 +658,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 
 	ComponentContainer<Collision>& collision_container = registry.collisions;
 	// boundary box scale
-	float bb_scale = 0.43f;
+	float bb_scale = 0.40f;
 	vec2 collisionThreshHold = vec2(GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX) * 0.1f;
 	// loop over all collisions
 	for (uint i = 0; i < collision_container.components.size(); i++) {
@@ -615,7 +691,8 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 			MaxMovementEntityBounds.x > MinTileEntityBounds.x) {
 					
 			// pushing out of box code
-			if ((tilePosition.position.y - MovementEntityCalculatedPosition.y) >= tilePosition.scale.y * 0.4f || movement.velocity.y > PLAYER_MAX_SPEED)
+			if (std::abs(tilePosition.position.y - MovementEntityCalculatedPosition.y) >= tilePosition.scale.y * 0.7f || movement.velocity.y > PLAYER_MAX_SPEED
+				|| registry.movingPlatforms.has(e))
 			{
 				bShouldMoveUp = true;
 			}
@@ -645,7 +722,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 				movement.velocity.y = 0.0f;
 			}
 			// pushing out of box code
-			if ((MovementEntityCalculatedPosition.y - tilePosition.position.y) >= tilePosition.scale.y * 0.4f)
+			if (std::abs(MovementEntityCalculatedPosition.y - tilePosition.position.y) >= tilePosition.scale.y * 0.7f)
 			{
 				bShouldMoveDown = true;
 			}
@@ -659,7 +736,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 		}
 		if (bShouldMoveDown && !collisionState.bot)
 		{
-			motionPosition.position.y = tilePosition.position.y + abs((motionEntityCollider.positionOffset.y / motionEntityCollider.scale.y) * tilePosition.scale.y);
+			motionPosition.position.y = tilePosition.position.y + 0.5f * tilePosition.scale.y + 0.5f * motionEntityCollider.scale.y - 0.5f * abs(motionEntityCollider.positionOffset.y);
 		}
 		MovementEntityCalculatedPosition = motionPosition.position + motionEntityCollider.positionOffset;
 		MaxMovementEntityBounds = MovementEntityCalculatedPosition + motionEntityCollider.scale * bb_scale;
@@ -675,7 +752,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 				movement.velocity.x = 0.0f;
 			}
 			// pushing out of box code
-			if ((MovementEntityCalculatedPosition.x - tilePosition.position.x) >= tilePosition.scale.x * 0.6f)
+			if (std::abs(MovementEntityCalculatedPosition.x - tilePosition.position.x) >= tilePosition.scale.x * 0.7f)
 			{
 				bShouldMoveRight = true;
 			}
@@ -693,7 +770,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 				movement.velocity.x = 0.0f;
 			}
 			// pushing out of box code
-			if ((tilePosition.position.x - MovementEntityCalculatedPosition.x) >= tilePosition.scale.x * 0.6f)
+			if (std::abs(tilePosition.position.x - MovementEntityCalculatedPosition.x) >= tilePosition.scale.x * 0.7f)
 			{
 				bShouldMoveLeft = true;
 			}
@@ -929,7 +1006,7 @@ bool WorldSystem::load_level(const std::string& filename) {
 		}
 		level_file.close();
 
-		// hardcoded cart:
+		//// hardcoded cart:
 		if (filename == "level12.txt") {
 			CreateCart(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX));
 			CreateCart(vec2((9 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
