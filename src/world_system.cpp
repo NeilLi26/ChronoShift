@@ -6,6 +6,7 @@
 #include <cassert>
 #include <sstream>
 #include <iostream>
+#include <string>
 #include <filesystem>
 namespace fs = std::filesystem;
 
@@ -1510,6 +1511,11 @@ void WorldSystem::handleMainMenuButtons(int action) {
 							for (const auto& entry : fs::directory_iterator(save_dir)) {
 								const fs::path save_file{ entry.path() };
 								std::cout << save_file.filename() << std::endl;
+								// update curr level
+								std::string filename = save_file.filename().string();
+								char ch = filename[filename.rfind('.') - 1];
+								int level = std::stoi(std::string(1, ch));
+								currMap = level;
 								load_level(save_file.filename().string());
 								game_screen = GAME_SCREEN_ID::PLAYING;
 								//registry.GlobalWorldCheck.components[0].InFuture = false;
