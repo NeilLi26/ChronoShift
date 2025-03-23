@@ -1070,14 +1070,9 @@ bool WorldSystem::load_level(const std::string& filename) {
 		}
 		level_file.close();
 
-		// hardcoded cart:
-		if (filename == "level12.txt") {
-			CreateCart(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX));
-			CreateCart(vec2((9 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
-		} 
-		else if (filename == "level13.txt") {
-			CreateCart(vec2((3 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
-			CreateCart(vec2((9 + 0.5f) * GRID_CELL_WIDTH_PX, (6 + 0.5f) * GRID_CELL_HEIGHT_PX));
+		// hardcoded cart dd(file doesn't support floats):
+		if (filename == "level14.txt") {
+			CreateCart(vec2((7.5 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
 		}
 
 		// hardcoded tutorial text:
@@ -1421,6 +1416,7 @@ void WorldSystem::handleLevelButtons(int action) {
 						std::string levelFile = "level" + std::to_string(buttonComponent.levelNum) + ".txt";
 
 						currMap = buttonComponent.levelNum;
+						world_level_filename = "level" + std::to_string(currMap) + ".txt";
 						load_level(levelFile);
 
 						registry.GlobalWorldCheck.components[0].InFuture = false;
