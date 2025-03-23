@@ -12,6 +12,13 @@ Advanced Feature:
 
 **[1] Particle System**
 
+- Walking Particles:
+  - To make the future world more distinct and desolate, dirt particles are kicked up when the player walks in the future world
+  - Falling at fast enough speeds also creates dirt particles on impact
+- Vent Particles
+  - As a bonus gameplay feature, and to make the best use out of our particle system, we have created vents
+  - Vents can either blow the player up or down
+  - Particles will move in the direction that the vent is blowing
 
 Basic Features:
 
