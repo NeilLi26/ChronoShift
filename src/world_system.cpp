@@ -1091,6 +1091,8 @@ bool WorldSystem::load_level(const std::string& filename) {
 		// hardcoded cart (file doesn't support floats):
 		if (filename == "level14.txt") {
 			CreateCart(vec2((7.5 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
+		} 
+		else if (filename == "level12.txt") {
 		if (filename == "level12.txt") {
 			CreateCart(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX));
 			CreateCart(vec2((9 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
@@ -1353,6 +1355,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 	}
 }
+
 
 void WorldSystem::handleInputBuffer() {
 	Player& Player = registry.players.components[0];
