@@ -1,5 +1,5 @@
 Audio Log Transcript: 20XX-06-17 21:55
-Subjects <Auto-Detected>: 
+Subjects (Auto-Detected): 
 Dr. K. Hisada, Dr. E. Perron, 
 Hisada: Heard our budget for the robot's 
 getting slashed.
