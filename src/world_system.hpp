@@ -45,9 +45,18 @@ public:
 	bool is_over() const;
 	GAME_SCREEN_ID get_game_screen() { return game_screen; }
 
+	bool WorldSystem::read_next_readable_line(const std::string& filename);
+
 	std::string world_level_filename = "level0.txt";
+	std::string readable_filename = "readable0.txt";
 	bool load_level(const std::string& filename);
 	bool save_level(const std::string& filename);
+
+	void WorldSystem::createLevelSelectorScreen();
+	void WorldSystem::handleLevelButtons(int action);
+
+	void WorldSystem::createMainMenuScreen();
+	void WorldSystem::handleMainMenuButtons(int action);
 
 private:
 
@@ -77,10 +86,14 @@ private:
 
 	int numGridsVertical = (int)((WINDOW_HEIGHT_PX - GRID_CELL_HEIGHT_PX) / GRID_CELL_HEIGHT_PX);
 	int numGridsHorizontal = (int)((WINDOW_WIDTH_PX - GRID_CELL_WIDTH_PX) / GRID_CELL_WIDTH_PX);
+
 	// Game state
 	RenderSystem* renderer;
-	GAME_SCREEN_ID game_screen = GAME_SCREEN_ID::PLAYING;
+	GAME_SCREEN_ID game_screen = GAME_SCREEN_ID::MAIN_MENU;
 	SELECT_TILE_ID SelectedTile = (SELECT_TILE_ID)select_count;
+
+	// UI
+	bool justSwitchedScreen = false;
 
 	// drawing logic
 	bool placingSecondTile = false;
@@ -88,6 +101,12 @@ private:
 	vec2 FirstTilePos = vec2();
 	vec2 SecondTilePos = vec2();
 	int NextTileWorld = -1;
+
+	// readables
+	int currentReadableFile = -1;
+	int currentReadableLine = -1;
+	const std::string readableLocation = "data//readables//";
+	const std::string readableFullPath = PROJECT_SOURCE_DIR + readableLocation;
 
 	float current_speed;
 	float time_since_last_particle = 0.0f;

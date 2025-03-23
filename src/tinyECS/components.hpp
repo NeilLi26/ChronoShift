@@ -171,7 +171,8 @@ enum class TEXTURE_ASSET_ID {
 	ShiftInstructionsFut = ShiftInstructionsPast + 1,
 	JumpInstructionsPast = ShiftInstructionsFut + 1,
 	JumpInstructionsFut = JumpInstructionsPast + 1,
-	TEXTURE_COUNT = JumpInstructionsFut + 1
+	TextboxPast = JumpInstructionsFut + 1,
+	TEXTURE_COUNT = TextboxPast + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -304,8 +305,10 @@ struct CollisionState {
 enum class GAME_SCREEN_ID {
 	PLAYING = 0,
 	TILE_SELECTOR = PLAYING + 1,
-
-	GAME_SCREEN_COUNT = TILE_SELECTOR + 1
+	LEVEL_SELECTOR = TILE_SELECTOR + 1,
+	MAIN_MENU = LEVEL_SELECTOR + 1,
+	READABLE_DISPLAY = MAIN_MENU + 1,
+	GAME_SCREEN_COUNT = READABLE_DISPLAY + 1
 };
 
 struct Selectable {
@@ -328,7 +331,7 @@ struct AiState {
 	// detect approx. 2 block away
 	int detectionRange = 2;
 	bool restoredPast = true;
-	bool restoredFuture = true;
+	bool restoredFuture = false;
 	vec2 pastPosition;
 	vec2 pastVelocity;
 	vec2 futurePosition;
@@ -379,6 +382,24 @@ struct VentParticle
 	VentTiles* vent;
 };
 
+struct MainMenuButton {
+	vec2 position;
+	std::string text;
+	vec3 originalColor;
+	vec3 hoverColor;
+	vec3 greyedOutColor;
+	bool isEnabled = true;
+};
+
+struct LevelSelectButton {
+	vec2 position;
+	int levelNum;
+	vec3 originalColor;
+	vec3 hoverColor;
+	vec2 playerStartPos;
+	bool isEnabled = true;
+};
+
 // font character structure
 struct Character {
 	unsigned int TextureID;  // ID handle of the glyph texture
@@ -386,4 +407,17 @@ struct Character {
 	glm::ivec2   Bearing;    // Offset from baseline to left/top of glyph
 	unsigned int Advance;    // Offset to advance to next glyph
 	char character;
+};
+
+struct Readable
+{
+	vec2 pos;
+	float radius = 1.f;
+	int readable_id;
+	bool bPlayerOn;
+};
+
+struct Textbox
+{
+	std::vector<std::string> text;
 };

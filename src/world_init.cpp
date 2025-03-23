@@ -350,3 +350,94 @@ Entity CreateTextImage(vec2 position, vec2 scale, TEXTURE_ASSET_ID texture_asset
 
 	return entity;
 }
+
+Entity CreateLevelSelectButton(vec2 position, int levelNum, vec2 playerStartPos, vec2 scale, bool isEnabled) {
+	auto entity = Entity();
+	LevelSelectButton& button = registry.levelSelectButtons.emplace(entity);
+	button.position = position;
+	button.levelNum = levelNum;
+	button.playerStartPos = playerStartPos;
+	button.isEnabled = isEnabled;
+
+	vec3& color = registry.colors.emplace(entity);
+	if (isEnabled) {
+		color = vec3((16.f / 255.f), (62.f / 255.f), (122.f / 255.f));
+		button.originalColor = color;
+		button.hoverColor = vec3((31.f / 255.f), (90.f / 255.f), (139.f / 255.f));
+	}
+	else {
+		color = GREYED_OUT_COLOR;
+		button.originalColor = color;
+		button.hoverColor = color;
+	}
+
+
+
+	auto& transform = registry.positions.emplace(entity);
+	transform.angle = 0.f;
+	transform.position = position;
+	transform.scale = scale;
+
+	registry.LevelButtonRenderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::TEXTURE_COUNT,
+			EFFECT_ASSET_ID::EGG,
+			GEOMETRY_BUFFER_ID::DEBUG_LINE
+		}
+	);
+
+	return entity;
+}
+
+Entity createMainMenuButton(vec2 position, vec2 scale, std::string text) {
+	auto entity = Entity();
+
+	MainMenuButton& button = registry.mainMenuButtons.emplace(entity);
+	button.position = position;
+	button.text = text;
+
+	vec3& color = registry.colors.emplace(entity);
+	color = vec3((16.f / 255.f), (62.f / 255.f), (122.f / 255.f));
+	button.originalColor = color;
+	button.greyedOutColor = vec3((100.f / 255.f), (100.f / 255.f), (122.f / 255.f));
+	button.hoverColor = vec3((31.f / 255.f), (90.f / 255.f), (139.f / 255.f));
+
+	auto& transform = registry.positions.emplace(entity);
+	transform.angle = 0.f;
+	transform.position = position;
+	transform.scale = scale;
+
+	registry.MainMenuButtonRenderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::TEXTURE_COUNT,
+			EFFECT_ASSET_ID::EGG,
+			GEOMETRY_BUFFER_ID::DEBUG_LINE
+		}
+	);
+
+	return entity;
+}
+
+Entity CreateReadable(vec2 position, int readable_id, float radius)
+{
+	auto entity = Entity();
+
+	Readable& readable = registry.readables.emplace(entity);
+	readable.pos = position;
+	readable.radius = radius;
+	readable.readable_id = readable_id;
+	readable.bPlayerOn = false;
+
+	return entity;
+}
+
+Entity CreateTextbox()
+{
+	auto entity = Entity();
+
+	Textbox& textbox = registry.textboxes.emplace(entity);
+
+	return entity;
+}

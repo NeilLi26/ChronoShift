@@ -13,6 +13,7 @@
 #include "world_system.hpp"
 #include "particle_system.hpp"
 #include "moving_platform_system.hpp"
+#include "readable_system.hpp"
 
 using Clock = std::chrono::high_resolution_clock;
 
@@ -26,6 +27,7 @@ int main()
 	PhysicsSystem  physics_system;
 	ParticleSystem particle_system;
 	MovingPlatformSystem moving_platform_system;
+	ReadableSystem readable_system;
 
 	// initialize window
 	GLFWwindow* window = world_system.create_window();
@@ -54,15 +56,17 @@ int main()
 		t = now;
 		GAME_SCREEN_ID game_screen = world_system.get_game_screen();
 
-		// CK: be mindful of the order of your systems and rearrange this list only if necessary
-		moving_platform_system.step(elapsed_ms);
-		physics_system.step(elapsed_ms);
-		world_system.handle_collisions(elapsed_ms);
-		world_system.step(elapsed_ms);
-		ai_system.step(elapsed_ms);
-		
-		particle_system.step(elapsed_ms);
+		if (game_screen != GAME_SCREEN_ID::LEVEL_SELECTOR && game_screen != GAME_SCREEN_ID::MAIN_MENU) {
+			// CK: be mindful of the order of your systems and rearrange this list only if necessary
+			moving_platform_system.step(elapsed_ms);
+			physics_system.step(elapsed_ms);
+			readable_system.step();
+			world_system.handle_collisions(elapsed_ms);
+			world_system.step(elapsed_ms);
+			ai_system.step(elapsed_ms);
 
+			particle_system.step(elapsed_ms);
+		}
 		renderer_system.draw(game_screen);
 	}
 

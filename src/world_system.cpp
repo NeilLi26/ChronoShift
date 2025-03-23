@@ -110,11 +110,15 @@ bool WorldSystem::start_and_load_sounds() {
 	bool shifting_to_past = SoundSystem::getInstance().loadSoundEffect("shifting_to_past", "shifting_to_past.wav");
 	bool shifting_to_future = SoundSystem::getInstance().loadSoundEffect("shifting_to_future", "shifting_to_future.wav");
 	bool jumping = SoundSystem::getInstance().loadSoundEffect("jumping", "jumping.wav");
+	bool thud = SoundSystem::getInstance().loadSoundEffect("thud", "thud.wav");
 	bool level_transition = SoundSystem::getInstance().loadSoundEffect("level_transition", "level_transition.wav");
+	bool mouse_click_1 = SoundSystem::getInstance().loadSoundEffect("mouse_click_1", "mouse_click_1.wav");
+	bool mouse_click_2 = SoundSystem::getInstance().loadSoundEffect("mouse_click_2", "mouse_click_2.wav");
 	bool background_music = SoundSystem::getInstance().loadMusic("background_music", "background_music.wav");
 
 	// check if all sounds loaded properly
-	if (!walking || !stuck || !shifting_to_past || !shifting_to_future || !jumping || !level_transition || !background_music)
+	if (!walking || !stuck || !shifting_to_past || !shifting_to_future || !jumping || !level_transition  || 
+		!mouse_click_1 || !mouse_click_2 || !background_music)
 	{
 		return false;
 	}
@@ -136,6 +140,10 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	// start playing background music indefinitely
 	std::cout << "Starting music..." << std::endl;
 	SoundSystem::getInstance().playMusic("background_music");
+
+	// create UI
+	createMainMenuScreen();
+	createLevelSelectorScreen();
 }
 
 // Update our game world
@@ -283,7 +291,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// spawn particles on fall
 	if (Player.wasFalling)
 	{
+		SoundSystem::getInstance().playSoundEffect("thud", 0);
 		Player.wasFalling = false;
+
 		if (CurrentlyInFuture)
 		{
 			int numParticles = (uniform_dist(rng) * 3 + 3) * Player.prevFallingVelocity * 0.6f / PLAYER_MAX_SPEED;
@@ -507,10 +517,18 @@ void WorldSystem::restart_game() {
 	inputBuffer.clear();
 	currFrame = 0;
 
+	// remove everything except the main menu and level select buttons
+	for (int i = (int)registry.positions.components.size() - 1; i >= 0; --i) {
+		if (!registry.levelSelectButtons.has(registry.positions.entities[i]) && !registry.mainMenuButtons.has(registry.positions.entities[i])) {
+				registry.remove_all_components_of(registry.positions.entities[i]);
+		}
+	}
+
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
-	while (registry.positions.entities.size() > 0)
-		registry.remove_all_components_of(registry.positions.entities.back());
+	//while (registry.positions.entities.size() > 0)
+	//	registry.remove_all_components_of(registry.positions.entities.back());
+
 
 	// debugging for memory/component leaks
 	registry.list_all_components();
@@ -542,6 +560,7 @@ void WorldSystem::restart_game() {
 	LevelComplete = false;
 	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, (WINDOW_HEIGHT_PX - (2.2 * Player_BB_HEIGHT)) / 2});
 	// createPlayer(renderer, { WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 - GRID_CELL_HEIGHT_PX / 2 });
+	CreateTextbox();
 
 	if (renderer->bDebugging && registry.selectables.size() == 0) {
 		// TODO A2: create the selectable tiles for the tile-selector screen
@@ -856,6 +875,49 @@ bool WorldSystem::is_over() const {
 	return bool(glfwWindowShouldClose(window));
 }
 
+bool WorldSystem::read_next_readable_line(const std::string& filename) {
+	std::cout << "Reading from readable file: " << filename << std::endl;
+
+	Textbox& textbox = registry.textboxes.components[0];
+
+	std::string fullFile = readableFullPath + filename;
+	std::ifstream level_file(fullFile);
+
+	while (!textbox.text.empty()) {
+		textbox.text.pop_back();
+	}
+
+	if (level_file.is_open())
+	{
+		std::string line;
+
+		for (int i = 0; i < currentReadableLine; i++) {
+			if (!level_file.eof()) {
+				std::getline(level_file, line);
+			}
+			else {
+				assert("Impossible to have previously read until `currentReadableLine`, as the file is not long enough.");
+			}
+		}
+
+		// read 3 lines from the file
+		for (int i = 0; i < 3; i++) {
+			if (!level_file.eof()) {
+				std::getline(level_file, line);
+				textbox.text.push_back(line);
+				currentReadableLine++;
+			}
+			else {
+				currentReadableLine = -1;
+				break;
+			}
+		}
+		level_file.close();
+		return true;
+	}
+	return false;
+}
+
 bool WorldSystem::save_level(const std::string& filename) {
 
 	std::cout << "Saving level file: " << filename << std::endl;
@@ -934,6 +996,9 @@ bool WorldSystem::load_level(const std::string& filename) {
 	}
 	for (auto& particle : registry.particles.entities) {
 		registry.remove_all_components_of(particle);
+	}
+	for (auto& readable : registry.readables.entities) {
+		registry.readables.remove(readable);
 	}
 	registry.screenStates.components[0].screenTexture = (SCREEN_TEXTURE_ASSET_ID) std::min(currMap * 2, screen_texture_count);
 
@@ -1040,6 +1105,19 @@ bool WorldSystem::load_level(const std::string& filename) {
 				vec2((5.5) * GRID_CELL_WIDTH_PX, (0.75) * GRID_CELL_HEIGHT_PX),
 				TEXTURE_ASSET_ID::JumpInstructionsFut, true);
 		}
+
+		// hardcoded readable creation
+		if (filename == "level1.txt") {
+			CreateReadable(vec2((3 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX), 0);
+			CreateReadable(vec2((10 + 0.5f) * GRID_CELL_WIDTH_PX, (7 + 0.5f) * GRID_CELL_HEIGHT_PX), 1);
+		}
+		else if (filename == "level3.txt") {
+			CreateReadable(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX), 2);
+		}
+		else if (filename == "level5.txt") {
+			CreateReadable(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX), 3);
+		}
+
 		return true;
 	}
 	return false;
@@ -1068,43 +1146,93 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	Movement& PlayerMotion = registry.movements.get(PlayerEntity);
 	Position& PlayerPosition = registry.positions.get(PlayerEntity);
 
-	if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT || key == GLFW_KEY_D || key == GLFW_KEY_RIGHT))
-	{
-		inputBuffer[key] = true;
-
-	}
-
-	if (key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT)
-	{
-		if (action == GLFW_PRESS) {
+	// only register player actions when playing
+	if (game_screen != GAME_SCREEN_ID::MAIN_MENU && game_screen != GAME_SCREEN_ID::LEVEL_SELECTOR && game_screen != GAME_SCREEN_ID::READABLE_DISPLAY) {
+		if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT || key == GLFW_KEY_D || key == GLFW_KEY_RIGHT))
+		{
 			inputBuffer[key] = true;
+
 		}
-		if (action == GLFW_RELEASE) {
-			inputBufferFrameTracker[key] = currFrame;
+
+		if (key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT)
+		{
+			if (action == GLFW_PRESS) {
+				inputBuffer[key] = true;
+			}
+			if (action == GLFW_RELEASE) {
+				inputBufferFrameTracker[key] = currFrame;
+			}
+		}
+
+		if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT || key == GLFW_KEY_A || key == GLFW_KEY_LEFT))
+		{
+			// only set velocity to 0 if both left and right buttons aren't being pressed
+			inputBuffer[key] = false;
+			if (!inputBuffer[GLFW_KEY_D] && !inputBuffer[GLFW_KEY_A] && !inputBuffer[GLFW_KEY_RIGHT] && !inputBuffer[GLFW_KEY_LEFT]) {
+				PlayerMotion.velocity.x = 0.0f;
+			}
+
+		}
+
+		// M1: jump with space/w/up
+		if (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP && !Player.stuckInWall) {
+			if (action == GLFW_PRESS) {
+				inputBuffer[key] = true;
+			}
+			if (action == GLFW_RELEASE) {
+				inputBufferFrameTracker[key] = currFrame;
+			}
+
+		}
+
+		if (action == GLFW_PRESS && key == GLFW_KEY_E 
+			&& !registry.GlobalWorldCheck.components[0].InFuture
+			&& !Player.stuckInWall) {
+			for (uint i = 0; i < registry.readables.size(); i++)
+			{
+				Readable& readable = registry.readables.components[i];
+
+				if (readable.bPlayerOn) {
+					game_screen = GAME_SCREEN_ID::READABLE_DISPLAY;
+
+					readable.bPlayerOn = true;
+					currentReadableFile = readable.readable_id;
+					currentReadableLine = 0;
+					readable_filename = "readable" + std::to_string(currentReadableFile) + ".txt";
+					read_next_readable_line(readable_filename);
+
+					CreateTextImage(vec2((6.5 + 0.5) * GRID_CELL_WIDTH_PX, (8.4 + 0.5f) * GRID_CELL_HEIGHT_PX),
+						vec2((13.5) * GRID_CELL_WIDTH_PX, (2.0) * GRID_CELL_HEIGHT_PX),
+						TEXTURE_ASSET_ID::TextboxPast, false);
+
+					inputBuffer[GLFW_KEY_D] = false;
+					inputBuffer[GLFW_KEY_RIGHT] = false;
+					inputBuffer[GLFW_KEY_A] = false;
+					inputBuffer[GLFW_KEY_LEFT] = false;
+					PlayerMotion.velocity.x = 0.0f;
+				}
+			}
+		}
+	}
+	else if (game_screen == GAME_SCREEN_ID::READABLE_DISPLAY) {
+		if (action == GLFW_PRESS && key == GLFW_KEY_E && !registry.GlobalWorldCheck.components[0].InFuture) {
+			read_next_readable_line(readable_filename);
+			if (currentReadableLine == -1) {
+				currentReadableFile = -1;
+				game_screen = GAME_SCREEN_ID::PLAYING;
+				for (uint i = 0; i < registry.textImages.size(); i++) {
+					Entity& textImageEntity = registry.textImages.entities[i];
+					TextImage& textImage = registry.textImages.get(textImageEntity);
+					if (textImage.TextImage == TEXTURE_ASSET_ID::TextboxPast) {
+						registry.remove_all_components_of(textImageEntity);
+						break;
+					}
+				}
+			}
 		}
 	}
 
-	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT || key == GLFW_KEY_A || key == GLFW_KEY_LEFT))
-	{
-		// only set velocity to 0 if both left and right buttons aren't being pressed
-		inputBuffer[key] = false;
-		if (!inputBuffer[GLFW_KEY_D] && !inputBuffer[GLFW_KEY_A] && !inputBuffer[GLFW_KEY_RIGHT] && !inputBuffer[GLFW_KEY_LEFT]) {
-			PlayerMotion.velocity.x = 0.0f;
-		}
-
-	}
-
-	// M1: jump with space/w/up
-	if (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP && !Player.stuckInWall) {
-		if (action == GLFW_PRESS) {
-			inputBuffer[key] = true;
-		}
-		if (action == GLFW_RELEASE) {
-			inputBufferFrameTracker[key] = currFrame;
-		}
-
-	}
-
+	// debugging actions
 	if (renderer->bDebugging)
 	{
 		// A2: P - switch to playing mode
@@ -1120,6 +1248,16 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 					game_screen = GAME_SCREEN_ID::TILE_SELECTOR;
 					std::cout << "level drawing screen" << std::endl;
 				}
+			}
+		}
+
+		// U - level selector
+		if (key == GLFW_KEY_U && action == GLFW_PRESS) {
+			if (game_screen == GAME_SCREEN_ID::PLAYING) {
+				game_screen = GAME_SCREEN_ID::LEVEL_SELECTOR;
+			}
+			else if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
+				game_screen = GAME_SCREEN_ID::PLAYING;
 			}
 		}
 
@@ -1224,10 +1362,12 @@ void WorldSystem::handleInputBuffer() {
 			inputBuffer[key] = false;
 		}
 		// world shift
-		if (state && (key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT) && !Shifting) {
-			registry.GlobalWorldCheck.components[0].InFuture = !registry.GlobalWorldCheck.components[0].InFuture;
-			Shifting = true;
-			inputBuffer[key] = false;
+		if (game_screen != GAME_SCREEN_ID::MAIN_MENU && game_screen != GAME_SCREEN_ID::LEVEL_SELECTOR) {
+			if (state && (key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT) && !Shifting) {
+				registry.GlobalWorldCheck.components[0].InFuture = !registry.GlobalWorldCheck.components[0].InFuture;
+				Shifting = true;
+				inputBuffer[key] = false;
+			}
 		}
 
 	}
@@ -1250,11 +1390,134 @@ void WorldSystem::handleInputBuffer() {
 	}
 }
 
+void WorldSystem::handleLevelButtons(int action) {
+	/* ignore first click so that a level is not immediately loaded when switching
+	 * from main menu to level selector
+	*/ 
+	if (justSwitchedScreen) {
+		justSwitchedScreen = false;
+		return;
+	}
+
+	if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
+		for (auto& button : registry.levelSelectButtons.entities) {
+			auto& buttonComponent = registry.levelSelectButtons.get(button);
+			auto& transform = registry.positions.get(button);
+			auto& color = registry.colors.get(button);
+			float sizeX = transform.scale.x / 2;
+			float sizeY = transform.scale.y / 2;
+
+			if ((transform.position.x - sizeX <= mouse_pos_x)
+				&& (mouse_pos_x <= transform.position.x + sizeX)
+				&& (transform.position.y - sizeY <= mouse_pos_y)
+				&& (mouse_pos_y <= transform.position.y + sizeY)) {
+				color = buttonComponent.hoverColor;
+				if (action == GLFW_PRESS && buttonComponent.isEnabled) {
+					SoundSystem::getInstance().playSoundEffect("mouse_click_2", 0);
+
+					if (buttonComponent.levelNum == -1) {
+						game_screen = GAME_SCREEN_ID::MAIN_MENU;
+					}
+					else {
+						std::string levelFile = "level" + std::to_string(buttonComponent.levelNum) + ".txt";
+
+						currMap = buttonComponent.levelNum;
+						load_level(levelFile);
+
+						registry.GlobalWorldCheck.components[0].InFuture = false;
+						auto& player = registry.players.entities[0];
+						auto& playerTransform = registry.positions.get(player);
+						playerTransform.position = buttonComponent.playerStartPos;
+
+						game_screen = GAME_SCREEN_ID::PLAYING;
+					}
+				}
+			} else {
+				color = buttonComponent.originalColor;
+			}
+		}
+	}
+}
+
+void WorldSystem::handleMainMenuButtons(int action) {
+	if (game_screen == GAME_SCREEN_ID::MAIN_MENU) {
+		for (auto& button_entity : registry.mainMenuButtons.entities) {
+			auto& button = registry.mainMenuButtons.get(button_entity);
+			auto& transform = registry.positions.get(button_entity);
+			auto& color = registry.colors.get(button_entity);
+			float size_x = transform.scale.x / 2;
+			float size_y = transform.scale.y / 2;
+
+			// TODO: disable resume button until save file is present
+			// if (button.text == "Resume" && !saveFileExists())
+			if (button.text == "Resume") {
+				button.isEnabled = false;
+				button.originalColor = button.greyedOutColor;
+				button.hoverColor = button.greyedOutColor;
+			} else {
+				button.isEnabled = true;
+			}
+
+			
+			// check if button has been clicked
+			if ((transform.position.x - size_x <= mouse_pos_x)
+				&& (mouse_pos_x <= transform.position.x + size_x)
+				&& (transform.position.y - size_y <= mouse_pos_y)
+				&& (mouse_pos_y <= transform.position.y + size_y)) 
+			{
+
+				color = button.hoverColor;
+
+				// check if button is enabled
+				if (button.isEnabled) 
+				{
+					if (action == GLFW_PRESS) 
+					{
+						SoundSystem::getInstance().playSoundEffect("mouse_click_1", 0);
+
+						std::cout << "pressed button: " << button.text << std::endl;
+
+						if (button.text == "Start") 
+						{
+							registry.GlobalWorldCheck.components[0].InFuture = false;
+							game_screen = GAME_SCREEN_ID::PLAYING;
+							load_level("level0.txt");
+						}
+						else if (button.text == "Resume") 
+						{
+							// TODO: load correct level from save file
+							// registry.GlobalWorldCheck.components[0].InFuture = false;
+							// game_screen = GAME_SCREEN_ID::PLAYING;
+							// load_level("level0.txt");
+						}
+						else if (button.text == "Level Select") 
+						{
+							game_screen = GAME_SCREEN_ID::LEVEL_SELECTOR;
+							justSwitchedScreen = true;
+						}
+						else 
+						{
+							close_window();
+						}
+					}
+				}
+			}
+			else {
+				color = button.originalColor;
+			}
+		}
+	}
+}
+
 void WorldSystem::on_mouse_move(vec2 mouse_position) {
 
 	// record the current mouse position
 	mouse_pos_x = mouse_position.x;
 	mouse_pos_y = mouse_position.y;
+
+	// for button hovering
+	handleMainMenuButtons(0);
+	handleLevelButtons(0);
 }
 
 void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
@@ -1272,8 +1535,9 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 		// TODO A2: left-click adds a tile (or cycles to next tile if already occupied)
 		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 		if (button == GLFW_MOUSE_BUTTON_LEFT) {
-
-			// TODO: calculate the tile location based on the mouse location
+			// handle button mouse click on UI
+			handleMainMenuButtons(action);
+			handleLevelButtons(action);
 
 			if (!renderer->bDebugging)
 				return;
@@ -1282,7 +1546,7 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 			{
 				if (!placingSecondTile)
 				{
-					std::cout << "spawnnig" << std::endl;
+					std::cout << "spawning" << std::endl;
 					if (SelectedTile == (SELECT_TILE_ID::BASE_TILE))
 					{
 						CreateTile(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX), vec2(0, 0), vec2(0, 0), vec2(0, 0), true, CurrentlyInFuture, -1, false);
