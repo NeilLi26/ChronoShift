@@ -7,6 +7,23 @@
 - Goal of game is to go through the different maps and make it to the end of the level
 
 # Milestone 3:
+## Playability:
+- From past expereinces during cross play sessions, the average player takes over 10 minutes to complete the entire game, and we have only added levels since then.
+
+## Robustness:
+- Memory tests were taken with the local visual studio diagnostic tool, with marginal to little variance in allocation across long runtimes, and many calls to restart the program.
+- Tabbing out, minimizing the window, and such do not cause issues as the gap between two frames has been limited
+- No performance bottlenecks at the moment, even when testing on battery saver mode on laptop(no gpu)
+
+## Stability
+- Game resolution is maintained, and scalable on the back end.
+
+**Test plan - a list of player or game actions and their excepted outcomes.**
+- found in: team-02/docs/test-plan.docx
+
+**Bug list (preliminary) - Google Sheets or Microsoft Excel spreadsheet.**
+- found in: team-02/docs/bug-report.xlsx
+
 ## Creative Elements:
 Advanced Feature:
 
