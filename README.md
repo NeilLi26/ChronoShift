@@ -52,6 +52,15 @@ Basic Features:
 
 **[2] Readables**
 
+- Readables:
+  - To give the reader more information about the world, added readables
+  - Player can press "E" near terminals to read text, and press "E" until all text has been read
+  - Text displays on a text box, which only appears when in `GAME_SCREEN_ID::READABLE_DISPLAY`
+
+- Code:
+  - Read the next three lines of text from the text file: [read_next_readable_line](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/b22dd108c7937fc755905e2b825d451d0470aec0/src/world_system.cpp#L881-L922)
+  - Press "E" to read: [on_key](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/b22dd108c7937fc755905e2b825d451d0470aec0/src/world_system.cpp#L1186-L1231)
+
 **[3] Saving/Loading**
 
 ## Other Elements:
