@@ -523,12 +523,19 @@ void WorldSystem::restart_game() {
 				registry.remove_all_components_of(registry.positions.entities[i]);
 		}
 	}
-
+	for (int i = (int)registry.particles.size() - 1; i >= 0; --i) {
+		registry.remove_all_components_of(registry.particles.entities[i]);
+	}
+	for (int i = (int)registry.ventParticles.size() - 1; i >= 0; --i) {
+		registry.remove_all_components_of(registry.ventParticles.entities[i]);
+	}
+	for (int i = (int)registry.ventParticles.size() - 1; i >= 0; --i) {
+		registry.remove_all_components_of(registry.ventParticles.entities[i]);
+	}
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
 	//while (registry.positions.entities.size() > 0)
 	//	registry.remove_all_components_of(registry.positions.entities.back());
-
 
 	// debugging for memory/component leaks
 	registry.list_all_components();
@@ -555,13 +562,19 @@ void WorldSystem::restart_game() {
 		}
 	}
 
-	registry.GlobalWorldCheck.emplace(Entity());
-
+	if (registry.GlobalWorldCheck.size() == 0)
+	{
+		registry.GlobalWorldCheck.emplace(Entity());
+	}
+	
 	LevelComplete = false;
 	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, (WINDOW_HEIGHT_PX - (2.2 * Player_BB_HEIGHT)) / 2});
 	// createPlayer(renderer, { WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 - GRID_CELL_HEIGHT_PX / 2 });
-	CreateTextbox();
-
+	if (registry.textboxes.size() == 0)
+	{
+		CreateTextbox();
+	}
+	
 	if (renderer->bDebugging && registry.selectables.size() == 0) {
 		// TODO A2: create the selectable tiles for the tile-selector screen
 		CreateSelectableTile(vec2(0.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(1.0f, 0.2f, 0.2f), SELECT_TILE_ID::BASE_TILE);
@@ -584,7 +597,7 @@ void WorldSystem::restart_game() {
 }
 
 vec2 convertFromTilePos(ivec2 tilePos) {
-	return vec2(tilePos.x * GRID_CELL_WIDTH_PX + Player_BB_WIDTH * 0.5f, tilePos.y * GRID_CELL_HEIGHT_PX + Player_BB_HEIGHT * 0.5f);
+	return vec2(tilePos.x * GRID_CELL_WIDTH_PX + Player_BB_WIDTH * 0.5f, tilePos.y * GRID_CELL_HEIGHT_PX);
 }
 
 // TODO M3: to enable or disable level button. 
@@ -677,7 +690,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 
 	ComponentContainer<Collision>& collision_container = registry.collisions;
 	// boundary box scale
-	float bb_scale = 0.43f;
+	float bb_scale = 0.40f;
 	vec2 collisionThreshHold = vec2(GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX) * 0.1f;
 	// loop over all collisions
 	for (uint i = 0; i < collision_container.components.size(); i++) {
@@ -710,7 +723,8 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 			MaxMovementEntityBounds.x > MinTileEntityBounds.x) {
 					
 			// pushing out of box code
-			if ((tilePosition.position.y - MovementEntityCalculatedPosition.y) >= tilePosition.scale.y * 0.4f || movement.velocity.y > PLAYER_MAX_SPEED)
+			if (std::abs(tilePosition.position.y - MovementEntityCalculatedPosition.y) >= tilePosition.scale.y * 0.7f || movement.velocity.y > PLAYER_MAX_SPEED
+				|| registry.movingPlatforms.has(e))
 			{
 				bShouldMoveUp = true;
 			}
@@ -740,7 +754,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 				movement.velocity.y = 0.0f;
 			}
 			// pushing out of box code
-			if ((MovementEntityCalculatedPosition.y - tilePosition.position.y) >= tilePosition.scale.y * 0.4f)
+			if (std::abs(MovementEntityCalculatedPosition.y - tilePosition.position.y) >= tilePosition.scale.y * 0.7f)
 			{
 				bShouldMoveDown = true;
 			}
@@ -754,7 +768,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 		}
 		if (bShouldMoveDown && !collisionState.bot)
 		{
-			motionPosition.position.y = tilePosition.position.y + abs((motionEntityCollider.positionOffset.y / motionEntityCollider.scale.y) * tilePosition.scale.y);
+			motionPosition.position.y = tilePosition.position.y + 0.5f * tilePosition.scale.y + 0.5f * motionEntityCollider.scale.y - 0.5f * abs(motionEntityCollider.positionOffset.y);
 		}
 		MovementEntityCalculatedPosition = motionPosition.position + motionEntityCollider.positionOffset;
 		MaxMovementEntityBounds = MovementEntityCalculatedPosition + motionEntityCollider.scale * bb_scale;
@@ -770,7 +784,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 				movement.velocity.x = 0.0f;
 			}
 			// pushing out of box code
-			if ((MovementEntityCalculatedPosition.x - tilePosition.position.x) >= tilePosition.scale.x * 0.6f)
+			if (std::abs(MovementEntityCalculatedPosition.x - tilePosition.position.x) >= tilePosition.scale.x * 0.7f)
 			{
 				bShouldMoveRight = true;
 			}
@@ -788,7 +802,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 				movement.velocity.x = 0.0f;
 			}
 			// pushing out of box code
-			if ((tilePosition.position.x - MovementEntityCalculatedPosition.x) >= tilePosition.scale.x * 0.6f)
+			if (std::abs(tilePosition.position.x - MovementEntityCalculatedPosition.x) >= tilePosition.scale.x * 0.7f)
 			{
 				bShouldMoveLeft = true;
 			}
@@ -1060,10 +1074,13 @@ bool WorldSystem::load_level(const std::string& filename) {
 		}
 		level_file.close();
 
-		// hardcoded cart (file doesn't support floats):
-		if (filename == "level14.txt") {
-			CreateCart(vec2((7.5 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
-		}
+		if (filename == "level12.txt") {
+			CreateCart(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX));
+			CreateCart(vec2((9 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
+		} 
+		else if (filename == "level13.txt") {
+			CreateCart(vec2((3 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
+			CreateCart(vec2((9 + 0.5f) * GRID_CELL_WIDTH_PX, (6 + 0.5f) * GRID_CELL_HEIGHT_PX));
 
 		// hardcoded tutorial text:
 		if (filename == "level0.txt") {

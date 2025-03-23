@@ -6,6 +6,68 @@
 - Left-Shift to switch worlds
 - Goal of game is to go through the different maps and make it to the end of the level
 
+# Milestone 3:
+## Playability:
+- From past expereinces during cross play sessions, the average player takes over 10 minutes to complete the entire game, and we have only added levels since then.
+
+## Robustness:
+- Memory tests were taken with the local visual studio diagnostic tool, with marginal to little variance in allocation across long runtimes, and many calls to restart the program.
+- Tabbing out, minimizing the window, and such do not cause issues as the gap between two frames has been limited
+- No performance bottlenecks at the moment, even when testing on battery saver mode on laptop(no gpu)
+
+## Stability
+- Game resolution is maintained, and scalable on the back end.
+
+**Test plan - a list of player or game actions and their excepted outcomes.**
+- found in: team-02/docs/test-plan.docx
+
+**Bug list (preliminary) - Google Sheets or Microsoft Excel spreadsheet.**
+- found in: team-02/docs/bug-report.xlsx
+
+## Creative Elements:
+Advanced Feature:
+
+**[1] Particle System**
+
+- Walking Particles:
+  - To make the future world more distinct and desolate, dirt particles are kicked up when the player walks in the future world
+  - Falling at fast enough speeds also creates dirt particles on impact
+- Vent Particles
+  - As a bonus gameplay feature, and to make the best use out of our particle system, we have created vents
+  - Vents can either blow the player up or down
+  - Particles will move in the direction that the vent is blowing
+
+- Code:
+  - shaders: custom particle [fragment](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/main/shaders/particle.fs.glsl) and [vertex](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/main/shaders/particle.vs.glsl) shaders to use instanced rendering and maximize performance.
+  - [Buffers and rendering calls](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/39bbd19a1c320437b4230ac9b2f65b94c83a7e4a/src/render_system.cpp#L401C1-L524C2): instanced rendering is done through a particle buffer that stores the size, position, and color of the particles
+  - [Particle System](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/main/src/particle_system.cpp) used move and scale particles, as well as feed the particle information to the particle buffers for the instanced rendering
+  - [Particles](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/39bbd19a1c320437b4230ac9b2f65b94c83a7e4a/src/world_system.cpp#L247C1-L282C4) will be created if the player is walking on the ground in the future world.
+  - [Particles](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/39bbd19a1c320437b4230ac9b2f65b94c83a7e4a/src/world_system.cpp#L291C2-L331C3) will be created if the player has fallen in the future world, the speed and number of particles spawned is dependant on the final speed of the player before falling.
+  - [Vents will spawn particles](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/39bbd19a1c320437b4230ac9b2f65b94c83a7e4a/src/particle_system.cpp#L29C3-L51C4) in the past world. The number of particles spawned, color of the particles, initial size of the particles, and final size of the particles will be random.
+
+Basic Features:
+
+**[2] Readables**
+
+**[3] Saving/Loading**
+
+## Other Elements:
+**[1] UI - Main Menu**
+- Integrated FreeType fonts to implement text rendering
+    - [Rendering Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/d0829d8920db37cf585c0a88d0b289864dbaa650/src/render_system.cpp#L658-L700)
+- Implmented button components
+    - [Creating Main Menu](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/d0829d8920db37cf585c0a88d0b289864dbaa650/src/world_system.cpp#L653-L673)
+    - [Creating Main Menu Buttons](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/d0829d8920db37cf585c0a88d0b289864dbaa650/src/world_init.cpp#L393-L421)
+    - [Main Menu Button Handling](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/d0829d8920db37cf585c0a88d0b289864dbaa650/src/world_system.cpp#L1444-L1512)
+
+![image](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/assets/11448/c5c4a7c8-3da8-40cf-9fea-581a3fd10b84)
+
+**[2] UI - Level Select**
+
+**[3] Sound System**
+- Added sfx for clicking buttons in UI
+- Added sfx when player impacts ground after jumping/falling
+
 # Milestone 2:
 ## Required Elements:
 **[1] Improved Game AI**

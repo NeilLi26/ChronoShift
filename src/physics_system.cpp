@@ -165,7 +165,7 @@ void PhysicsSystem::step(float elapsed_ms)
 	auto& movement_registry = registry.movements;
 	auto& aabb_collision_registry = registry.aabbColliders;
 	auto& vents_registry = registry.vents;
-
+	auto& moving_platform_registry = registry.movingPlatforms;
 	auto& carts_registry = registry.carts;
 
 	// Player Data
@@ -283,6 +283,10 @@ void PhysicsSystem::step(float elapsed_ms)
 			if (entity_j == entity_i)
 				continue;
 
+			// moving platforms get calculated afterwards
+			if (registry.movingPlatforms.has(entity_j))
+				continue;
+
 			AABBCollider& position_j = aabb_collision_registry.components[j];
 
 			// mesh collision
@@ -326,11 +330,44 @@ void PhysicsSystem::step(float elapsed_ms)
 				{ 
 					registry.collisions.emplace_with_duplicates(entity_j, entity_i);
 				}
-				// Create a collisions event
-				// We are abusing the ECS system a bit in that we potentially insert muliple collisions for the same entity
-				// CK: why the duplication, except to allow searching by entity_id
-				//registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-				
+			}
+		}
+	}
+
+	// moving platform collisions are handled last
+	for (int j = 0; j < moving_platform_registry.size(); j++)
+	{
+		Entity entity_j = moving_platform_registry.entities[j];
+		AABBCollider& position_j = aabb_collision_registry.get(entity_j);
+
+		for (uint i = 0; i < movement_registry.components.size(); i++)
+		{
+			Entity entity_i = movement_registry.entities[i];
+			AABBCollider& position_i = aabb_collision_registry.get(entity_i);
+			// mesh collision
+			if (registry.players.has(entity_i)) {
+				PlayerOctagonCollider& position_i = registry.octColliders.get(entity_i);
+				position_i.AttachedPosition = registry.positions.get(entity_i).position;
+
+				// checking for collisions in same world
+				if ((registry.GlobalWorldCheck.components[0].InFuture == registry.FutureWorldElements.has(entity_j) ||
+					movement_registry.has(entity_j)) && meshCollides(position_i, position_j))
+				{
+					if (!registry.players.has(entity_j))
+					{
+						registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+					}
+				}
+				continue;
+			}
+
+			//checking for collisions in same world
+			if ((registry.GlobalWorldCheck.components[0].InFuture == registry.FutureWorldElements.has(entity_j) || movement_registry.has(entity_j)) && collides(position_i, position_j))
+			{
+				if (!registry.players.has(entity_j))
+				{
+					registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+				}
 			}
 		}
 	}
