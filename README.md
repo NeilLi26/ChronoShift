@@ -32,6 +32,9 @@ Basic Features:
 
 **[2] UI - Level Select**
 
+**[3] Sound System
+- Added sfx for clicking buttons in UI
+- Added sfx when player impacts ground after jumping/falling
 
 # Milestone 2:
 ## Required Elements:
