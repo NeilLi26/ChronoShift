@@ -839,33 +839,23 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 		AABBCollider& playerColliderPosition = registry.aabbColliders.get(other);
 		vec2 PlayerCalculatedPosition = playerColliderPosition.position + playerColliderPosition.positionOffset;
 
-		// path on right side of map
-		if (tilePosition.position.x > WINDOW_WIDTH_PX * 0.95 &&
-			movement.velocity.x > 0 &&
-			PlayerCalculatedPosition.x > WINDOW_WIDTH_PX - GRID_CELL_WIDTH_PX * 0.25) {
+			// path on right side of map
+		if ((tilePosition.position.x > WINDOW_WIDTH_PX * 0.95 &&
+				movement.velocity.x > 0 &&
+				PlayerCalculatedPosition.x > WINDOW_WIDTH_PX - GRID_CELL_WIDTH_PX * 0.25) ||
+			// path on left side of map
+			(tilePosition.position.x < WINDOW_WIDTH_PX * 0.1 &&
+				movement.velocity.x < 0 &&
+				PlayerCalculatedPosition.x < GRID_CELL_WIDTH_PX * 0.25) || 
+			// path on bottom side of map
+			(tilePosition.position.y < WINDOW_HEIGHT_PX * 0.1 &&
+				movement.velocity.y < 0 &&
+				PlayerCalculatedPosition.y < GRID_CELL_HEIGHT_PX * 0.25) || 
+			// path on top side of map
+			(tilePosition.position.y > WINDOW_HEIGHT_PX * 0.9 &&
+				movement.velocity.y > 0 &&
+				PlayerCalculatedPosition.y > GRID_CELL_HEIGHT_PX - WINDOW_HEIGHT_PX * 0.25)) {
 			LevelComplete = true;
-		}
-		// path on left side of map
-		else if (tilePosition.position.x < WINDOW_WIDTH_PX * 0.1 &&
-			movement.velocity.x < 0 &&
-			PlayerCalculatedPosition.x < GRID_CELL_WIDTH_PX * 0.25) {
-			LevelComplete = true;
-		}
-		// path on bottom side of map
-		else if (tilePosition.position.y < WINDOW_HEIGHT_PX * 0.1 &&
-			movement.velocity.y < 0 &&
-			PlayerCalculatedPosition.y < GRID_CELL_HEIGHT_PX * 0.25) {
-			LevelComplete = true;
-		}
-		// path on top side of map
-		else if (tilePosition.position.y > WINDOW_HEIGHT_PX * 0.9 &&
-			movement.velocity.y > 0 &&
-			PlayerCalculatedPosition.y > GRID_CELL_HEIGHT_PX - WINDOW_HEIGHT_PX * 0.25) {
-			LevelComplete = true;
-		}
-
-		if (LevelComplete)
-		{
 			ExitTile& exit = registry.exitTiles.get(e);
 			NextMap = exit.MoveToNextMap;
 			NextLocation = exit.outPos;
@@ -1084,7 +1074,6 @@ bool WorldSystem::load_level(const std::string& filename) {
 		}
 		level_file.close();
 
-		//// hardcoded cart:
 		if (filename == "level12.txt") {
 			CreateCart(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX));
 			CreateCart(vec2((9 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
@@ -1092,7 +1081,6 @@ bool WorldSystem::load_level(const std::string& filename) {
 		else if (filename == "level13.txt") {
 			CreateCart(vec2((3 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
 			CreateCart(vec2((9 + 0.5f) * GRID_CELL_WIDTH_PX, (6 + 0.5f) * GRID_CELL_HEIGHT_PX));
-		}
 
 		// hardcoded tutorial text:
 		if (filename == "level0.txt") {
@@ -1435,6 +1423,7 @@ void WorldSystem::handleLevelButtons(int action) {
 						std::string levelFile = "level" + std::to_string(buttonComponent.levelNum) + ".txt";
 
 						currMap = buttonComponent.levelNum;
+						world_level_filename = "level" + std::to_string(currMap) + ".txt";
 						load_level(levelFile);
 
 						registry.GlobalWorldCheck.components[0].InFuture = false;
