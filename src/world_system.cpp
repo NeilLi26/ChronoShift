@@ -523,12 +523,19 @@ void WorldSystem::restart_game() {
 				registry.remove_all_components_of(registry.positions.entities[i]);
 		}
 	}
-
+	for (int i = (int)registry.particles.size() - 1; i >= 0; --i) {
+		registry.remove_all_components_of(registry.particles.entities[i]);
+	}
+	for (int i = (int)registry.ventParticles.size() - 1; i >= 0; --i) {
+		registry.remove_all_components_of(registry.ventParticles.entities[i]);
+	}
+	for (int i = (int)registry.ventParticles.size() - 1; i >= 0; --i) {
+		registry.remove_all_components_of(registry.ventParticles.entities[i]);
+	}
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
 	//while (registry.positions.entities.size() > 0)
 	//	registry.remove_all_components_of(registry.positions.entities.back());
-
 
 	// debugging for memory/component leaks
 	registry.list_all_components();
@@ -555,13 +562,19 @@ void WorldSystem::restart_game() {
 		}
 	}
 
-	registry.GlobalWorldCheck.emplace(Entity());
-
+	if (registry.GlobalWorldCheck.size() == 0)
+	{
+		registry.GlobalWorldCheck.emplace(Entity());
+	}
+	
 	LevelComplete = false;
 	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, (WINDOW_HEIGHT_PX - (2.2 * Player_BB_HEIGHT)) / 2});
 	// createPlayer(renderer, { WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 - GRID_CELL_HEIGHT_PX / 2 });
-	CreateTextbox();
-
+	if (registry.textboxes.size() == 0)
+	{
+		CreateTextbox();
+	}
+	
 	if (renderer->bDebugging && registry.selectables.size() == 0) {
 		// TODO A2: create the selectable tiles for the tile-selector screen
 		CreateSelectableTile(vec2(0.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(1.0f, 0.2f, 0.2f), SELECT_TILE_ID::BASE_TILE);

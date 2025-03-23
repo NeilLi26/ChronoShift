@@ -57,6 +57,7 @@ public:
 	ComponentContainer<MainMenuButton> mainMenuButtons;
 	ComponentContainer<Readable> readables;
 	ComponentContainer<Textbox> textboxes;
+	// 39
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
@@ -74,6 +75,7 @@ public:
 		registry_list.push_back(&CartRenderRequests);
 		registry_list.push_back(&TextImageRenderRequests);
 		registry_list.push_back(&LevelButtonRenderRequests);
+		registry_list.push_back(&MainMenuButtonRenderRequests);
 		registry_list.push_back(&animations);
 		registry_list.push_back(&screenStates);
 		registry_list.push_back(&debugComponents);
@@ -94,11 +96,12 @@ public:
 		registry_list.push_back(&carts);
 		registry_list.push_back(&aiStates);
 		registry_list.push_back(&textImages);
-		registry_list.push_back(&octColliders);
 		registry_list.push_back(&vents);
 		registry_list.push_back(&ventParticles);
 		registry_list.push_back(&levelSelectButtons);
 		registry_list.push_back(&mainMenuButtons);
+		registry_list.push_back(&readables);
+		registry_list.push_back(&textboxes);
 	}
 
 	void clear_all_components() {
