@@ -6,6 +6,9 @@
 #include <cassert>
 #include <sstream>
 #include <iostream>
+#include <string>
+#include <filesystem>
+namespace fs = std::filesystem;
 
 #include "physics_system.hpp"
 #include <sound_system.hpp>
@@ -1088,6 +1091,13 @@ bool WorldSystem::load_level(const std::string& filename) {
 		// hardcoded cart (file doesn't support floats):
 		if (filename == "level14.txt") {
 			CreateCart(vec2((7.5 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
+		if (filename == "level12.txt") {
+			CreateCart(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX));
+			CreateCart(vec2((9 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
+		} 
+		else if (filename == "level13.txt") {
+			CreateCart(vec2((3 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
+			CreateCart(vec2((9 + 0.5f) * GRID_CELL_WIDTH_PX, (6 + 0.5f) * GRID_CELL_HEIGHT_PX));
 		}
 
 		// hardcoded tutorial text:
@@ -1137,6 +1147,14 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	// exit game w/ ESC
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
+		// remove old save file
+		const fs::path save_dir{ std::string(PROJECT_SOURCE_DIR) + "//data//levels//save" };
+		for (const auto& entry : fs::directory_iterator(save_dir)) {
+			fs::remove(entry.path());
+		}
+		// save game state as file
+		world_level_filename = "level" + std::to_string(currMap) + ".txt";
+		save_level("save//" + world_level_filename);
 		close_window();
 	}
 
@@ -1449,6 +1467,13 @@ void WorldSystem::handleLevelButtons(int action) {
 	}
 }
 
+// check if a save file exists
+bool saveFileExists()
+{
+	const fs::path save_dir{ std::string(PROJECT_SOURCE_DIR) + "//data//levels//save" };
+	return !fs::is_empty(save_dir);
+}
+
 void WorldSystem::handleMainMenuButtons(int action) {
 	if (game_screen == GAME_SCREEN_ID::MAIN_MENU) {
 		for (auto& button_entity : registry.mainMenuButtons.entities) {
@@ -1459,8 +1484,7 @@ void WorldSystem::handleMainMenuButtons(int action) {
 			float size_y = transform.scale.y / 2;
 
 			// TODO: disable resume button until save file is present
-			// if (button.text == "Resume" && !saveFileExists())
-			if (button.text == "Resume") {
+			if (button.text == "Resume" && !saveFileExists()) {
 				button.isEnabled = false;
 				button.originalColor = button.greyedOutColor;
 				button.hoverColor = button.greyedOutColor;
@@ -1496,9 +1520,21 @@ void WorldSystem::handleMainMenuButtons(int action) {
 						else if (button.text == "Resume") 
 						{
 							// TODO: load correct level from save file
-							// registry.GlobalWorldCheck.components[0].InFuture = false;
-							// game_screen = GAME_SCREEN_ID::PLAYING;
-							// load_level("level0.txt");
+							const fs::path save_dir{ std::string(PROJECT_SOURCE_DIR) + "//data//levels//save" };
+
+							for (const auto& entry : fs::directory_iterator(save_dir)) {
+								const fs::path save_file{ entry.path() };
+								std::cout << save_file.filename() << std::endl;
+								// update curr level
+								std::string filename = save_file.filename().string();
+								char ch = filename[filename.rfind('.') - 1];
+								int level = std::stoi(std::string(1, ch));
+								currMap = level;
+								load_level(save_file.filename().string());
+								game_screen = GAME_SCREEN_ID::PLAYING;
+								//registry.GlobalWorldCheck.components[0].InFuture = false;
+								break;
+							}
 						}
 						else if (button.text == "Level Select") 
 						{
