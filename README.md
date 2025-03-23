@@ -20,6 +20,14 @@ Advanced Feature:
   - Vents can either blow the player up or down
   - Particles will move in the direction that the vent is blowing
 
+- Code:
+  - shaders: custom particle [fragment](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/main/shaders/particle.fs.glsl) and [vertex](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/main/shaders/particle.vs.glsl) shaders to use instanced rendering and maximize performance.
+  - [Buffers and rendering calls](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/39bbd19a1c320437b4230ac9b2f65b94c83a7e4a/src/render_system.cpp#L401C1-L524C2): instanced rendering is done through a particle buffer that stores the size, position, and color of the particles
+  - [Particle System](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/main/src/particle_system.cpp) used move and scale particles, as well as feed the particle information to the particle buffers for the instanced rendering
+  - [Particles](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/39bbd19a1c320437b4230ac9b2f65b94c83a7e4a/src/world_system.cpp#L247C1-L282C4) will be created if the player is walking on the ground in the future world.
+  - [Particles](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/39bbd19a1c320437b4230ac9b2f65b94c83a7e4a/src/world_system.cpp#L291C2-L331C3) will be created if the player has fallen in the future world, the speed and number of particles spawned is dependant on the final speed of the player before falling.
+  - [Vents will spawn particles](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/39bbd19a1c320437b4230ac9b2f65b94c83a7e4a/src/particle_system.cpp#L29C3-L51C4) in the past world. The number of particles spawned, color of the particles, initial size of the particles, and final size of the particles will be random.
+
 Basic Features:
 
 **[2] Readables**
