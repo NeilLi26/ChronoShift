@@ -8,7 +8,7 @@
 
 # Milestone 3:
 ## Playability:
-- From past expereinces during cross play sessions, the average player takes over 10 minutes to complete the entire game, and we have only added levels since then.
+- From past experiences during cross play sessions, the average player takes over 10 minutes to complete the entire game, and we have only added levels since then.
 
 ## Robustness:
 - Memory tests were taken with the local visual studio diagnostic tool, with marginal to little variance in allocation across long runtimes, and many calls to restart the program.
@@ -23,6 +23,9 @@
 
 **Bug list (preliminary) - Google Sheets or Microsoft Excel spreadsheet.**
 - found in: team-02/docs/bug-report.xlsx
+
+**Demo Video**
+- Uploaded to Canvas
 
 ## Creative Elements:
 Advanced Feature:
@@ -63,6 +66,12 @@ Basic Features:
 ![image](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/assets/11448/c5c4a7c8-3da8-40cf-9fea-581a3fd10b84)
 
 **[2] UI - Level Select**
+- Integrated FreeType fonts to implement text rendering
+  - [Rendering Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/aa8b63e1733b3f61a0e63bcb7a49ed7b8f5ef19f/src/render_system.cpp#L701-L726)
+- Implemented button components
+  - [Creating Level Select Screen](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/aa8b63e1733b3f61a0e63bcb7a49ed7b8f5ef19f/src/world_system.cpp#L619-L651)
+  - [Creating Level Select Buttons](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/aa8b63e1733b3f61a0e63bcb7a49ed7b8f5ef19f/src/world_init.cpp#L354-L391)
+  - [Level Button Handling](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/d455265faea5385b081f230c2e385f4590b3a603/src/world_system.cpp#L1391-L1439)
 
 **[3] Sound System**
 - Added sfx for clicking buttons in UI
