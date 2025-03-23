@@ -6,6 +6,33 @@
 - Left-Shift to switch worlds
 - Goal of game is to go through the different maps and make it to the end of the level
 
+# Milestone 3:
+## Creative Elements:
+Advanced Feature:
+
+**[1] Particle System**
+
+
+Basic Features:
+
+**[2] Readables**
+
+**[3] Saving/Loading**
+
+## Other Elements:
+**[1] UI - Main Menu**
+- Integrated FreeType fonts to implement text rendering
+    - [Rendering Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/d0829d8920db37cf585c0a88d0b289864dbaa650/src/render_system.cpp#L658-L700)
+- Implmented button components
+    - [Creating Main Menu](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/d0829d8920db37cf585c0a88d0b289864dbaa650/src/world_system.cpp#L653-L673)
+    - [Creating Main Menu Buttons](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/d0829d8920db37cf585c0a88d0b289864dbaa650/src/world_init.cpp#L393-L421)
+    - [Main Menu Button Handling](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/d0829d8920db37cf585c0a88d0b289864dbaa650/src/world_system.cpp#L1444-L1512)
+
+![image](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/assets/11448/c5c4a7c8-3da8-40cf-9fea-581a3fd10b84)
+
+**[2] UI - Level Select**
+
+
 # Milestone 2:
 ## Required Elements:
 **[1] Improved Game AI**
