@@ -118,7 +118,6 @@ private:
 
 	// grid
 	std::vector<Entity> grid_lines;
-	std::vector<Entity> TileMap;
 	int currMap = 0;
 
 	// C++ random number generator
