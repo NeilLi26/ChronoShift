@@ -600,7 +600,7 @@ vec2 convertFromTilePos(ivec2 tilePos) {
 	return vec2(tilePos.x * GRID_CELL_WIDTH_PX + Player_BB_WIDTH * 0.5f, tilePos.y * GRID_CELL_HEIGHT_PX);
 }
 
-// TODO M3: to enable or disable level button. 
+// TODO M4: to enable or disable level button. 
 //			use this when player unlocks new level.
 void toggleLevelSelectorButton(int levelNum, bool isEnabled) {
 	for (auto& button : registry.levelSelectButtons.entities) {
@@ -610,6 +610,17 @@ void toggleLevelSelectorButton(int levelNum, bool isEnabled) {
 			buttonComponent.isEnabled = isEnabled;
 			buttonComponent.originalColor = GREYED_OUT_COLOR;
 			buttonComponent.hoverColor = GREYED_OUT_COLOR;
+		}
+	}
+}
+
+// TODO M4: use this to set the player's start position
+void setPlayerStartPosition(int levelNum, ivec2 position) {
+	for (auto& button : registry.levelSelectButtons.entities) {
+		auto& buttonComponent = registry.levelSelectButtons.get(button);
+
+		if (buttonComponent.levelNum == levelNum) {
+			buttonComponent.playerStartPos = convertFromTilePos(position);
 		}
 	}
 }
@@ -643,7 +654,7 @@ void WorldSystem::createLevelSelectorScreen() {
 	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster3), 11, convertFromTilePos(ivec2(0, 3)), defaultScale, true);
 	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster3), 12, convertFromTilePos(ivec2(1, 8)), defaultScale, true);
 	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster3), 13, convertFromTilePos(ivec2(12, 8)), defaultScale, true);
-	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster3), 14, convertFromTilePos(ivec2(13, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster3), 14, convertFromTilePos(ivec2(12, 8)), defaultScale, true);
 
 	// create back button
 	vec2 backButtonScale = vec2(GRID_CELL_WIDTH_PX * 3, GRID_CELL_HEIGHT_PX);
