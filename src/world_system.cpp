@@ -989,6 +989,16 @@ bool WorldSystem::save_level(const std::string& filename) {
 		SaveFile << "vent " << (int)(v.VentStart.x / GRID_CELL_WIDTH_PX) << " " << (int)(v.VentStart.y / GRID_CELL_HEIGHT_PX) << " " << v.VentLength << 
 			" " << v.VentDir.x << " " << v.VentDir.y << "\n"; 
 	}
+
+	auto& players = registry.players;
+	for (uint i = 0; i < players.components.size(); i++)
+	{
+		Entity& e = players.entities[i];
+		Player& p = players.get(e);
+		Position& pos = registry.positions.get(e);
+
+		SaveFile << "player " << (int)(pos.position.x / GRID_CELL_WIDTH_PX) << " " << (int)(pos.position.y / GRID_CELL_HEIGHT_PX) << "\n";
+	}
 	// Close the file
 	SaveFile.close();
 	return true;
@@ -1083,6 +1093,14 @@ bool WorldSystem::load_level(const std::string& filename) {
 				else if (type == "vent")
 				{
 					CreateVent(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX), NextMap, vec2(exit_x, exit_y));
+				}
+				else if (type == "player")
+				{
+					// only create one copy of the player
+					for (auto& player : registry.players.entities) {
+						registry.remove_all_components_of(player);
+					}
+					createPlayer(renderer, vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y) * GRID_CELL_HEIGHT_PX));
 				}
 			}
 		}
@@ -1535,7 +1553,7 @@ void WorldSystem::handleMainMenuButtons(int action) {
 								//std::cout << filename.substr(level.length(), end - level.length()) << std::endl;
 								int level = std::stoi(filename.substr(text.length(), end - text.length()));
 								currMap = level;
-								load_level(save_file.filename().string());
+								load_level("save//" + save_file.filename().string());
 								game_screen = GAME_SCREEN_ID::PLAYING;
 								//registry.GlobalWorldCheck.components[0].InFuture = false;
 								break;
