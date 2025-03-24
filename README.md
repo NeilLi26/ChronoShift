@@ -25,7 +25,7 @@
 - found in: team-02/docs/bug-report.xlsx
 
 **Demo Video**
-- Uploaded to Canvas
+- Uploaded to Canvas. Also available [here](https://drive.google.com/file/d/10y1EqtUHe9rKZUh_45TpPxmO3mk9h-8p/view?usp=sharing)
 
 ## Creative Elements:
 Advanced Feature:
@@ -81,6 +81,8 @@ Basic Features:
   - [Creating Level Select Screen](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/aa8b63e1733b3f61a0e63bcb7a49ed7b8f5ef19f/src/world_system.cpp#L619-L651)
   - [Creating Level Select Buttons](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/aa8b63e1733b3f61a0e63bcb7a49ed7b8f5ef19f/src/world_init.cpp#L354-L391)
   - [Level Button Handling](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/d455265faea5385b081f230c2e385f4590b3a603/src/world_system.cpp#L1391-L1439)
+
+![level_select_image](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/77eef2a82989d4fc4ea1376849408cf9c98ba2c1/docs/level_select.png)
 
 **[3] Sound System**
 - Added sfx for clicking buttons in UI
