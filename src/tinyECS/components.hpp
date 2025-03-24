@@ -378,3 +378,48 @@ struct VentParticle
 
 	VentTiles* vent;
 };
+
+struct MainMenuButton {
+	vec2 position;
+	std::string text;
+	vec3 originalColor;
+	vec3 hoverColor;
+	vec3 greyedOutColor;
+	bool isEnabled = true;
+};
+
+struct LevelSelectButton {
+	vec2 position;
+	int levelNum;
+	vec3 originalColor;
+	vec3 hoverColor;
+	vec2 playerStartPos;
+	bool isEnabled = true;
+};
+
+// font character structure
+struct Character {
+	unsigned int TextureID;  // ID handle of the glyph texture
+	glm::ivec2   Size;       // Size of glyph
+	glm::ivec2   Bearing;    // Offset from baseline to left/top of glyph
+	unsigned int Advance;    // Offset to advance to next glyph
+	char character;
+};
+
+struct Readable
+{
+	vec2 pos;
+	float radius = 1.f;
+	int readable_id;
+	bool bPlayerOn;
+};
+
+struct Textbox
+{
+	std::vector<std::string> text;
+};
+
+struct Light
+{
+	vec2 Position;
+};
