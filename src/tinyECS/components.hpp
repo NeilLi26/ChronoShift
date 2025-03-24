@@ -172,7 +172,8 @@ enum class TEXTURE_ASSET_ID {
 	JumpInstructionsPast = ShiftInstructionsFut + 1,
 	JumpInstructionsFut = JumpInstructionsPast + 1,
 	TextboxPast = JumpInstructionsFut + 1,
-	TEXTURE_COUNT = TextboxPast + 1
+	SphereNormal = TextboxPast + 1,
+	TEXTURE_COUNT = SphereNormal + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -420,4 +421,9 @@ struct Readable
 struct Textbox
 {
 	std::vector<std::string> text;
+};
+
+struct Light
+{
+	vec2 Position;
 };

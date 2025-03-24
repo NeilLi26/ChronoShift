@@ -209,6 +209,10 @@ void RenderSystem::drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_I
 	int Currframe = 0;
 	float frameOffset = 1.0f;
 
+	unsigned int StuckInWallLoc = glGetUniformLocation(program, "usingNormal");
+	glUniform1i(StuckInWallLoc, false);
+	gl_has_errors();
+
 	GLuint frameOffset_loc = glGetUniformLocation(program, "frameOffset");
 	glUniform1f(frameOffset_loc, frameOffset);
 	gl_has_errors();
@@ -310,11 +314,6 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 			(void *)sizeof(
 				vec3)); // note the stride to skip the preceeding vertex position
 
-		// Enabling and binding texture to slot 0
-
-		glActiveTexture(GL_TEXTURE0);
-		gl_has_errors();
-
 		int Currframe = 0;
 		float frameOffset = 1.0f;
 
@@ -324,6 +323,14 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 			frameOffset = anim.frameOffset;
 			Currframe = anim.currFrame;
 		}
+
+		unsigned int StuckInWallLoc = glGetUniformLocation(program, "usingNormal");
+		glUniform1i(StuckInWallLoc, registry.players.has(entity));
+		gl_has_errors();
+
+		unsigned int flippedNormalLoc = glGetUniformLocation(program, "flippedNormal");
+		glUniform1f(flippedNormalLoc, pos.scale.x > 0.0f? 1.0f : -1.0f);
+		gl_has_errors();
 
 		GLuint frameOffset_loc = glGetUniformLocation(program, "frameOffset");
 		glUniform1f(frameOffset_loc, frameOffset);
@@ -336,14 +343,35 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 		GLuint texture_id =
 			texture_gl_handles[(GLuint)render_request.used_texture];
 
+		// Get the uniform variables location. You've probably already done that before...
+		GLuint TextureLocation = glGetUniformLocation(program, "sampler0");
+		GLuint normalLocation = glGetUniformLocation(program, "normal0");
+
+		// Then bind the uniform samplers to texture units:
+		glUseProgram(program);
+		glUniform1i(TextureLocation, 0);
+		glUniform1i(normalLocation, 1);
+		// Enabling and binding texture to slot 0
+		glActiveTexture(GL_TEXTURE0);
+		gl_has_errors();
 		glBindTexture(GL_TEXTURE_2D, texture_id);
 
 		// binding correct filters for sharper image quality
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+
+		glActiveTexture(GL_TEXTURE0 + 1);
+		gl_has_errors();
+		GLuint normal_texture_id =
+			texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::SphereNormal];
+		glBindTexture(GL_TEXTURE_2D, normal_texture_id);
+
+		// binding correct filters for sharper image quality
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 		// clamping texture params
-		/*glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);*/
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 		gl_has_errors();
 	}
 	// .obj entities
