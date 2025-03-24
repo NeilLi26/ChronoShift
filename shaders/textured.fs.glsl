@@ -10,9 +10,14 @@ uniform vec3 fcolor;
 uniform float frameOffset;
 uniform int currFrame;
 uniform bool usingNormal = false;
+uniform bool usingLights = false;
+uniform bool inFut = false;
 uniform float flippedNormal;
 
-const float ambientLighting = 0.4f;
+// ambient lighting in both worlds
+const float ambientLightingPast = 0.3f;
+// atten in both worlsd
+const vec3 pastWorldAttenWeights = vec3(1.8f, 0.3f, 0.3f);
 const vec3 cameraPos = vec3(0.0f, 0.0f, 2.50f);
 const float WidthToHeightRatioSquared = (840.0f/600.0f) * (840.0f/600.0f);
 //const vec4 LightColor = vec4(1.0f, 0.0f, 0.0f, 1.0f);
@@ -24,7 +29,6 @@ const vec2 Resolution = vec2(840.0f, 600.0f) * 1.5f;
 layout(location = 0) out  vec4 color;
 vec3 CalculateNormalIntensity()
 {
-//	vec3 normal = normalize(texture(normal0, texcoord).xyz * 2.0f - 1.0f);
 	vec3 normal = normalize(texture(normal0, vec2(texcoord.x * 2.0f - 0.5f, texcoord.y * 2.0f - 1.0f)).xyz * 2.0f - 1.0f);
 	normal.x *= flippedNormal * Resolution.x / Resolution.y;
 	// light data
@@ -39,18 +43,18 @@ vec3 CalculateNormalIntensity()
 	// normalized lighting
 	vec3 normalizedLightDirection = normalize(lightVec);
 
-	vec3 diffuse = (LightColor.rgb * LightColor.a) * max(dot(normal, normalizedLightDirection), 0.0);
+	vec3 diffuse = usingNormal ? (LightColor.rgb * LightColor.a) * max(dot(normal, normalizedLightDirection), 0.0) : (LightColor.rgb * LightColor.a);
 
 	// attenuation/fall-off/intensity
-	float atten = 1.0f / (dist * dist + 0.8f * dist + 0.3f);
+	float atten = 1.0f / (pastWorldAttenWeights.x * dist * dist + pastWorldAttenWeights.y * dist + pastWorldAttenWeights.z);
 
-	return ambientLighting + diffuse * atten;
+	return ambientLightingPast + diffuse * atten;
 }
 
 void main()
 {
 	vec4 CurrText = texture(sampler0, vec2((texcoord.x + currFrame) * frameOffset, texcoord.y));
-	vec3 NormalIntensity = usingNormal ? CalculateNormalIntensity() : vec3(1.0f);
+	vec3 NormalIntensity = usingLights && !inFut ? CalculateNormalIntensity() : vec3(1.0f);
 	vec3 FinalColor = CurrText.rgb * NormalIntensity;
 	color = vec4(fcolor * FinalColor, CurrText.a);
 //	vec4 CurrText = texture(sampler0, vec2((texcoord.x + currFrame) * frameOffset, texcoord.y));

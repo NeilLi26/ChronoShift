@@ -209,8 +209,16 @@ void RenderSystem::drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_I
 	int Currframe = 0;
 	float frameOffset = 1.0f;
 
-	unsigned int StuckInWallLoc = glGetUniformLocation(program, "usingNormal");
-	glUniform1i(StuckInWallLoc, false);
+	unsigned int usingNormalLoc = glGetUniformLocation(program, "usingNormal");
+	glUniform1i(usingNormalLoc, false);
+	gl_has_errors();
+
+	unsigned int usingLightsLoc = glGetUniformLocation(program, "usingLights");
+	glUniform1i(usingLightsLoc, true);
+	gl_has_errors();
+
+	unsigned int inFutLoc = glGetUniformLocation(program, "inFut");
+	glUniform1i(inFutLoc, InFuture);
 	gl_has_errors();
 
 	GLuint frameOffset_loc = glGetUniformLocation(program, "frameOffset");
@@ -265,7 +273,7 @@ void RenderSystem::drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_I
 }
 
 void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const Entity& entity,
-									const mat3 &projection)
+									const mat3 &projection, bool InFuture = false)
 {
 	glBindVertexArray(vao);
 
@@ -324,8 +332,16 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 			Currframe = anim.currFrame;
 		}
 
-		unsigned int StuckInWallLoc = glGetUniformLocation(program, "usingNormal");
-		glUniform1i(StuckInWallLoc, registry.players.has(entity));
+		unsigned int usingNormalLoc = glGetUniformLocation(program, "usingNormal");
+		glUniform1i(usingNormalLoc, registry.players.has(entity));
+		gl_has_errors();
+
+		unsigned int usingLightsLoc = glGetUniformLocation(program, "usingLights");
+		glUniform1i(usingLightsLoc, true);
+		gl_has_errors();
+
+		unsigned int inFutLoc = glGetUniformLocation(program, "inFut");
+		glUniform1i(inFutLoc, InFuture);
 		gl_has_errors();
 
 		unsigned int flippedNormalLoc = glGetUniformLocation(program, "flippedNormal");
@@ -836,7 +852,7 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 		}
 
 		// draw player after all tile textures
-		drawTexturedMesh(registry.PlayerRenderRequests.components[0], registry.PlayerRenderRequests.entities[0], projection_2D);
+		drawTexturedMesh(registry.PlayerRenderRequests.components[0], registry.PlayerRenderRequests.entities[0], projection_2D, CurrentlyInFuture);
 
 		// draw particles
 		drawParticles(projection_2D);

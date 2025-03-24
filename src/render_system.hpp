@@ -131,7 +131,7 @@ private:
 	void renderText(std::string text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans = glm::mat4(1.0f));
 	void drawGridLine(Entity entity, const mat3& projection);
 	void drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_ID screen_texture, bool InFuture);
-	void drawTexturedMesh(const RenderRequest& render_request, const Entity& entity, const mat3& projection);
+	void drawTexturedMesh(const RenderRequest& render_request, const Entity& entity, const mat3& projection, bool InFuture);
 	void drawParticles(const mat3& projection);
 	void drawToScreen();
 
