@@ -62,7 +62,11 @@ Basic Features:
   - Press "E" to read: [on_key](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/b22dd108c7937fc755905e2b825d451d0470aec0/src/world_system.cpp#L1186-L1231)
 
 **[3] Reloadability: Saving/Loading**
-
+- save game state (level, player position) upon exiting game
+  - [save](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/77eef2a82989d4fc4ea1376849408cf9c98ba2c1/src/world_system.cpp#L1167-L1178)
+- user is able to resume a previous game by pressing the resume button in the main menu
+  - [resume](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/77eef2a82989d4fc4ea1376849408cf9c98ba2c1/src/world_system.cpp#L1540-L1561)
+  
 ## Other Elements:
 **[1] UI - Main Menu**
 - Integrated FreeType fonts to implement text rendering
