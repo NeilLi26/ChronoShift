@@ -171,7 +171,7 @@ void RenderSystem::drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_I
 	transform.scale(vec2(WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX));
 
 	// getting program
-	const GLuint program = (GLuint)effects[(GLuint)EFFECT_ASSET_ID::TEXTURED];
+	const GLuint program = (GLuint)effects[(GLuint)EFFECT_ASSET_ID::LIGHT_SENSITIVE];
 
 	// Setting shaders
 	glUseProgram(program);
@@ -345,6 +345,65 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 			Currframe = anim.currFrame;
 		}
 
+		GLuint frameOffset_loc = glGetUniformLocation(program, "frameOffset");
+		glUniform1f(frameOffset_loc, frameOffset);
+		gl_has_errors();
+
+		GLuint currFrame_loc = glGetUniformLocation(program, "currFrame");
+		glUniform1i(currFrame_loc, Currframe);
+		gl_has_errors();
+
+		GLuint texture_id =
+			texture_gl_handles[(GLuint)render_request.used_texture];
+
+		// Get the uniform variables location. You've probably already done that before...
+		GLuint TextureLocation = glGetUniformLocation(program, "sampler0");
+
+		// Then bind the uniform samplers to texture units:
+		glUseProgram(program);
+		glUniform1i(TextureLocation, 0);
+		// Enabling and binding texture to slot 0
+		glActiveTexture(GL_TEXTURE0);
+		gl_has_errors();
+		glBindTexture(GL_TEXTURE_2D, texture_id);
+
+		// binding correct filters for sharper image quality
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+
+		// clamping texture params
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+		gl_has_errors();
+	}
+	else if (render_request.used_effect == EFFECT_ASSET_ID::LIGHT_SENSITIVE)
+	{
+		GLint in_position_loc = glGetAttribLocation(program, "in_position");
+		GLint in_texcoord_loc = glGetAttribLocation(program, "in_texcoord");
+		gl_has_errors();
+		assert(in_texcoord_loc >= 0);
+
+		glEnableVertexAttribArray(in_position_loc);
+		glVertexAttribPointer(in_position_loc, 3, GL_FLOAT, GL_FALSE,
+			sizeof(TexturedVertex), (void*)0);
+		gl_has_errors();
+
+		glEnableVertexAttribArray(in_texcoord_loc);
+		glVertexAttribPointer(
+			in_texcoord_loc, 2, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex),
+			(void*)sizeof(
+				vec3)); // note the stride to skip the preceeding vertex position
+
+		int Currframe = 0;
+		float frameOffset = 1.0f;
+
+		if (registry.animations.has(entity))
+		{
+			auto& anim = registry.animations.get(entity);
+			frameOffset = anim.frameOffset;
+			Currframe = anim.currFrame;
+		}
+
 		unsigned int usingNormalLoc = glGetUniformLocation(program, "usingNormal");
 		glUniform1i(usingNormalLoc, registry.players.has(entity));
 		gl_has_errors();
@@ -358,7 +417,7 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 		gl_has_errors();
 
 		unsigned int flippedNormalLoc = glGetUniformLocation(program, "flippedNormal");
-		glUniform1f(flippedNormalLoc, pos.scale.x > 0.0f? 1.0f : -1.0f);
+		glUniform1f(flippedNormalLoc, pos.scale.x > 0.0f ? 1.0f : -1.0f);
 		gl_has_errors();
 
 		GLuint frameOffset_loc = glGetUniformLocation(program, "frameOffset");

@@ -297,7 +297,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 		entity,
 		{
 			TEXTURE_ASSET_ID::PlayerIdlePast,
-			EFFECT_ASSET_ID::TEXTURED,
+			EFFECT_ASSET_ID::LIGHT_SENSITIVE,
 			GEOMETRY_BUFFER_ID::SPRITE
 		}
 	);

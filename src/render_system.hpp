@@ -76,7 +76,8 @@ class RenderSystem {
 		shader_path("chicken"),
 		shader_path("textured"),
 		shader_path("vignette"),
-		shader_path("particle")
+		shader_path("particle"),
+		shader_path("lightAffected"),
 	};
 
 	std::array<GLuint, geometry_count> vertex_buffers;
