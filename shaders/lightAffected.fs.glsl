@@ -10,7 +10,6 @@ uniform vec3 fcolor;
 uniform float frameOffset;
 uniform int currFrame;
 uniform bool usingNormal = false;
-uniform bool usingLights = false;
 uniform bool inFut = false;
 uniform float flippedNormal;
 
@@ -72,7 +71,7 @@ vec3 CalculateNormalIntensity()
 void main()
 {
 	vec4 CurrText = texture(sampler0, vec2((texcoord.x + currFrame) * frameOffset, texcoord.y));
-	vec3 NormalIntensity = usingLights && !inFut ? CalculateNormalIntensity() : vec3(1.0f);
+	vec3 NormalIntensity = !inFut ? CalculateNormalIntensity() : vec3(1.0f);
 	vec3 FinalColor = CurrText.rgb * NormalIntensity;
 	color = vec4(fcolor * FinalColor, CurrText.a);
 //	vec4 CurrText = texture(sampler0, vec2((texcoord.x + currFrame) * frameOffset, texcoord.y));

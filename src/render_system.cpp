@@ -225,10 +225,6 @@ void RenderSystem::drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_I
 	glUniform1i(usingNormalLoc, false);
 	gl_has_errors();
 
-	unsigned int usingLightsLoc = glGetUniformLocation(program, "usingLights");
-	glUniform1i(usingLightsLoc, true);
-	gl_has_errors();
-
 	unsigned int inFutLoc = glGetUniformLocation(program, "inFut");
 	glUniform1i(inFutLoc, InFuture);
 	gl_has_errors();
@@ -335,23 +331,6 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 			(void *)sizeof(
 				vec3)); // note the stride to skip the preceeding vertex position
 
-		int Currframe = 0;
-		float frameOffset = 1.0f;
-
-		if (registry.animations.has(entity))
-		{
-			auto& anim = registry.animations.get(entity);
-			frameOffset = anim.frameOffset;
-			Currframe = anim.currFrame;
-		}
-
-		GLuint frameOffset_loc = glGetUniformLocation(program, "frameOffset");
-		glUniform1f(frameOffset_loc, frameOffset);
-		gl_has_errors();
-
-		GLuint currFrame_loc = glGetUniformLocation(program, "currFrame");
-		glUniform1i(currFrame_loc, Currframe);
-		gl_has_errors();
 
 		GLuint texture_id =
 			texture_gl_handles[(GLuint)render_request.used_texture];
@@ -406,10 +385,6 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 
 		unsigned int usingNormalLoc = glGetUniformLocation(program, "usingNormal");
 		glUniform1i(usingNormalLoc, registry.players.has(entity));
-		gl_has_errors();
-
-		unsigned int usingLightsLoc = glGetUniformLocation(program, "usingLights");
-		glUniform1i(usingLightsLoc, true);
 		gl_has_errors();
 
 		unsigned int inFutLoc = glGetUniformLocation(program, "inFut");
