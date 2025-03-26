@@ -171,7 +171,8 @@ enum class TEXTURE_ASSET_ID {
 	ShiftInstructionsFut = ShiftInstructionsPast + 1,
 	JumpInstructionsPast = ShiftInstructionsFut + 1,
 	JumpInstructionsFut = JumpInstructionsPast + 1,
-	SphereNormal = JumpInstructionsFut + 1,
+	TextboxPast = JumpInstructionsFut + 1,
+	SphereNormal = TextboxPast + 1,
 	TEXTURE_COUNT = SphereNormal + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
@@ -182,7 +183,8 @@ enum class SELECT_TILE_ID {
 	END_TILE = MOVING_TILE + 1,
 	MOVING_CART = END_TILE + 1,
 	VENT_TILE = MOVING_CART + 1,
-	TILE_COUNT = VENT_TILE + 1
+	LIGHT_TILE = VENT_TILE + 1,
+	TILE_COUNT = LIGHT_TILE + 1
 };
 const int select_count = (int)SELECT_TILE_ID::TILE_COUNT;
 
@@ -305,8 +307,10 @@ struct CollisionState {
 enum class GAME_SCREEN_ID {
 	PLAYING = 0,
 	TILE_SELECTOR = PLAYING + 1,
-
-	GAME_SCREEN_COUNT = TILE_SELECTOR + 1
+	LEVEL_SELECTOR = TILE_SELECTOR + 1,
+	MAIN_MENU = LEVEL_SELECTOR + 1,
+	READABLE_DISPLAY = MAIN_MENU + 1,
+	GAME_SCREEN_COUNT = READABLE_DISPLAY + 1
 };
 
 struct Selectable {
@@ -329,7 +333,7 @@ struct AiState {
 	// detect approx. 2 block away
 	int detectionRange = 2;
 	bool restoredPast = true;
-	bool restoredFuture = true;
+	bool restoredFuture = false;
 	vec2 pastPosition;
 	vec2 pastVelocity;
 	vec2 futurePosition;
@@ -360,9 +364,10 @@ struct TextImage {
 };
 
 struct VentTiles {
-	vec2 VentBottom;
-	int VentHeight;
-	float blockedPosY;
+	vec2 VentStart;
+	int VentLength;
+	vec2 VentDir;
+	float blockedLength;
 	float CurrSpawnTime = 0.0f;
 };
 

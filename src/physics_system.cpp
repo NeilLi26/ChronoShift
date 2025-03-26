@@ -165,7 +165,7 @@ void PhysicsSystem::step(float elapsed_ms)
 	auto& movement_registry = registry.movements;
 	auto& aabb_collision_registry = registry.aabbColliders;
 	auto& vents_registry = registry.vents;
-
+	auto& moving_platform_registry = registry.movingPlatforms;
 	auto& carts_registry = registry.carts;
 
 	// Player Data
@@ -201,40 +201,71 @@ void PhysicsSystem::step(float elapsed_ms)
 				AABBCollider& collider = aabb_collision_registry.get(entity);
 				vec2& calculatedPosition = position.position + collider.positionOffset;
 
-				if (std::abs(calculatedPosition.x - vt.VentBottom.x) < GRID_CELL_WIDTH_PX * 0.5f
-					&& calculatedPosition.y < vt.VentBottom.y + 0.5f * GRID_CELL_HEIGHT_PX && calculatedPosition.y > vt.blockedPosY - 0.5f * GRID_CELL_HEIGHT_PX)
+				if (vt.VentDir.x == 0 && std::abs(calculatedPosition.x - vt.VentStart.x) < GRID_CELL_WIDTH_PX * 0.5f
+					&& 0 < vt.VentDir.y * (vt.VentStart.y + 0.5f * GRID_CELL_HEIGHT_PX - calculatedPosition.y) && 0 < (vt.blockedLength - std::abs(calculatedPosition.y - vt.VentStart.y)))
 				{
 					if (registry.players.has(entity))
 					{
 						Movement& move = movement_registry.components[j];
 						CollisionState& coll = registry.collisionStates.get(entity);
 
-						if (move.velocity.y > 1.5f * JUMP_STRENGTH)
+						if (move.velocity.y > 2.5f * JUMP_STRENGTH)
 						{
-							move.velocity.y += -3.0f * GRAVITY * step_seconds;
+							move.velocity.y += -3.0f * GRAVITY * step_seconds * vt.VentDir.y;
 							//std::cout << "rising at speed: " << move.velocity.y << std::endl;
 						}
-						else
+						else 
 						{
-							move.velocity.y = 1.5f * JUMP_STRENGTH;
+							move.velocity.y = 2.5f * JUMP_STRENGTH * vt.VentDir.y;
 							//std::cout << "rising at max speed: " << move.velocity.y << std::endl;
 						}
 					}
 					else
 					{
 						blocked = true;
-						vt.blockedPosY = std::max(vt.blockedPosY, calculatedPosition.y);
+						vt.blockedLength = std::min(vt.blockedLength, std::abs(calculatedPosition.y - vt.VentStart.y + GRID_CELL_HEIGHT_PX * 0.5f));
 					}
 				}
+				//else if (vt.VentDir.y == 0 && std::abs(calculatedPosition.y - vt.VentStart.y) < GRID_CELL_HEIGHT_PX * 0.5f
+				//	&& 0 < vt.VentDir.x * (vt.VentStart.x + 0.5f * GRID_CELL_WIDTH_PX - calculatedPosition.x) && 0 > vt.VentDir.x * (vt.blockedLength - std::abs(calculatedPosition.x - vt.VentStart.x + 0.5f * GRID_CELL_HEIGHT_PX)))
+				//{
+				//	if (registry.players.has(entity))
+				//	{
+				//		Movement& move = movement_registry.components[j];
+				//		CollisionState& coll = registry.collisionStates.get(entity);
+
+				//		if (move.velocity.x > 1.5f * JUMP_STRENGTH)
+				//		{
+				//			move.velocity.x += -3.0f * GRAVITY * step_seconds * vt.VentDir.x;
+				//			//std::cout << "rising at speed: " << move.velocity.y << std::endl;
+				//		}
+				//		else
+				//		{
+				//			move.velocity.x = 1.5f * JUMP_STRENGTH * vt.VentDir.x;
+				//			//std::cout << "rising at max speed: " << move.velocity.y << std::endl;
+				//		}
+				//	}
+				//	else
+				//	{
+				//		blocked = true;
+				//		vt.blockedLength = std::min(vt.blockedLength, std::abs(calculatedPosition.x - vt.VentStart.x));
+				//	}
+				//}
 			}
+			
 			// if the player gets blocked
 			if (!blocked)
 			{
-				vt.blockedPosY = vt.VentBottom.y - (vt.VentHeight + 0.5f) * GRID_CELL_HEIGHT_PX;
+				if (vt.VentDir.x == 0)
+				{
+					vt.blockedLength = (vt.VentLength + 0.5) * GRID_CELL_HEIGHT_PX;
+				}
+				else
+				{
+					vt.blockedLength = (vt.VentLength - 0.5) * GRID_CELL_WIDTH_PX;
+				}
 			}
 		}
-
-		
 	}
 
 	// check for collisions between all moving entities
@@ -250,6 +281,10 @@ void PhysicsSystem::step(float elapsed_ms)
 
 			// making sure we are not checking ourselves
 			if (entity_j == entity_i)
+				continue;
+
+			// moving platforms get calculated afterwards
+			if (registry.movingPlatforms.has(entity_j))
 				continue;
 
 			AABBCollider& position_j = aabb_collision_registry.components[j];
@@ -295,11 +330,44 @@ void PhysicsSystem::step(float elapsed_ms)
 				{ 
 					registry.collisions.emplace_with_duplicates(entity_j, entity_i);
 				}
-				// Create a collisions event
-				// We are abusing the ECS system a bit in that we potentially insert muliple collisions for the same entity
-				// CK: why the duplication, except to allow searching by entity_id
-				//registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-				
+			}
+		}
+	}
+
+	// moving platform collisions are handled last
+	for (int j = 0; j < moving_platform_registry.size(); j++)
+	{
+		Entity entity_j = moving_platform_registry.entities[j];
+		AABBCollider& position_j = aabb_collision_registry.get(entity_j);
+
+		for (uint i = 0; i < movement_registry.components.size(); i++)
+		{
+			Entity entity_i = movement_registry.entities[i];
+			AABBCollider& position_i = aabb_collision_registry.get(entity_i);
+			// mesh collision
+			if (registry.players.has(entity_i)) {
+				PlayerOctagonCollider& position_i = registry.octColliders.get(entity_i);
+				position_i.AttachedPosition = registry.positions.get(entity_i).position;
+
+				// checking for collisions in same world
+				if ((registry.GlobalWorldCheck.components[0].InFuture == registry.FutureWorldElements.has(entity_j) ||
+					movement_registry.has(entity_j)) && meshCollides(position_i, position_j))
+				{
+					if (!registry.players.has(entity_j))
+					{
+						registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+					}
+				}
+				continue;
+			}
+
+			//checking for collisions in same world
+			if ((registry.GlobalWorldCheck.components[0].InFuture == registry.FutureWorldElements.has(entity_j) || movement_registry.has(entity_j)) && collides(position_i, position_j))
+			{
+				if (!registry.players.has(entity_j))
+				{
+					registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+				}
 			}
 		}
 	}

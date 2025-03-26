@@ -6,9 +6,71 @@
 // internal
 #include "render_system.hpp"
 #include "tinyECS/registry.hpp"
+#include <glm/gtc/type_ptr.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+
+void RenderSystem::renderText(std::string text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans)
+{
+	glBindVertexArray(m_font_VAO);
+
+	// activate the shader program
+	glUseProgram(m_font_shaderProgram);
+
+	// get shader uniforms
+	GLint textColor_location =
+		glGetUniformLocation(m_font_shaderProgram, "textColor");
+	glUniform3f(textColor_location, color.x, color.y, color.z);
+
+	GLint transformLoc =
+		glGetUniformLocation(m_font_shaderProgram, "transform");
+	glUniformMatrix4fv(transformLoc, 1, GL_FALSE, glm::value_ptr(trans));
+
+	glBindVertexArray(m_font_VAO);
+
+	// iterate through all characters
+	std::string::const_iterator c;
+	for (c = text.begin(); c != text.end(); c++)
+	{
+		Character ch = m_ftCharacters[*c];
+
+		float xpos = x + ch.Bearing.x * scale;
+		float ypos = (WINDOW_HEIGHT_PX - y) - (ch.Size.y - ch.Bearing.y) * scale;
+
+		float w = ch.Size.x * scale;
+		float h = ch.Size.y * scale;
+		// update VBO for each character
+		float vertices[6][4] = {
+			{ xpos,     ypos + h,   0.0f, 0.0f },
+			{ xpos,     ypos,       0.0f, 1.0f },
+			{ xpos + w, ypos,       1.0f, 1.0f },
+
+			{ xpos,     ypos + h,   0.0f, 0.0f },
+			{ xpos + w, ypos,       1.0f, 1.0f },
+			{ xpos + w, ypos + h,   1.0f, 0.0f }
+		};
+
+		// render glyph texture over quad
+		glBindTexture(GL_TEXTURE_2D, ch.TextureID);
+		// std::cout << "binding texture: " << ch.character << " = " << ch.TextureID << std::endl;
+
+		// update content of VBO memory
+		glBindBuffer(GL_ARRAY_BUFFER, m_font_VBO);
+		glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
+		glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+		// render quad
+		glDrawArrays(GL_TRIANGLES, 0, 6);
+
+		// now advance cursors for next glyph (note that advance is number of 1/64 pixels)
+		x += (ch.Advance >> 6) * scale; // bitshift by 6 to get value in pixels (2^6 = 64)
+	}
+	glBindVertexArray(0);
+	glBindTexture(GL_TEXTURE_2D, 0);
+}
 
 void RenderSystem::drawGridLine(Entity entity,
 								const mat3& projection) {
+	glBindVertexArray(vao);
 
 	GridLine& gridLine = registry.gridLines.get(entity);
 
@@ -97,6 +159,8 @@ void RenderSystem::drawGridLine(Entity entity,
 
 void RenderSystem::drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_ID screen_texture, bool InFuture)
 {
+	glBindVertexArray(vao);
+
 	// no associated background yet
 	if (screen_texture == SCREEN_TEXTURE_ASSET_ID::LEVEL_TEXTURE_COUNT)
 		return;
@@ -137,17 +201,13 @@ void RenderSystem::drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_I
 		(void*)sizeof(
 			vec3)); // note the stride to skip the preceeding vertex position
 
+	
 	// Enabling and binding texture to slot 0
-
 	glActiveTexture(GL_TEXTURE0);
 	gl_has_errors();
 
 	int Currframe = 0;
 	float frameOffset = 1.0f;
-
-	unsigned int StuckInWallLoc = glGetUniformLocation(program, "usingNormal");
-	glUniform1i(StuckInWallLoc, false);
-	gl_has_errors();
 
 	GLuint frameOffset_loc = glGetUniformLocation(program, "frameOffset");
 	glUniform1f(frameOffset_loc, frameOffset);
@@ -159,6 +219,31 @@ void RenderSystem::drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_I
 
 	GLuint texture_id =
 		background_texture_gl_handles[(GLuint)screen_texture + InFuture];
+
+	// normal maps
+	unsigned int usingNormalLoc = glGetUniformLocation(program, "usingNormal");
+	glUniform1i(usingNormalLoc, false);
+	gl_has_errors();
+
+	unsigned int usingLightsLoc = glGetUniformLocation(program, "usingLights");
+	glUniform1i(usingLightsLoc, true);
+	gl_has_errors();
+
+	unsigned int inFutLoc = glGetUniformLocation(program, "inFut");
+	glUniform1i(inFutLoc, InFuture);
+	gl_has_errors();
+
+	unsigned int numLightsLoc = glGetUniformLocation(program, "NumLights");
+	glUniform1i(numLightsLoc, registry.lights.size());
+	gl_has_errors();
+
+	unsigned int LightsLoc = glGetUniformLocation(program, "LightPos");
+	glUniform3fv(LightsLoc, registry.lights.size(), lights_position_data);
+	gl_has_errors();
+
+	unsigned int ResolutionScaleLoc = glGetUniformLocation(program, "ResolutionScale");
+	glUniform1f(ResolutionScaleLoc, WINDOW_SCALE_PX);
+	gl_has_errors();
 
 	glBindTexture(GL_TEXTURE_2D, texture_id);
 
@@ -201,8 +286,10 @@ void RenderSystem::drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_I
 }
 
 void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const Entity& entity,
-									const mat3 &projection)
+									const mat3 &projection, bool InFuture = false)
 {
+	glBindVertexArray(vao);
+
 	Position & pos = registry.positions.get(entity);
 	// Transformation code, see Rendering and Transformation in the template
 	// specification for more info Incrementally updates transformation matrix,
@@ -258,8 +345,16 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 			Currframe = anim.currFrame;
 		}
 
-		unsigned int StuckInWallLoc = glGetUniformLocation(program, "usingNormal");
-		glUniform1i(StuckInWallLoc, registry.players.has(entity));
+		unsigned int usingNormalLoc = glGetUniformLocation(program, "usingNormal");
+		glUniform1i(usingNormalLoc, registry.players.has(entity));
+		gl_has_errors();
+
+		unsigned int usingLightsLoc = glGetUniformLocation(program, "usingLights");
+		glUniform1i(usingLightsLoc, true);
+		gl_has_errors();
+
+		unsigned int inFutLoc = glGetUniformLocation(program, "inFut");
+		glUniform1i(inFutLoc, InFuture);
 		gl_has_errors();
 
 		unsigned int flippedNormalLoc = glGetUniformLocation(program, "flippedNormal");
@@ -268,6 +363,19 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 
 		GLuint frameOffset_loc = glGetUniformLocation(program, "frameOffset");
 		glUniform1f(frameOffset_loc, frameOffset);
+		gl_has_errors();
+
+		// lights
+		unsigned int numLightsLoc = glGetUniformLocation(program, "NumLights");
+		glUniform1i(numLightsLoc, registry.lights.size());
+		gl_has_errors();
+
+		unsigned int LightsLoc = glGetUniformLocation(program, "LightPos");
+		glUniform3fv(LightsLoc, registry.lights.size(), lights_position_data);
+		gl_has_errors();
+
+		unsigned int ResolutionScaleLoc = glGetUniformLocation(program, "ResolutionScale");
+		glUniform1f(ResolutionScaleLoc, WINDOW_SCALE_PX);
 		gl_has_errors();
 
 		GLuint currFrame_loc = glGetUniformLocation(program, "currFrame");
@@ -362,6 +470,8 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 
 void RenderSystem::drawParticles(const mat3& projection)
 {
+	glBindVertexArray(vao);
+
 	GEOMETRY_BUFFER_ID particle_shape_id = GEOMETRY_BUFFER_ID::SPRITE;
 	GEOMETRY_BUFFER_ID particle_pos_size_id = GEOMETRY_BUFFER_ID::PARTICLE_POS_SIZE;
 	GEOMETRY_BUFFER_ID particle_color_id = GEOMETRY_BUFFER_ID::PARTICLE_COLOR;
@@ -488,6 +598,8 @@ void RenderSystem::drawParticles(const mat3& projection)
 // then draw the intermediate texture
 void RenderSystem::drawToScreen()
 {
+	glBindVertexArray(vao);
+
 	// Setting shaders
 	// get the vignette texture, sprite mesh, and program
 	glUseProgram(effects[(GLuint)EFFECT_ASSET_ID::VIGNETTE]);
@@ -582,25 +694,30 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 	// First render to the custom framebuffer
 	glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
 	gl_has_errors();
-	
+
 	// clear backbuffer
 	glViewport(0, 0, w, h);
 	glDepthRange(0.00001, 10);
-	
+
 	// white background
 	glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
+
+	// dark blue background for UI
+	if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR || game_screen == GAME_SCREEN_ID::MAIN_MENU) {
+		glClearColor((32.0f / 255.0f), (0.0f / 255.0f), (71.0f / 255.0f), 1.0f);
+	}
 
 	glClearDepth(10.f);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	glDisable(GL_DEPTH_TEST); // native OpenGL does not work with a depth buffer
-							  // and alpha blending, one would have to sort
-							  // sprites back to front
+	// and alpha blending, one would have to sort
+	// sprites back to front
 	gl_has_errors();
 
 	mat3 projection_2D = createProjectionMatrix();
-	
+
 	bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
 
 	ComponentContainer<RenderRequest>& TileRenders = registry.TileRenderRequests;
@@ -608,86 +725,185 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 	// getting screen
 	ScreenState& screen = registry.screenStates.get(screen_state_entity);
 
-	// drawing background
-	if (screen.screenTexture != SCREEN_TEXTURE_ASSET_ID::LEVEL_TEXTURE_COUNT && !bDebugging)
-	{
-		drawBackground(projection_2D, screen.screenTexture, CurrentlyInFuture);
+	if (game_screen == GAME_SCREEN_ID::MAIN_MENU) {
+		// game title
+		renderText("CHRONOSHIFT", WINDOW_WIDTH_PX / 8.5, 200.f, 1.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
 
-		if (!CurrentlyInFuture)
-		{
-			auto& movingPlatforms = registry.movingPlatforms;
-			for (int i = 0; i < movingPlatforms.size(); i++)
-			{
-				Entity& curr = movingPlatforms.entities[i];
-				drawTexturedMesh(TileRenders.get(curr), curr, projection_2D);
-			}
-		}
-	}
-	else
-	{
-		// drawing debug tiles
-		for (int i = 0; i < TileRenders.size(); i++)
-		{
-			const Entity& entity = TileRenders.entities[i];
+		// buttons
+		ComponentContainer<RenderRequest>& button_renders = registry.MainMenuButtonRenderRequests;
+		for (int i = 0; i < button_renders.size(); i++) {
+			const Entity& button_entity = button_renders.entities[i];
+			MainMenuButton& button = registry.mainMenuButtons.get(button_entity);
 
-			if (InCurrentWorld(CurrentlyInFuture, entity))
-			{
-				// filter to entities that have a motion component (legacy), but are not selectable
-				// A2: draw map for drawing or playing (expect selectables)
-				if (game_screen == GAME_SCREEN_ID::PLAYING
-					&& registry.positions.has(entity)
-					&& !registry.selectables.has(entity)) {
-					drawTexturedMesh(TileRenders.components[i], entity, projection_2D);
+			// only render buttons and not selectable tiles
+			if (registry.positions.has(button_entity) && !registry.selectables.has(button_entity) && !registry.levelSelectButtons.has(button_entity)) {
+
+				if (button.text == "Start") {
+					float text_x_pos = button.position.x - GRID_CELL_WIDTH_PX * 0.9f;
+					float text_y_pos = button.position.y + GRID_CELL_HEIGHT_PX * 0.27f;
+
+					drawTexturedMesh(button_renders.components[i], button_entity, projection_2D);
+					renderText(button.text, text_x_pos, text_y_pos, 0.6f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+				}
+				else if (button.text == "Resume") {
+					float text_x_pos = button.position.x - GRID_CELL_WIDTH_PX * 1.25f;
+					float text_y_pos = button.position.y + GRID_CELL_HEIGHT_PX * 0.27f;
+
+					drawTexturedMesh(button_renders.components[i], button_entity, projection_2D);
+					renderText(button.text, text_x_pos, text_y_pos, 0.6f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+				}
+				else if (button.text == "Level Select") {
+					float text_x_pos = button.position.x - GRID_CELL_WIDTH_PX * 2.3f;
+					float text_y_pos = button.position.y + GRID_CELL_HEIGHT_PX * 0.27f;
+
+					drawTexturedMesh(button_renders.components[i], button_entity, projection_2D);
+					renderText(button.text, text_x_pos, text_y_pos, 0.6f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+				}
+				else {
+					float text_x_pos = button.position.x - GRID_CELL_WIDTH_PX * 0.6f;
+					float text_y_pos = button.position.y + GRID_CELL_HEIGHT_PX * 0.27f;
+
+					drawTexturedMesh(button_renders.components[i], button_entity, projection_2D);
+					renderText(button.text, text_x_pos, text_y_pos, 0.6f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
 				}
 			}
-			else if ((game_screen == GAME_SCREEN_ID::TILE_SELECTOR)
-				&& registry.positions.has(entity)
-				&& registry.selectables.has(entity)) {
-				drawTexturedMesh(TileRenders.components[i], entity, projection_2D);
+		}
+	} else if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
+		// M3: level select screen
+		renderText("LEVEL SELECT", WINDOW_WIDTH_PX / 10, 200.f, 1.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+		ComponentContainer<RenderRequest>& buttonRenders = registry.LevelButtonRenderRequests;
+		for (int i = 0; i < buttonRenders.size(); i++)
+		{
+			const Entity& entity = buttonRenders.entities[i];
+			auto& buttonComponent = registry.levelSelectButtons.get(entity);
+			if (registry.positions.has(entity) && !registry.selectables.has(entity)) {
+				drawTexturedMesh(buttonRenders.components[i], entity, projection_2D);
+				if (buttonComponent.levelNum == -1) {
+					float textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 1.20f;
+					float textYPos = buttonComponent.position.y + GRID_CELL_HEIGHT_PX * 0.27f;
+					renderText("Back", textXPos, textYPos, 0.9f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+					continue;
+				}
+
+				float textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 0.20f;
+				float textYPos = buttonComponent.position.y + GRID_CELL_HEIGHT_PX * 0.27f;
+				if (buttonComponent.levelNum >= 10) {
+					textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 0.45f;
+				}
+				renderText(std::to_string(buttonComponent.levelNum), textXPos, textYPos, 0.9f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
 			}
-			else if (registry.gridLines.has(entity))
+		}
+	}
+	else {
+		// drawing background
+		if (screen.screenTexture != SCREEN_TEXTURE_ASSET_ID::LEVEL_TEXTURE_COUNT && (!bDebugging || true) && game_screen != GAME_SCREEN_ID::TILE_SELECTOR)
+		{
+			drawBackground(projection_2D, screen.screenTexture, CurrentlyInFuture);
+
+			if (!CurrentlyInFuture)
 			{
-				drawGridLine(entity, projection_2D);
+				auto& movingPlatforms = registry.movingPlatforms;
+				for (int i = 0; i < movingPlatforms.size(); i++)
+				{
+					Entity& curr = movingPlatforms.entities[i];
+					drawTexturedMesh(TileRenders.get(curr), curr, projection_2D);
+				}
+			}
+		}
+		else
+		{
+			for (int i = 0; i < TileRenders.size(); i++)
+			{
+				const Entity& entity = TileRenders.entities[i];
+
+				if (InCurrentWorld(CurrentlyInFuture, entity))
+				{
+					if (game_screen == GAME_SCREEN_ID::PLAYING || game_screen == GAME_SCREEN_ID::READABLE_DISPLAY
+						&& registry.positions.has(entity)
+						&& !registry.selectables.has(entity)) {
+						drawTexturedMesh(TileRenders.components[i], entity, projection_2D);
+					}
+				}
+				else if ((game_screen == GAME_SCREEN_ID::TILE_SELECTOR)
+					&& registry.positions.has(entity)
+					&& registry.selectables.has(entity)) {
+					drawTexturedMesh(TileRenders.components[i], entity, projection_2D);
+				}
+				else if (registry.gridLines.has(entity))
+				{
+					drawGridLine(entity, projection_2D);
+				}
+			}
+		}
+
+		// carts
+		ComponentContainer<RenderRequest>& CartRenders = registry.CartRenderRequests;
+		for (int i = 0; i < CartRenders.size(); i++)
+		{
+			const Entity& entity = CartRenders.entities[i];
+
+			// TODO: if current world is future, draw it at future position
+			// else draw it at currentPosition
+			if (registry.positions.has(entity) && !registry.selectables.has(entity)) {
+				drawTexturedMesh(CartRenders.components[i], entity, projection_2D);
+			}
+		}
+
+		auto& readables = registry.readables;
+		// rendering readable interaction
+		for (int i = 0; i < readables.size(); i++)
+		{
+			auto& readable = readables.components[i];
+			if ((game_screen == GAME_SCREEN_ID::PLAYING || game_screen == GAME_SCREEN_ID::READABLE_DISPLAY)
+				&& readables.components[i].bPlayerOn) {
+				renderText("E", readable.pos.x - 0.12 * GRID_CELL_WIDTH_PX, readable.pos.y - 0.3 * GRID_CELL_HEIGHT_PX, 0.5f, vec3(255.0f, 255.0f, 51.0f) / 255.0f);
+			}
+		}
+
+		// text images
+		ComponentContainer<RenderRequest>& TextImageRenders = registry.TextImageRenderRequests;
+		for (int i = 0; i < TextImageRenders.size(); i++)
+		{
+			const Entity& entity = TextImageRenders.entities[i];
+
+			if (TextImageRenders.get(entity).used_texture == TEXTURE_ASSET_ID::TextboxPast) {
+				// do it AFTER player
+			} 
+			else if (CurrentlyInFuture && registry.FutureWorldElements.has(entity)) {
+				drawTexturedMesh(TextImageRenders.components[i], entity, projection_2D);
+			}
+			else if (!CurrentlyInFuture && registry.PastWorldElements.has(entity)) {
+				drawTexturedMesh(TextImageRenders.components[i], entity, projection_2D);
+			}
+		}
+
+		// draw player after all tile textures
+		drawTexturedMesh(registry.PlayerRenderRequests.components[0], registry.PlayerRenderRequests.entities[0], projection_2D, CurrentlyInFuture);
+
+		// draw particles
+		drawParticles(projection_2D);
+
+		for (int i = 0; i < TextImageRenders.size(); i++)
+		{
+			const Entity& entity = TextImageRenders.entities[i];
+
+			if (TextImageRenders.get(entity).used_texture == TEXTURE_ASSET_ID::TextboxPast 
+				&& !CurrentlyInFuture && registry.PastWorldElements.has(entity)) {
+				drawTexturedMesh(TextImageRenders.components[i], entity, projection_2D);
+			}
+		}
+
+		screen.vignetteCenter = projection_2D * screen.vignetteCenter;
+
+		// render text calls should happen here
+
+		if (game_screen == GAME_SCREEN_ID::READABLE_DISPLAY) {
+			Textbox& textbox = registry.textboxes.components[0];
+			for (int i = 0; i < textbox.text.size(); i++) {
+				renderText(textbox.text[i], GRID_CELL_WIDTH_PX * 0.5f, GRID_CELL_HEIGHT_PX* (8.5f + 0.5 * i), 0.5f, vec3((166.f / 255.f), (252.f / 255.f), (219.f / 255.f)));
 			}
 		}
 	}
-
-	// carts
-	ComponentContainer<RenderRequest>& CartRenders = registry.CartRenderRequests;
-	for (int i = 0; i < CartRenders.size(); i++)
-	{
-		const Entity& entity = CartRenders.entities[i];
-
-		// TODO: if current world is future, draw it at future position
-		// else draw it at currentPosition
-		if (registry.positions.has(entity) && !registry.selectables.has(entity)) {
-			drawTexturedMesh(CartRenders.components[i], entity, projection_2D);
-		}
-	}
-
-	// text images
-	ComponentContainer<RenderRequest>& TextImageRenders = registry.TextImageRenderRequests;
-	for (int i = 0; i < TextImageRenders.size(); i++)
-	{
-		const Entity& entity = TextImageRenders.entities[i];
-
-		if (CurrentlyInFuture && registry.FutureWorldElements.has(entity)) {
-			drawTexturedMesh(TextImageRenders.components[i], entity, projection_2D);
-		}
-		else if (!CurrentlyInFuture && registry.PastWorldElements.has(entity)) {
-			drawTexturedMesh(TextImageRenders.components[i], entity, projection_2D);
-		}
-	}
-
-	// draw player after all tile textures
-	drawTexturedMesh(registry.PlayerRenderRequests.components[0], registry.PlayerRenderRequests.entities[0], projection_2D);
-	ComponentContainer<RenderRequest>& ParticleRenders = registry.ParticleRenderRequests;
-
-	// draw particles
-	drawParticles(projection_2D);
-	
-	screen.vignetteCenter = projection_2D * screen.vignetteCenter;
-
 	// draw framebuffer to screen
 	// adding "vignette" effect when applied
 	drawToScreen();

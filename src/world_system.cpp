@@ -6,6 +6,9 @@
 #include <cassert>
 #include <sstream>
 #include <iostream>
+#include <string>
+#include <filesystem>
+namespace fs = std::filesystem;
 
 #include "physics_system.hpp"
 #include <sound_system.hpp>
@@ -110,11 +113,15 @@ bool WorldSystem::start_and_load_sounds() {
 	bool shifting_to_past = SoundSystem::getInstance().loadSoundEffect("shifting_to_past", "shifting_to_past.wav");
 	bool shifting_to_future = SoundSystem::getInstance().loadSoundEffect("shifting_to_future", "shifting_to_future.wav");
 	bool jumping = SoundSystem::getInstance().loadSoundEffect("jumping", "jumping.wav");
+	bool thud = SoundSystem::getInstance().loadSoundEffect("thud", "thud.wav");
 	bool level_transition = SoundSystem::getInstance().loadSoundEffect("level_transition", "level_transition.wav");
+	bool mouse_click_1 = SoundSystem::getInstance().loadSoundEffect("mouse_click_1", "mouse_click_1.wav");
+	bool mouse_click_2 = SoundSystem::getInstance().loadSoundEffect("mouse_click_2", "mouse_click_2.wav");
 	bool background_music = SoundSystem::getInstance().loadMusic("background_music", "background_music.wav");
 
 	// check if all sounds loaded properly
-	if (!walking || !stuck || !shifting_to_past || !shifting_to_future || !jumping || !level_transition || !background_music)
+	if (!walking || !stuck || !shifting_to_past || !shifting_to_future || !jumping || !level_transition  || 
+		!mouse_click_1 || !mouse_click_2 || !background_music)
 	{
 		return false;
 	}
@@ -136,6 +143,10 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	// start playing background music indefinitely
 	std::cout << "Starting music..." << std::endl;
 	SoundSystem::getInstance().playMusic("background_music");
+
+	// create UI
+	createMainMenuScreen();
+	createLevelSelectorScreen();
 }
 
 // Update our game world
@@ -283,7 +294,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// spawn particles on fall
 	if (Player.wasFalling)
 	{
+		SoundSystem::getInstance().playSoundEffect("thud", 0);
 		Player.wasFalling = false;
+
 		if (CurrentlyInFuture)
 		{
 			int numParticles = (uniform_dist(rng) * 3 + 3) * Player.prevFallingVelocity * 0.6f / PLAYER_MAX_SPEED;
@@ -507,10 +520,28 @@ void WorldSystem::restart_game() {
 	inputBuffer.clear();
 	currFrame = 0;
 
+	// remove everything except the main menu and level select buttons
+	for (int i = (int)registry.positions.components.size() - 1; i >= 0; --i) {
+		if (!registry.levelSelectButtons.has(registry.positions.entities[i]) && !registry.mainMenuButtons.has(registry.positions.entities[i])) {
+				registry.remove_all_components_of(registry.positions.entities[i]);
+		}
+	}
+	for (int i = (int)registry.particles.size() - 1; i >= 0; --i) {
+		registry.remove_all_components_of(registry.particles.entities[i]);
+	}
+	for (int i = (int)registry.ventParticles.size() - 1; i >= 0; --i) {
+		registry.remove_all_components_of(registry.ventParticles.entities[i]);
+	}
+	for (int i = (int)registry.ventParticles.size() - 1; i >= 0; --i) {
+		registry.remove_all_components_of(registry.ventParticles.entities[i]);
+	}
+	for (int i = (int)registry.lights.size() - 1; i >= 0; --i) {
+		registry.remove_all_components_of(registry.lights.entities[i]);
+	}
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
-	while (registry.positions.entities.size() > 0)
-		registry.remove_all_components_of(registry.positions.entities.back());
+	//while (registry.positions.entities.size() > 0)
+	//	registry.remove_all_components_of(registry.positions.entities.back());
 
 	// debugging for memory/component leaks
 	registry.list_all_components();
@@ -537,19 +568,27 @@ void WorldSystem::restart_game() {
 		}
 	}
 
-	registry.GlobalWorldCheck.emplace(Entity());
-
+	if (registry.GlobalWorldCheck.size() == 0)
+	{
+		registry.GlobalWorldCheck.emplace(Entity());
+	}
+	
 	LevelComplete = false;
 	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, (WINDOW_HEIGHT_PX - (2.2 * Player_BB_HEIGHT)) / 2});
 	// createPlayer(renderer, { WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 - GRID_CELL_HEIGHT_PX / 2 });
-
-	if (renderer->bDebugging && registry.selectables.size() == 0) {
+	if (registry.textboxes.size() == 0)
+	{
+		CreateTextbox();
+	}
+	
+	if (renderer->bDebugging || true && registry.selectables.size() == 0) {
 		// TODO A2: create the selectable tiles for the tile-selector screen
 		CreateSelectableTile(vec2(0.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(1.0f, 0.2f, 0.2f), SELECT_TILE_ID::BASE_TILE);
 		CreateSelectableTile(vec2(1.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.0f, 0.2f, 1.0f), SELECT_TILE_ID::MOVING_TILE);
 		CreateSelectableTile(vec2(2.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.0f, 0.8f, 0.8f), SELECT_TILE_ID::END_TILE);
 		CreateSelectableTile(vec2(3.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.2f, 1.0f, 0.2f), SELECT_TILE_ID::MOVING_CART);
 		CreateSelectableTile(vec2(4.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.5f, 0.5f, 0.5f), SELECT_TILE_ID::VENT_TILE);
+		CreateSelectableTile(vec2(5.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.5f, 0.9f, 0.5f), SELECT_TILE_ID::LIGHT_TILE);
 	}
 
 	// creating tile map
@@ -562,6 +601,93 @@ void WorldSystem::restart_game() {
 
 	registry.screenStates.components[0].vignetteScale = 0.0f;
 	//registry.movements.get(registry.players.entities[0]).velocity.y = 0.0f;
+}
+
+vec2 convertFromTilePos(ivec2 tilePos) {
+	return vec2(tilePos.x * GRID_CELL_WIDTH_PX + Player_BB_WIDTH * 0.5f, tilePos.y * GRID_CELL_HEIGHT_PX);
+}
+
+// TODO M4: to enable or disable level button. 
+//			use this when player unlocks new level.
+void toggleLevelSelectorButton(int levelNum, bool isEnabled) {
+	for (auto& button : registry.levelSelectButtons.entities) {
+		auto& buttonComponent = registry.levelSelectButtons.get(button);
+
+		if (buttonComponent.levelNum == levelNum) {
+			buttonComponent.isEnabled = isEnabled;
+			buttonComponent.originalColor = GREYED_OUT_COLOR;
+			buttonComponent.hoverColor = GREYED_OUT_COLOR;
+		}
+	}
+}
+
+// TODO M4: use this to set the player's start position
+void setPlayerStartPosition(int levelNum, ivec2 position) {
+	for (auto& button : registry.levelSelectButtons.entities) {
+		auto& buttonComponent = registry.levelSelectButtons.get(button);
+
+		if (buttonComponent.levelNum == levelNum) {
+			buttonComponent.playerStartPos = convertFromTilePos(position);
+		}
+	}
+}
+
+// TODO M3: after saving and loading is done, 
+//			toggle the hardcoded "true" values
+void WorldSystem::createLevelSelectorScreen() {
+	vec2 defaultScale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX });
+	float xPosColumn1 = WINDOW_WIDTH_PX / 2 - 2 * (GRID_CELL_WIDTH_PX + 10.0f);
+	float xPosColumn2 = WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX - 10.0f;
+	float xPosColumn3 = WINDOW_WIDTH_PX / 2;
+	float xPosColumn4 = WINDOW_WIDTH_PX / 2 + GRID_CELL_WIDTH_PX + 10.0f;
+	float xPosColumn5 = WINDOW_WIDTH_PX / 2 + 2 * (GRID_CELL_WIDTH_PX + 10.0f);
+
+	float yPosCluster1 = WINDOW_HEIGHT_PX / 2 - 1 * GRID_CELL_HEIGHT_PX - 10.0f;
+	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster1), 0, convertFromTilePos(ivec2(6, 7)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster1), 1, convertFromTilePos(ivec2(0, 7)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster1), 2, convertFromTilePos(ivec2(0, 7)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster1), 3, convertFromTilePos(ivec2(0, 3)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster1), 4, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
+
+	float yPosCluster2 = WINDOW_HEIGHT_PX / 2;
+	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster2), 5, convertFromTilePos(ivec2(13, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster2), 6, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster2), 7, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster2), 8, convertFromTilePos(ivec2(12, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster2), 9, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
+
+	float yPosCluster3 = WINDOW_HEIGHT_PX / 2 + 1 * GRID_CELL_HEIGHT_PX + 10.0f;
+	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster3), 10, convertFromTilePos(ivec2(13, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster3), 11, convertFromTilePos(ivec2(0, 3)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster3), 12, convertFromTilePos(ivec2(1, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster3), 13, convertFromTilePos(ivec2(12, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster3), 14, convertFromTilePos(ivec2(12, 8)), defaultScale, true);
+
+	// create back button
+	vec2 backButtonScale = vec2(GRID_CELL_WIDTH_PX * 3, GRID_CELL_HEIGHT_PX);
+	CreateLevelSelectButton(vec2(200.0f, WINDOW_HEIGHT_PX - 100.0f), -1, vec2(0.0f, 0.0f), backButtonScale, true);
+}
+
+void WorldSystem::createMainMenuScreen() {
+	float button_width = GRID_CELL_WIDTH_PX * 5;
+	float button_height = GRID_CELL_HEIGHT_PX;
+
+	float x_pos = WINDOW_WIDTH_PX / 2;
+
+	float start_y_pos = WINDOW_HEIGHT_PX / 2 - 1 * GRID_CELL_HEIGHT_PX - 15.0f;
+	float resume_y_pos = WINDOW_HEIGHT_PX / 2;
+	float level_select_y_pos = WINDOW_HEIGHT_PX / 2 + 1 * GRID_CELL_HEIGHT_PX + 15.0f;
+	float quit_y_pos = WINDOW_HEIGHT_PX / 2 + 2 * GRID_CELL_HEIGHT_PX + 30.0f;
+
+	vec2 start_scale = vec2({ button_width, button_height });
+	vec2 resume_scale = vec2({ button_width, button_height});
+	vec2 level_select_scale = vec2({ button_width, button_height });
+	vec2 quit_scale = vec2({ button_width, button_height });
+
+	createMainMenuButton(vec2(x_pos, start_y_pos), start_scale, "Start");
+	createMainMenuButton(vec2(x_pos, resume_y_pos), resume_scale, "Resume");
+	createMainMenuButton(vec2(x_pos, level_select_y_pos), level_select_scale, "Level Select");
+	createMainMenuButton(vec2(x_pos, quit_y_pos), quit_scale, "Quit");
 }
 
 // Compute collisions between entities
@@ -582,7 +708,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 
 	ComponentContainer<Collision>& collision_container = registry.collisions;
 	// boundary box scale
-	float bb_scale = 0.43f;
+	float bb_scale = 0.40f;
 	vec2 collisionThreshHold = vec2(GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX) * 0.1f;
 	// loop over all collisions
 	for (uint i = 0; i < collision_container.components.size(); i++) {
@@ -615,7 +741,8 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 			MaxMovementEntityBounds.x > MinTileEntityBounds.x) {
 					
 			// pushing out of box code
-			if ((tilePosition.position.y - MovementEntityCalculatedPosition.y) >= tilePosition.scale.y * 0.4f || movement.velocity.y > PLAYER_MAX_SPEED)
+			if (std::abs(tilePosition.position.y - MovementEntityCalculatedPosition.y) >= tilePosition.scale.y * 0.7f || movement.velocity.y > PLAYER_MAX_SPEED
+				|| registry.movingPlatforms.has(e))
 			{
 				bShouldMoveUp = true;
 			}
@@ -645,7 +772,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 				movement.velocity.y = 0.0f;
 			}
 			// pushing out of box code
-			if ((MovementEntityCalculatedPosition.y - tilePosition.position.y) >= tilePosition.scale.y * 0.4f)
+			if (std::abs(MovementEntityCalculatedPosition.y - tilePosition.position.y) >= tilePosition.scale.y * 0.7f)
 			{
 				bShouldMoveDown = true;
 			}
@@ -659,7 +786,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 		}
 		if (bShouldMoveDown && !collisionState.bot)
 		{
-			motionPosition.position.y = tilePosition.position.y + abs((motionEntityCollider.positionOffset.y / motionEntityCollider.scale.y) * tilePosition.scale.y);
+			motionPosition.position.y = tilePosition.position.y + 0.5f * tilePosition.scale.y + 0.5f * motionEntityCollider.scale.y - 0.5f * abs(motionEntityCollider.positionOffset.y);
 		}
 		MovementEntityCalculatedPosition = motionPosition.position + motionEntityCollider.positionOffset;
 		MaxMovementEntityBounds = MovementEntityCalculatedPosition + motionEntityCollider.scale * bb_scale;
@@ -675,7 +802,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 				movement.velocity.x = 0.0f;
 			}
 			// pushing out of box code
-			if ((MovementEntityCalculatedPosition.x - tilePosition.position.x) >= tilePosition.scale.x * 0.6f)
+			if (std::abs(MovementEntityCalculatedPosition.x - tilePosition.position.x) >= tilePosition.scale.x * 0.7f)
 			{
 				bShouldMoveRight = true;
 			}
@@ -693,7 +820,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 				movement.velocity.x = 0.0f;
 			}
 			// pushing out of box code
-			if ((tilePosition.position.x - MovementEntityCalculatedPosition.x) >= tilePosition.scale.x * 0.6f)
+			if (std::abs(tilePosition.position.x - MovementEntityCalculatedPosition.x) >= tilePosition.scale.x * 0.7f)
 			{
 				bShouldMoveLeft = true;
 			}
@@ -730,33 +857,23 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 		AABBCollider& playerColliderPosition = registry.aabbColliders.get(other);
 		vec2 PlayerCalculatedPosition = playerColliderPosition.position + playerColliderPosition.positionOffset;
 
-		// path on right side of map
-		if (tilePosition.position.x > WINDOW_WIDTH_PX * 0.95 &&
-			movement.velocity.x > 0 &&
-			PlayerCalculatedPosition.x > WINDOW_WIDTH_PX - GRID_CELL_WIDTH_PX * 0.25) {
+			// path on right side of map
+		if ((tilePosition.position.x > WINDOW_WIDTH_PX * 0.95 &&
+				movement.velocity.x > 0 &&
+				PlayerCalculatedPosition.x > WINDOW_WIDTH_PX - GRID_CELL_WIDTH_PX * 0.25) ||
+			// path on left side of map
+			(tilePosition.position.x < WINDOW_WIDTH_PX * 0.1 &&
+				movement.velocity.x < 0 &&
+				PlayerCalculatedPosition.x < GRID_CELL_WIDTH_PX * 0.25) || 
+			// path on bottom side of map
+			(tilePosition.position.y < WINDOW_HEIGHT_PX * 0.1 &&
+				movement.velocity.y < 0 &&
+				PlayerCalculatedPosition.y < GRID_CELL_HEIGHT_PX * 0.25) || 
+			// path on top side of map
+			(tilePosition.position.y > WINDOW_HEIGHT_PX * 0.9 &&
+				movement.velocity.y > 0 &&
+				PlayerCalculatedPosition.y > GRID_CELL_HEIGHT_PX - WINDOW_HEIGHT_PX * 0.25)) {
 			LevelComplete = true;
-		}
-		// path on left side of map
-		else if (tilePosition.position.x < WINDOW_WIDTH_PX * 0.1 &&
-			movement.velocity.x < 0 &&
-			PlayerCalculatedPosition.x < GRID_CELL_WIDTH_PX * 0.25) {
-			LevelComplete = true;
-		}
-		// path on bottom side of map
-		else if (tilePosition.position.y < WINDOW_HEIGHT_PX * 0.1 &&
-			movement.velocity.y < 0 &&
-			PlayerCalculatedPosition.y < GRID_CELL_HEIGHT_PX * 0.25) {
-			LevelComplete = true;
-		}
-		// path on top side of map
-		else if (tilePosition.position.y > WINDOW_HEIGHT_PX * 0.9 &&
-			movement.velocity.y > 0 &&
-			PlayerCalculatedPosition.y > GRID_CELL_HEIGHT_PX - WINDOW_HEIGHT_PX * 0.25) {
-			LevelComplete = true;
-		}
-
-		if (LevelComplete)
-		{
 			ExitTile& exit = registry.exitTiles.get(e);
 			NextMap = exit.MoveToNextMap;
 			NextLocation = exit.outPos;
@@ -777,6 +894,49 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 // Should the game be over ?
 bool WorldSystem::is_over() const {
 	return bool(glfwWindowShouldClose(window));
+}
+
+bool WorldSystem::read_next_readable_line(const std::string& filename) {
+	std::cout << "Reading from readable file: " << filename << std::endl;
+
+	Textbox& textbox = registry.textboxes.components[0];
+
+	std::string fullFile = readableFullPath + filename;
+	std::ifstream level_file(fullFile);
+
+	while (!textbox.text.empty()) {
+		textbox.text.pop_back();
+	}
+
+	if (level_file.is_open())
+	{
+		std::string line;
+
+		for (int i = 0; i < currentReadableLine; i++) {
+			if (!level_file.eof()) {
+				std::getline(level_file, line);
+			}
+			else {
+				assert("Impossible to have previously read until `currentReadableLine`, as the file is not long enough.");
+			}
+		}
+
+		// read 3 lines from the file
+		for (int i = 0; i < 3; i++) {
+			if (!level_file.eof()) {
+				std::getline(level_file, line);
+				textbox.text.push_back(line);
+				currentReadableLine++;
+			}
+			else {
+				currentReadableLine = -1;
+				break;
+			}
+		}
+		level_file.close();
+		return true;
+	}
+	return false;
 }
 
 bool WorldSystem::save_level(const std::string& filename) {
@@ -821,17 +981,36 @@ bool WorldSystem::save_level(const std::string& filename) {
 	{
 		Cart& c = carts.components[i];
 
-		SaveFile << "cart " << (int)(c.StartingPosition.x / GRID_CELL_WIDTH_PX) << " " << (int)(c.StartingPosition.y / GRID_CELL_HEIGHT_PX) << "\n"; // if it is moving tile
+		SaveFile << "cart " << (int)(c.StartingPosition.x / GRID_CELL_WIDTH_PX) << " " << (int)(c.StartingPosition.y / GRID_CELL_HEIGHT_PX) << "\n";
 	}
 
 	auto& vents = registry.vents;
 	for (uint i = 0; i < vents.components.size(); i++)
 	{
 		Entity& e = vents.entities[i];
-		VentTiles& v = registry.vents.get(e);
+		VentTiles& v = vents.components[i];
 
-		SaveFile << "vent " << (int)(v.VentBottom.x / GRID_CELL_WIDTH_PX) << " " << (int)(v.VentBottom.y / GRID_CELL_HEIGHT_PX) << " " << v.VentHeight << "\n"; // if it is moving tile
+		SaveFile << "vent " << (int)(v.VentStart.x / GRID_CELL_WIDTH_PX) << " " << (int)(v.VentStart.y / GRID_CELL_HEIGHT_PX) << " " << v.VentLength << 
+			" " << v.VentDir.x << " " << v.VentDir.y << "\n"; 
 	}
+
+	auto& lights = registry.lights;
+	for (uint i = 0; i < lights.components.size(); i++)
+	{
+		Light& l = lights.components[i];
+
+		SaveFile << "light " << (int)(l.Position.x / GRID_CELL_WIDTH_PX) << " " << (int)(l.Position.y / GRID_CELL_HEIGHT_PX) << "\n";
+	}
+
+	if (bShouldSavePlayerPosition)
+	{
+		auto& players = registry.players;
+		Entity& e = players.entities[0];
+		Player& p = players.get(e);
+		Position& pos = registry.positions.get(e);
+		SaveFile << "player " << (int)(pos.position.x / GRID_CELL_WIDTH_PX) << " " << (int)(pos.position.y / GRID_CELL_HEIGHT_PX) << "\n";
+	}
+
 	// Close the file
 	SaveFile.close();
 	return true;
@@ -856,6 +1035,12 @@ bool WorldSystem::load_level(const std::string& filename) {
 	}
 	for (auto& particle : registry.particles.entities) {
 		registry.remove_all_components_of(particle);
+	}
+	for (auto& readable : registry.readables.entities) {
+		registry.readables.remove(readable);
+	}
+	for (auto& light : registry.lights.entities) {
+		registry.remove_all_components_of(light);
 	}
 	registry.screenStates.components[0].screenTexture = (SCREEN_TEXTURE_ASSET_ID) std::min(currMap * 2, screen_texture_count);
 
@@ -922,21 +1107,36 @@ bool WorldSystem::load_level(const std::string& filename) {
 				}
 				else if (type == "vent")
 				{
-					CreateVent(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX), NextMap);
+					CreateVent(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX), NextMap, vec2(exit_x, exit_y));
+				}
+				else if (type == "light")
+				{
+					CreateLight(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX));
+				}
+				else if (type == "player")
+				{
+					// only create one copy of the player
+					for (auto& player : registry.players.entities) {
+						registry.remove_all_components_of(player);
+					}
+					createPlayer(renderer, vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y) * GRID_CELL_HEIGHT_PX));
 				}
 			}
 		}
 		level_file.close();
 
-		// hardcoded cart:
-		if (filename == "level12.txt") {
+		// hardcoded cart (file doesn't support floats):
+		if (filename == "level14.txt") {
+			CreateCart(vec2((7.5 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
+		} 
+	/*	else if (filename == "level12.txt") {
 			CreateCart(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX));
 			CreateCart(vec2((9 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
 		} 
 		else if (filename == "level13.txt") {
 			CreateCart(vec2((3 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
 			CreateCart(vec2((9 + 0.5f) * GRID_CELL_WIDTH_PX, (6 + 0.5f) * GRID_CELL_HEIGHT_PX));
-		}
+		}*/
 
 		// hardcoded tutorial text:
 		if (filename == "level0.txt") {
@@ -962,6 +1162,19 @@ bool WorldSystem::load_level(const std::string& filename) {
 				vec2((5.5) * GRID_CELL_WIDTH_PX, (0.75) * GRID_CELL_HEIGHT_PX),
 				TEXTURE_ASSET_ID::JumpInstructionsFut, true);
 		}
+
+		// hardcoded readable creation
+		if (filename == "level1.txt") {
+			CreateReadable(vec2((3 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX), 0);
+			CreateReadable(vec2((10 + 0.5f) * GRID_CELL_WIDTH_PX, (7 + 0.5f) * GRID_CELL_HEIGHT_PX), 1);
+		}
+		else if (filename == "level3.txt") {
+			CreateReadable(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX), 2);
+		}
+		else if (filename == "level5.txt") {
+			CreateReadable(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX), 3);
+		}
+
 		return true;
 	}
 	return false;
@@ -972,6 +1185,15 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	// exit game w/ ESC
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
+		// remove old save file
+		const fs::path save_dir{ std::string(PROJECT_SOURCE_DIR) + "//data//levels//save" };
+		for (const auto& entry : fs::directory_iterator(save_dir)) {
+			fs::remove(entry.path());
+		}
+		// save game state as file
+		world_level_filename = "level" + std::to_string(currMap) + ".txt";
+		bShouldSavePlayerPosition = true;
+		save_level("save//" + world_level_filename);
 		close_window();
 	}
 
@@ -990,44 +1212,94 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	Movement& PlayerMotion = registry.movements.get(PlayerEntity);
 	Position& PlayerPosition = registry.positions.get(PlayerEntity);
 
-	if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT || key == GLFW_KEY_D || key == GLFW_KEY_RIGHT))
-	{
-		inputBuffer[key] = true;
-
-	}
-
-	if (key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT)
-	{
-		if (action == GLFW_PRESS) {
+	// only register player actions when playing
+	if (game_screen != GAME_SCREEN_ID::MAIN_MENU && game_screen != GAME_SCREEN_ID::LEVEL_SELECTOR && game_screen != GAME_SCREEN_ID::READABLE_DISPLAY) {
+		if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT || key == GLFW_KEY_D || key == GLFW_KEY_RIGHT))
+		{
 			inputBuffer[key] = true;
+
 		}
-		if (action == GLFW_RELEASE) {
-			inputBufferFrameTracker[key] = currFrame;
+
+		if (key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT)
+		{
+			if (action == GLFW_PRESS) {
+				inputBuffer[key] = true;
+			}
+			if (action == GLFW_RELEASE) {
+				inputBufferFrameTracker[key] = currFrame;
+			}
+		}
+
+		if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT || key == GLFW_KEY_A || key == GLFW_KEY_LEFT))
+		{
+			// only set velocity to 0 if both left and right buttons aren't being pressed
+			inputBuffer[key] = false;
+			if (!inputBuffer[GLFW_KEY_D] && !inputBuffer[GLFW_KEY_A] && !inputBuffer[GLFW_KEY_RIGHT] && !inputBuffer[GLFW_KEY_LEFT]) {
+				PlayerMotion.velocity.x = 0.0f;
+			}
+
+		}
+
+		// M1: jump with space/w/up
+		if (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP && !Player.stuckInWall) {
+			if (action == GLFW_PRESS) {
+				inputBuffer[key] = true;
+			}
+			if (action == GLFW_RELEASE) {
+				inputBufferFrameTracker[key] = currFrame;
+			}
+
+		}
+
+		if (action == GLFW_PRESS && key == GLFW_KEY_E 
+			&& !registry.GlobalWorldCheck.components[0].InFuture
+			&& !Player.stuckInWall) {
+			for (uint i = 0; i < registry.readables.size(); i++)
+			{
+				Readable& readable = registry.readables.components[i];
+
+				if (readable.bPlayerOn) {
+					game_screen = GAME_SCREEN_ID::READABLE_DISPLAY;
+
+					readable.bPlayerOn = true;
+					currentReadableFile = readable.readable_id;
+					currentReadableLine = 0;
+					readable_filename = "readable" + std::to_string(currentReadableFile) + ".txt";
+					read_next_readable_line(readable_filename);
+
+					CreateTextImage(vec2((6.5 + 0.5) * GRID_CELL_WIDTH_PX, (8.4 + 0.5f) * GRID_CELL_HEIGHT_PX),
+						vec2((13.5) * GRID_CELL_WIDTH_PX, (2.0) * GRID_CELL_HEIGHT_PX),
+						TEXTURE_ASSET_ID::TextboxPast, false);
+
+					inputBuffer[GLFW_KEY_D] = false;
+					inputBuffer[GLFW_KEY_RIGHT] = false;
+					inputBuffer[GLFW_KEY_A] = false;
+					inputBuffer[GLFW_KEY_LEFT] = false;
+					PlayerMotion.velocity.x = 0.0f;
+				}
+			}
+		}
+	}
+	else if (game_screen == GAME_SCREEN_ID::READABLE_DISPLAY) {
+		if (action == GLFW_PRESS && key == GLFW_KEY_E && !registry.GlobalWorldCheck.components[0].InFuture) {
+			read_next_readable_line(readable_filename);
+			if (currentReadableLine == -1) {
+				currentReadableFile = -1;
+				game_screen = GAME_SCREEN_ID::PLAYING;
+				for (uint i = 0; i < registry.textImages.size(); i++) {
+					Entity& textImageEntity = registry.textImages.entities[i];
+					TextImage& textImage = registry.textImages.get(textImageEntity);
+					if (textImage.TextImage == TEXTURE_ASSET_ID::TextboxPast) {
+						registry.remove_all_components_of(textImageEntity);
+						break;
+					}
+				}
+			}
 		}
 	}
 
-	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT || key == GLFW_KEY_A || key == GLFW_KEY_LEFT))
-	{
-		// only set velocity to 0 if both left and right buttons aren't being pressed
-		inputBuffer[key] = false;
-		if (!inputBuffer[GLFW_KEY_D] && !inputBuffer[GLFW_KEY_A] && !inputBuffer[GLFW_KEY_RIGHT] && !inputBuffer[GLFW_KEY_LEFT]) {
-			PlayerMotion.velocity.x = 0.0f;
-		}
-
-	}
-
-	// M1: jump with space/w/up
-	if (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP && !Player.stuckInWall) {
-		if (action == GLFW_PRESS) {
-			inputBuffer[key] = true;
-		}
-		if (action == GLFW_RELEASE) {
-			inputBufferFrameTracker[key] = currFrame;
-		}
-
-	}
-
-	if (renderer->bDebugging)
+	// debugging actions
+	if (renderer->bDebugging || true)
 	{
 		// A2: P - switch to playing mode
 		if (key == GLFW_KEY_P) {
@@ -1045,8 +1317,19 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			}
 		}
 
+		// U - level selector
+		if (key == GLFW_KEY_U && action == GLFW_PRESS) {
+			if (game_screen == GAME_SCREEN_ID::PLAYING) {
+				game_screen = GAME_SCREEN_ID::LEVEL_SELECTOR;
+			}
+			else if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
+				game_screen = GAME_SCREEN_ID::PLAYING;
+			}
+		}
+
 		if (key == GLFW_KEY_K) {
 			if (action == GLFW_RELEASE) {
+				bShouldSavePlayerPosition = false;
 				if (save_level(world_level_filename)) {
 					std::cout << "INFO: level saved to: " << world_level_filename << std::endl;
 				}
@@ -1111,6 +1394,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 }
 
+
 void WorldSystem::handleInputBuffer() {
 	Player& Player = registry.players.components[0];
 	Entity& PlayerEntity = registry.players.entities[0];
@@ -1146,10 +1430,12 @@ void WorldSystem::handleInputBuffer() {
 			inputBuffer[key] = false;
 		}
 		// world shift
-		if (state && (key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT) && !Shifting) {
-			registry.GlobalWorldCheck.components[0].InFuture = !registry.GlobalWorldCheck.components[0].InFuture;
-			Shifting = true;
-			inputBuffer[key] = false;
+		if (game_screen != GAME_SCREEN_ID::MAIN_MENU && game_screen != GAME_SCREEN_ID::LEVEL_SELECTOR) {
+			if (state && (key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT) && !Shifting) {
+				registry.GlobalWorldCheck.components[0].InFuture = !registry.GlobalWorldCheck.components[0].InFuture;
+				Shifting = true;
+				inputBuffer[key] = false;
+			}
 		}
 
 	}
@@ -1172,11 +1458,156 @@ void WorldSystem::handleInputBuffer() {
 	}
 }
 
+void WorldSystem::handleLevelButtons(int action) {
+	/* ignore first click so that a level is not immediately loaded when switching
+	 * from main menu to level selector
+	*/ 
+	if (justSwitchedScreen) {
+		justSwitchedScreen = false;
+		return;
+	}
+
+	if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
+		for (auto& button : registry.levelSelectButtons.entities) {
+			auto& buttonComponent = registry.levelSelectButtons.get(button);
+			auto& transform = registry.positions.get(button);
+			auto& color = registry.colors.get(button);
+			float sizeX = transform.scale.x / 2;
+			float sizeY = transform.scale.y / 2;
+
+			if ((transform.position.x - sizeX <= mouse_pos_x)
+				&& (mouse_pos_x <= transform.position.x + sizeX)
+				&& (transform.position.y - sizeY <= mouse_pos_y)
+				&& (mouse_pos_y <= transform.position.y + sizeY)) {
+				color = buttonComponent.hoverColor;
+				if (action == GLFW_PRESS && buttonComponent.isEnabled) {
+					SoundSystem::getInstance().playSoundEffect("mouse_click_2", 0);
+
+					if (buttonComponent.levelNum == -1) {
+						game_screen = GAME_SCREEN_ID::MAIN_MENU;
+					}
+					else {
+						std::string levelFile = "level" + std::to_string(buttonComponent.levelNum) + ".txt";
+
+						currMap = buttonComponent.levelNum;
+						world_level_filename = "level" + std::to_string(currMap) + ".txt";
+						load_level(levelFile);
+
+						registry.GlobalWorldCheck.components[0].InFuture = false;
+						auto& player = registry.players.entities[0];
+						auto& playerTransform = registry.positions.get(player);
+						playerTransform.position = buttonComponent.playerStartPos;
+
+						game_screen = GAME_SCREEN_ID::PLAYING;
+					}
+				}
+			} else {
+				color = buttonComponent.originalColor;
+			}
+		}
+	}
+}
+
+// check if a save file exists
+bool saveFileExists()
+{
+	const fs::path save_dir{ std::string(PROJECT_SOURCE_DIR) + "//data//levels//save" };
+	return !fs::is_empty(save_dir);
+}
+
+void WorldSystem::handleMainMenuButtons(int action) {
+	if (game_screen == GAME_SCREEN_ID::MAIN_MENU) {
+		for (auto& button_entity : registry.mainMenuButtons.entities) {
+			auto& button = registry.mainMenuButtons.get(button_entity);
+			auto& transform = registry.positions.get(button_entity);
+			auto& color = registry.colors.get(button_entity);
+			float size_x = transform.scale.x / 2;
+			float size_y = transform.scale.y / 2;
+
+			// TODO: disable resume button until save file is present
+			if (button.text == "Resume" && !saveFileExists()) {
+				button.isEnabled = false;
+				button.originalColor = button.greyedOutColor;
+				button.hoverColor = button.greyedOutColor;
+			} else {
+				button.isEnabled = true;
+			}
+
+			
+			// check if button has been clicked
+			if ((transform.position.x - size_x <= mouse_pos_x)
+				&& (mouse_pos_x <= transform.position.x + size_x)
+				&& (transform.position.y - size_y <= mouse_pos_y)
+				&& (mouse_pos_y <= transform.position.y + size_y)) 
+			{
+
+				color = button.hoverColor;
+
+				// check if button is enabled
+				if (button.isEnabled) 
+				{
+					if (action == GLFW_PRESS) 
+					{
+						SoundSystem::getInstance().playSoundEffect("mouse_click_1", 0);
+
+						std::cout << "pressed button: " << button.text << std::endl;
+
+						if (button.text == "Start") 
+						{
+							registry.GlobalWorldCheck.components[0].InFuture = false;
+							game_screen = GAME_SCREEN_ID::PLAYING;
+							load_level("level0.txt");
+						}
+						else if (button.text == "Resume") 
+						{
+							// TODO: load correct level from save file
+							const fs::path save_dir{ std::string(PROJECT_SOURCE_DIR) + "//data//levels//save" };
+
+							for (const auto& entry : fs::directory_iterator(save_dir)) {
+								const fs::path save_file{ entry.path() };
+								std::cout << save_file.filename() << std::endl;
+								// update curr level
+								std::string filename = save_file.filename().string();
+
+								std::string text = "level";
+								size_t end = filename.find(".txt");
+								//std::cout << filename.substr(level.length(), end - level.length()) << std::endl;
+								int level = std::stoi(filename.substr(text.length(), end - text.length()));
+								currMap = level;
+								load_level("save//" + save_file.filename().string());
+								game_screen = GAME_SCREEN_ID::PLAYING;
+								//registry.GlobalWorldCheck.components[0].InFuture = false;
+								break;
+							}
+						}
+						else if (button.text == "Level Select") 
+						{
+							game_screen = GAME_SCREEN_ID::LEVEL_SELECTOR;
+							justSwitchedScreen = true;
+						}
+						else 
+						{
+							close_window();
+						}
+					}
+				}
+			}
+			else {
+				color = button.originalColor;
+			}
+		}
+	}
+}
+
 void WorldSystem::on_mouse_move(vec2 mouse_position) {
 
 	// record the current mouse position
 	mouse_pos_x = mouse_position.x;
 	mouse_pos_y = mouse_position.y;
+
+	// for button hovering
+	handleMainMenuButtons(0);
+	handleLevelButtons(0);
 }
 
 void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
@@ -1194,17 +1625,18 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 		// TODO A2: left-click adds a tile (or cycles to next tile if already occupied)
 		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 		if (button == GLFW_MOUSE_BUTTON_LEFT) {
+			// handle button mouse click on UI
+			handleMainMenuButtons(action);
+			handleLevelButtons(action);
 
-			// TODO: calculate the tile location based on the mouse location
-
-			if (!renderer->bDebugging)
+			if (!renderer->bDebugging && false)
 				return;
 
 			if (game_screen == GAME_SCREEN_ID::PLAYING && SelectedTile != (SELECT_TILE_ID)select_count)
 			{
 				if (!placingSecondTile)
 				{
-					std::cout << "spawnnig" << std::endl;
+					std::cout << "spawning" << std::endl;
 					if (SelectedTile == (SELECT_TILE_ID::BASE_TILE))
 					{
 						CreateTile(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX), vec2(0, 0), vec2(0, 0), vec2(0, 0), true, CurrentlyInFuture, -1, false);
@@ -1218,6 +1650,11 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 					{
 						SelectedTile = (SELECT_TILE_ID)select_count;
 						CreateCart(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX));
+					}
+					else if (SelectedTile == SELECT_TILE_ID::LIGHT_TILE)
+					{
+						SelectedTile = (SELECT_TILE_ID)select_count;
+						CreateLight(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX));
 					}
 				}
 				else
@@ -1238,7 +1675,38 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 					else if (SelectedTile == SELECT_TILE_ID::VENT_TILE)
 					{
 						SelectedTile = (SELECT_TILE_ID)select_count;
-						CreateVent(FirstTilePos,  (int)(FirstTilePos.y / GRID_CELL_HEIGHT_PX) - tile_y);
+						int firstTileY = (int)(FirstTilePos.y / GRID_CELL_HEIGHT_PX);
+						int firstTileX = (int)(FirstTilePos.x / GRID_CELL_WIDTH_PX);
+						int ventLength = 0;
+						vec2 tileDir = vec2(0.0f);
+						/*if (tile_y == firstTileY)
+						{
+							ventLength = std::abs(tile_x - firstTileX + 1);
+
+							if (firstTileX < tile_x)
+							{
+								tileDir.x = -1.0f;
+							}
+							else
+							{
+								tileDir.x = 1.0f;
+							}
+						}
+						else*/ 
+						if (tile_x == firstTileX)
+						{
+							ventLength = std::abs(tile_y - firstTileY);
+
+							if (firstTileY < tile_y)
+							{
+								tileDir.y = -1.0f;
+							}
+							else
+							{
+								tileDir.y = 1.0f;
+							}
+						}
+						CreateVent(FirstTilePos, ventLength, tileDir);
 					}
 					
 				}
@@ -1318,7 +1786,7 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 				{
 					VentTiles& v = vents.components[i];
 
-					if (vec2((int)v.VentBottom.x / GRID_CELL_WIDTH_PX, (int)v.VentBottom.y / GRID_CELL_HEIGHT_PX) == vec2((tile_x), (tile_y)))
+					if (vec2((int)v.VentStart.x / GRID_CELL_WIDTH_PX, (int)v.VentStart.y / GRID_CELL_HEIGHT_PX) == vec2((tile_x), (tile_y)))
 					{
 						Entity& e = vents.entities[i];
 

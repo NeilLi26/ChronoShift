@@ -6,6 +6,92 @@
 - Left-Shift to switch worlds
 - Goal of game is to go through the different maps and make it to the end of the level
 
+# Milestone 3:
+## Playability:
+- From past experiences during cross play sessions, the average player takes over 10 minutes to complete the entire game, and we have only added levels since then.
+
+## Robustness:
+- Memory tests were taken with the local visual studio diagnostic tool, with marginal to little variance in allocation across long runtimes, and many calls to restart the program.
+- Tabbing out, minimizing the window, and such do not cause issues as the gap between two frames has been limited
+- No performance bottlenecks at the moment, even when testing on battery saver mode on laptop(no gpu)
+
+## Stability
+- Game resolution is maintained, and scalable on the back end.
+
+**Test plan - a list of player or game actions and their excepted outcomes.**
+- found in: team-02/docs/test-plan.docx
+
+**Bug list (preliminary) - Google Sheets or Microsoft Excel spreadsheet.**
+- found in: team-02/docs/bug-report.xlsx
+
+**Demo Video**
+- Uploaded to Canvas. Also available [here](https://drive.google.com/file/d/10y1EqtUHe9rKZUh_45TpPxmO3mk9h-8p/view?usp=sharing)
+
+## Creative Elements:
+Advanced Feature:
+
+**[1] Particle System**
+
+- Walking Particles:
+  - To make the future world more distinct and desolate, dirt particles are kicked up when the player walks in the future world
+  - Falling at fast enough speeds also creates dirt particles on impact
+- Vent Particles
+  - As a bonus gameplay feature, and to make the best use out of our particle system, we have created vents
+  - Vents can either blow the player up or down
+  - Particles will move in the direction that the vent is blowing
+
+- Code:
+  - shaders: custom particle [fragment](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/main/shaders/particle.fs.glsl) and [vertex](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/main/shaders/particle.vs.glsl) shaders to use instanced rendering and maximize performance.
+  - [Buffers and rendering calls](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/39bbd19a1c320437b4230ac9b2f65b94c83a7e4a/src/render_system.cpp#L401C1-L524C2): instanced rendering is done through a particle buffer that stores the size, position, and color of the particles
+  - [Particle System](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/main/src/particle_system.cpp) used move and scale particles, as well as feed the particle information to the particle buffers for the instanced rendering
+  - [Particles](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/39bbd19a1c320437b4230ac9b2f65b94c83a7e4a/src/world_system.cpp#L247C1-L282C4) will be created if the player is walking on the ground in the future world.
+  - [Particles](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/39bbd19a1c320437b4230ac9b2f65b94c83a7e4a/src/world_system.cpp#L291C2-L331C3) will be created if the player has fallen in the future world, the speed and number of particles spawned is dependant on the final speed of the player before falling.
+  - [Vents will spawn particles](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/39bbd19a1c320437b4230ac9b2f65b94c83a7e4a/src/particle_system.cpp#L29C3-L51C4) in the past world. The number of particles spawned, color of the particles, initial size of the particles, and final size of the particles will be random.
+
+Basic Features:
+
+**[2] Story Elements: Readables**
+
+- Readables:
+  - To give the reader more information about the world, added readables
+  - Player can press "E" near terminals to read text, and press "E" until all text has been read
+  - Text displays on a text box, which only appears when in `GAME_SCREEN_ID::READABLE_DISPLAY`
+
+- Code:
+  - Read the next three lines of text from the text file: [read_next_readable_line](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/b22dd108c7937fc755905e2b825d451d0470aec0/src/world_system.cpp#L881-L922)
+  - Press "E" to read: [on_key](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/b22dd108c7937fc755905e2b825d451d0470aec0/src/world_system.cpp#L1186-L1231)
+
+**[3] Reloadability: Saving/Loading**
+- save game state (level, player position) upon exiting game
+  - [save](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/77eef2a82989d4fc4ea1376849408cf9c98ba2c1/src/world_system.cpp#L1167-L1178)
+- user is able to resume a previous game by pressing the resume button in the main menu
+  - [resume](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/77eef2a82989d4fc4ea1376849408cf9c98ba2c1/src/world_system.cpp#L1540-L1561)
+  
+## Other Elements:
+**[1] UI - Main Menu**
+- Integrated FreeType fonts to implement text rendering
+    - [Rendering Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/d0829d8920db37cf585c0a88d0b289864dbaa650/src/render_system.cpp#L658-L700)
+- Implmented button components
+    - [Creating Main Menu](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/d0829d8920db37cf585c0a88d0b289864dbaa650/src/world_system.cpp#L653-L673)
+    - [Creating Main Menu Buttons](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/d0829d8920db37cf585c0a88d0b289864dbaa650/src/world_init.cpp#L393-L421)
+    - [Main Menu Button Handling](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/d0829d8920db37cf585c0a88d0b289864dbaa650/src/world_system.cpp#L1444-L1512)
+
+![image](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/assets/11448/c5c4a7c8-3da8-40cf-9fea-581a3fd10b84)
+
+**[2] UI - Level Select**
+- Integrated FreeType fonts to implement text rendering
+  - [Rendering Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/aa8b63e1733b3f61a0e63bcb7a49ed7b8f5ef19f/src/render_system.cpp#L701-L726)
+- Implemented button components
+  - [Creating Level Select Screen](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/aa8b63e1733b3f61a0e63bcb7a49ed7b8f5ef19f/src/world_system.cpp#L619-L651)
+  - [Creating Level Select Buttons](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/aa8b63e1733b3f61a0e63bcb7a49ed7b8f5ef19f/src/world_init.cpp#L354-L391)
+  - [Level Button Handling](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/d455265faea5385b081f230c2e385f4590b3a603/src/world_system.cpp#L1391-L1439)
+
+![level_select_image](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/77eef2a82989d4fc4ea1376849408cf9c98ba2c1/docs/level_select.png)
+
+**[3] Sound System**
+- Added sfx for clicking buttons in UI
+- Added sfx when player impacts ground after jumping/falling
+
 # Milestone 2:
 ## Required Elements:
 **[1] Improved Game AI**

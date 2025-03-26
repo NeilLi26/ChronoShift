@@ -36,13 +36,18 @@ void ParticleSystem::step(float elapsed_ms)
 				float colorGradient = uniform_dist(rng) * 0.4f + 0.4f;
 				float startScale = uniform_dist(rng) * 0.5f + 1.25f;
 				float endScale = uniform_dist(rng) * 0.5f + 0.75f;
-				createVentParticle(vent.VentBottom + vec2(positionOffset, GRID_CELL_HEIGHT_PX * 0.5f), vec3(colorGradient), startScale, endScale, vent);
+
+				vec2 Offset = vec2(positionOffset, GRID_CELL_HEIGHT_PX * 0.5f * vent.VentDir.y);
+				/*if (vent.VentDir.x == 0)
+				{
+					Offset = vec2(positionOffset, GRID_CELL_HEIGHT_PX * 0.5f * vent.VentDir.y);
+				}
+				else
+				{
+					Offset = vec2(-GRID_CELL_WIDTH_PX * 0.5f * vent.VentDir.x, positionOffset);
+				}*/
+				createVentParticle(vent.VentStart + Offset, vec3(colorGradient), startScale, endScale, vent, vent.VentDir);
 			}
-			
-			/*createVentParticle(vent.VentBottom + vec2(GRID_CELL_WIDTH_PX * 0.25f, GRID_CELL_HEIGHT_PX * 0.5f), vec3(0.5f), 1.5f, vent);
-			createVentParticle(vent.VentBottom + vec2(GRID_CELL_WIDTH_PX * 0.5f, GRID_CELL_HEIGHT_PX * 0.5f), vec3(0.5f), 1.5f, vent);
-			createVentParticle(vent.VentBottom + vec2(-GRID_CELL_WIDTH_PX * 0.25f, GRID_CELL_HEIGHT_PX * 0.5f), vec3(0.5f), 1.5f, vent);
-			createVentParticle(vent.VentBottom + vec2(-GRID_CELL_WIDTH_PX * 0.5f, GRID_CELL_HEIGHT_PX * 0.5f), vec3(0.5f), 1.5f, vent);*/
 		}
 		
 	}
@@ -52,16 +57,26 @@ void ParticleSystem::step(float elapsed_ms)
 	{
 		VentParticle& vp = vent_particle_registry.components[i];
 		Entity& e = vent_particle_registry.entities[i];
+		VentTiles* v = vp.vent;
 
-		if (vp.pos.y < vp.vent->blockedPosY)
+		if ((vp.velocity.x == 0 && std::abs(vp.pos.y - v->VentStart.y) > std::abs(vp.vent->blockedLength)) || 
+			(vp.velocity.y == 0 && std::abs(vp.pos.x - v->VentStart.x) > std::abs(vp.vent->blockedLength)))
 		{
 			ParticlesToRemove.push_back(std::move(e));
 		}
 		else
 		{
 			vp.pos += vp.velocity * elapsed_ms * 0.001f;
-			VentTiles* v = vp.vent;
-			vp.size = LerpFloat(vp.startScale, vp.endScale, (v->VentBottom.y - vp.pos.y) / GRID_CELL_HEIGHT_PX, v->VentHeight) * PARTICLE_WIDTH;
+			float CurrAlpha = std::abs(v->VentStart.y - vp.pos.y) / GRID_CELL_HEIGHT_PX;
+			/*if (vp.velocity.x == 0)
+			{
+				CurrAlpha = (v->VentStart.y - vp.pos.y) / GRID_CELL_HEIGHT_PX;
+			}
+			else
+			{
+				CurrAlpha = (v->VentStart.x - vp.pos.x) / GRID_CELL_WIDTH_PX;
+			}*/
+			vp.size = LerpFloat(vp.startScale, vp.endScale, CurrAlpha, v->VentLength) * PARTICLE_WIDTH;
 		}
 	}
 
