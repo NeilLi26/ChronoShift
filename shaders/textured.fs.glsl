@@ -15,14 +15,14 @@ uniform bool inFut = false;
 uniform float flippedNormal;
 
 // ambient lighting in both worlds
-const float ambientLightingPast = 0.3f;
+const float ambientLightingPast = 0.2f;
 // atten in both worlsd
-const vec3 pastWorldAttenWeights = vec3(1.8f, 0.3f, 0.3f);
+const vec3 pastWorldAttenWeights = vec3(10.0f, 1.0f, 0.01f);
 const vec3 cameraPos = vec3(0.0f, 0.0f, 2.50f);
 const float WidthToHeightRatioSquared = (840.0f/600.0f);
 //const vec4 LightColor = vec4(1.0f, 0.0f, 0.0f, 1.0f);
 //const vec4 LightColor = vec4(1.0f);
-const vec4 LightColor = vec4(171.0f, 242.0f, 255.0f, 255.0f) / 255.0f;
+const vec4 LightColor = vec4(171.0f, 242.0f, 255.0f, 355.0f) / 255.0f;
 const vec2 Resolution = vec2(840.0f, 600.0f);
 
 // multiple lights
@@ -51,13 +51,15 @@ vec3 CalculateNormalIntensity()
 
 		// distance based strenght
 		float dist = length(lightVec);
+		float intensityBoost = 1.0 + 10.0 * exp(-dist * 5.0);
+
 		// normalized lighting
 		vec3 normalizedLightDirection = normalize(lightVec);
 
 		vec3 diffuse = usingNormal ? (LightColor.rgb * LightColor.a) * max(dot(normal, normalizedLightDirection), 0.0) : (LightColor.rgb * LightColor.a);
 
 		// attenuation/fall-off/intensity
-		float atten = 1.0f / (pastWorldAttenWeights.x * dist * dist + pastWorldAttenWeights.y * dist + pastWorldAttenWeights.z);
+		float atten = intensityBoost / (pastWorldAttenWeights.x * dist * dist + pastWorldAttenWeights.y * dist + pastWorldAttenWeights.z);
 
 		sum += diffuse * atten;
 	}

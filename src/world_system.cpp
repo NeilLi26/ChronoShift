@@ -535,8 +535,8 @@ void WorldSystem::restart_game() {
 	for (int i = (int)registry.ventParticles.size() - 1; i >= 0; --i) {
 		registry.remove_all_components_of(registry.ventParticles.entities[i]);
 	}
-	for (auto& light : registry.lights.entities) {
-		registry.remove_all_components_of(light);
+	for (int i = (int)registry.lights.size() - 1; i >= 0; --i) {
+		registry.remove_all_components_of(registry.lights.entities[i]);
 	}
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
@@ -1002,12 +1002,15 @@ bool WorldSystem::save_level(const std::string& filename) {
 		SaveFile << "light " << (int)(l.Position.x / GRID_CELL_WIDTH_PX) << " " << (int)(l.Position.y / GRID_CELL_HEIGHT_PX) << "\n";
 	}
 
-	auto& players = registry.players;
-	Entity& e = players.entities[0];
-	Player& p = players.get(e);
-	Position& pos = registry.positions.get(e);
+	if (bShouldSavePlayerPosition)
+	{
+		auto& players = registry.players;
+		Entity& e = players.entities[0];
+		Player& p = players.get(e);
+		Position& pos = registry.positions.get(e);
+		SaveFile << "player " << (int)(pos.position.x / GRID_CELL_WIDTH_PX) << " " << (int)(pos.position.y / GRID_CELL_HEIGHT_PX) << "\n";
+	}
 
-	SaveFile << "player " << (int)(pos.position.x / GRID_CELL_WIDTH_PX) << " " << (int)(pos.position.y / GRID_CELL_HEIGHT_PX) << "\n";
 	// Close the file
 	SaveFile.close();
 	return true;
@@ -1036,7 +1039,9 @@ bool WorldSystem::load_level(const std::string& filename) {
 	for (auto& readable : registry.readables.entities) {
 		registry.readables.remove(readable);
 	}
-	
+	for (auto& light : registry.lights.entities) {
+		registry.remove_all_components_of(light);
+	}
 	registry.screenStates.components[0].screenTexture = (SCREEN_TEXTURE_ASSET_ID) std::min(currMap * 2, screen_texture_count);
 
 	std::cout << "Loading level file: " << filename << std::endl;
@@ -1187,6 +1192,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 		// save game state as file
 		world_level_filename = "level" + std::to_string(currMap) + ".txt";
+		bShouldSavePlayerPosition = true;
 		save_level("save//" + world_level_filename);
 		close_window();
 	}
@@ -1323,6 +1329,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 		if (key == GLFW_KEY_K) {
 			if (action == GLFW_RELEASE) {
+				bShouldSavePlayerPosition = false;
 				if (save_level(world_level_filename)) {
 					std::cout << "INFO: level saved to: " << world_level_filename << std::endl;
 				}
