@@ -84,6 +84,7 @@ bool RenderSystem::init(GLFWwindow* window_arg)
 	walking_particle_color_data = new GLfloat[MaxParticles * 4];
 	vent_particle_position_size_data = new GLfloat[MaxParticles * 4];
 	vent_particle_color_data = new GLfloat[MaxParticles * 4];
+	lights_position_data = new GLfloat[MaxLights * 3];
 
 	// font init
 	std::string font_filename = PROJECT_SOURCE_DIR +

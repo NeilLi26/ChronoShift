@@ -84,6 +84,9 @@ const float AI_ENTITY_SPEED = 60.f * WINDOW_SCALE_PX;
 constexpr int MaxParticles = 4000;
 constexpr float VentSpawnTime = 25.0f;
 
+// lights
+constexpr int MaxLights = 10;
+
 // platform
 const float PLATFORM_CYCLE_TIME_SECONDS = 2.5f;
 

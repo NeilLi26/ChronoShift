@@ -57,6 +57,7 @@ public:
 	ComponentContainer<MainMenuButton> mainMenuButtons;
 	ComponentContainer<Readable> readables;
 	ComponentContainer<Textbox> textboxes;
+	ComponentContainer<Light> lights;
 	// 39
 
 	// constructor that adds all containers for looping over them
@@ -102,6 +103,7 @@ public:
 		registry_list.push_back(&mainMenuButtons);
 		registry_list.push_back(&readables);
 		registry_list.push_back(&textboxes);
+		registry_list.push_back(&lights);
 	}
 
 	void clear_all_components() {

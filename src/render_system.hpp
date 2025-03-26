@@ -117,14 +117,18 @@ public:
 	Entity get_screen_state_entity() { return screen_state_entity; }
 	bool fontInit(const std::string& font_filename, unsigned int font_default_size);
 
+	// particles
 	static inline GLfloat* walking_particle_position_size_data;
 	static inline GLfloat* walking_particle_color_data;
 
 	static inline GLfloat* vent_particle_position_size_data;
 	static inline GLfloat* vent_particle_color_data;
 
+	// lights
+	static inline GLfloat* lights_position_data;
+
 	// setting development mode
-	const bool bDebugging = false;
+	const bool bDebugging = true;
 
 private:
 	// Internal drawing functions for each entity type

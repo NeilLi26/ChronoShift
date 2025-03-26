@@ -535,6 +535,9 @@ void WorldSystem::restart_game() {
 	for (int i = (int)registry.ventParticles.size() - 1; i >= 0; --i) {
 		registry.remove_all_components_of(registry.ventParticles.entities[i]);
 	}
+	for (auto& light : registry.lights.entities) {
+		registry.remove_all_components_of(light);
+	}
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
 	//while (registry.positions.entities.size() > 0)
@@ -578,13 +581,14 @@ void WorldSystem::restart_game() {
 		CreateTextbox();
 	}
 	
-	if (renderer->bDebugging && registry.selectables.size() == 0) {
+	if (renderer->bDebugging || true && registry.selectables.size() == 0) {
 		// TODO A2: create the selectable tiles for the tile-selector screen
 		CreateSelectableTile(vec2(0.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(1.0f, 0.2f, 0.2f), SELECT_TILE_ID::BASE_TILE);
 		CreateSelectableTile(vec2(1.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.0f, 0.2f, 1.0f), SELECT_TILE_ID::MOVING_TILE);
 		CreateSelectableTile(vec2(2.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.0f, 0.8f, 0.8f), SELECT_TILE_ID::END_TILE);
 		CreateSelectableTile(vec2(3.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.2f, 1.0f, 0.2f), SELECT_TILE_ID::MOVING_CART);
 		CreateSelectableTile(vec2(4.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.5f, 0.5f, 0.5f), SELECT_TILE_ID::VENT_TILE);
+		CreateSelectableTile(vec2(5.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.5f, 0.9f, 0.5f), SELECT_TILE_ID::LIGHT_TILE);
 	}
 
 	// creating tile map
@@ -984,21 +988,26 @@ bool WorldSystem::save_level(const std::string& filename) {
 	for (uint i = 0; i < vents.components.size(); i++)
 	{
 		Entity& e = vents.entities[i];
-		VentTiles& v = registry.vents.get(e);
+		VentTiles& v = vents.components[i];
 
 		SaveFile << "vent " << (int)(v.VentStart.x / GRID_CELL_WIDTH_PX) << " " << (int)(v.VentStart.y / GRID_CELL_HEIGHT_PX) << " " << v.VentLength << 
 			" " << v.VentDir.x << " " << v.VentDir.y << "\n"; 
 	}
 
-	auto& players = registry.players;
-	for (uint i = 0; i < players.components.size(); i++)
+	auto& lights = registry.lights;
+	for (uint i = 0; i < lights.components.size(); i++)
 	{
-		Entity& e = players.entities[i];
-		Player& p = players.get(e);
-		Position& pos = registry.positions.get(e);
+		Light& l = lights.components[i];
 
-		SaveFile << "player " << (int)(pos.position.x / GRID_CELL_WIDTH_PX) << " " << (int)(pos.position.y / GRID_CELL_HEIGHT_PX) << "\n";
+		SaveFile << "light " << (int)(l.Position.x / GRID_CELL_WIDTH_PX) << " " << (int)(l.Position.y / GRID_CELL_HEIGHT_PX) << "\n";
 	}
+
+	auto& players = registry.players;
+	Entity& e = players.entities[0];
+	Player& p = players.get(e);
+	Position& pos = registry.positions.get(e);
+
+	SaveFile << "player " << (int)(pos.position.x / GRID_CELL_WIDTH_PX) << " " << (int)(pos.position.y / GRID_CELL_HEIGHT_PX) << "\n";
 	// Close the file
 	SaveFile.close();
 	return true;
@@ -1027,6 +1036,7 @@ bool WorldSystem::load_level(const std::string& filename) {
 	for (auto& readable : registry.readables.entities) {
 		registry.readables.remove(readable);
 	}
+	
 	registry.screenStates.components[0].screenTexture = (SCREEN_TEXTURE_ASSET_ID) std::min(currMap * 2, screen_texture_count);
 
 	std::cout << "Loading level file: " << filename << std::endl;
@@ -1093,6 +1103,10 @@ bool WorldSystem::load_level(const std::string& filename) {
 				else if (type == "vent")
 				{
 					CreateVent(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX), NextMap, vec2(exit_x, exit_y));
+				}
+				else if (type == "light")
+				{
+					CreateLight(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX));
 				}
 				else if (type == "player")
 				{
@@ -1279,7 +1293,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	// debugging actions
-	if (renderer->bDebugging)
+	if (renderer->bDebugging || true)
 	{
 		// A2: P - switch to playing mode
 		if (key == GLFW_KEY_P) {
@@ -1608,7 +1622,7 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 			handleMainMenuButtons(action);
 			handleLevelButtons(action);
 
-			if (!renderer->bDebugging)
+			if (!renderer->bDebugging && false)
 				return;
 
 			if (game_screen == GAME_SCREEN_ID::PLAYING && SelectedTile != (SELECT_TILE_ID)select_count)
@@ -1629,6 +1643,11 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 					{
 						SelectedTile = (SELECT_TILE_ID)select_count;
 						CreateCart(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX));
+					}
+					else if (SelectedTile == SELECT_TILE_ID::LIGHT_TILE)
+					{
+						SelectedTile = (SELECT_TILE_ID)select_count;
+						CreateLight(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX));
 					}
 				}
 				else
