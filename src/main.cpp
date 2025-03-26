@@ -14,6 +14,7 @@
 #include "particle_system.hpp"
 #include "moving_platform_system.hpp"
 #include "readable_system.hpp"
+#include "light_system.hpp"
 
 using Clock = std::chrono::high_resolution_clock;
 
@@ -28,6 +29,7 @@ int main()
 	ParticleSystem particle_system;
 	MovingPlatformSystem moving_platform_system;
 	ReadableSystem readable_system;
+	LightSystem light_system;
 
 	// initialize window
 	GLFWwindow* window = world_system.create_window();
@@ -42,6 +44,7 @@ int main()
 	renderer_system.init(window);
 	world_system.init(&renderer_system);
 	particle_system.init(&renderer_system);
+	light_system.init(&renderer_system);
 
 	// variable timestep loop
 	auto t = Clock::now();
@@ -64,6 +67,7 @@ int main()
 			world_system.handle_collisions(elapsed_ms);
 			world_system.step(elapsed_ms);
 			ai_system.step(elapsed_ms);
+			light_system.step();
 
 			particle_system.step(elapsed_ms);
 		}

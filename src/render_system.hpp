@@ -47,6 +47,7 @@ class RenderSystem {
 		textures_path("text/jumpInstructionsPast.png"),
 		textures_path("text/jumpInstructionsFut.png"),
 		textures_path("text/textboxPast.png"),
+		textures_path("player/sphereNormalMap.png")
 	};
 
 	// Make sure these paths remain in sync with the associated enumerators (see TEXTURE_ASSET_ID).
@@ -116,21 +117,25 @@ public:
 	Entity get_screen_state_entity() { return screen_state_entity; }
 	bool fontInit(const std::string& font_filename, unsigned int font_default_size);
 
+	// particles
 	static inline GLfloat* walking_particle_position_size_data;
 	static inline GLfloat* walking_particle_color_data;
 
 	static inline GLfloat* vent_particle_position_size_data;
 	static inline GLfloat* vent_particle_color_data;
 
+	// lights
+	static inline GLfloat* lights_position_data;
+
 	// setting development mode
-	const bool bDebugging = false;
+	const bool bDebugging = true;
 
 private:
 	// Internal drawing functions for each entity type
 	void renderText(std::string text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans = glm::mat4(1.0f));
 	void drawGridLine(Entity entity, const mat3& projection);
 	void drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_ID screen_texture, bool InFuture);
-	void drawTexturedMesh(const RenderRequest& render_request, const Entity& entity, const mat3& projection);
+	void drawTexturedMesh(const RenderRequest& render_request, const Entity& entity, const mat3& projection, bool InFuture);
 	void drawParticles(const mat3& projection);
 	void drawToScreen();
 

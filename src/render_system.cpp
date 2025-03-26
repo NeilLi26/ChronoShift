@@ -201,8 +201,8 @@ void RenderSystem::drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_I
 		(void*)sizeof(
 			vec3)); // note the stride to skip the preceeding vertex position
 
+	
 	// Enabling and binding texture to slot 0
-
 	glActiveTexture(GL_TEXTURE0);
 	gl_has_errors();
 
@@ -219,6 +219,31 @@ void RenderSystem::drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_I
 
 	GLuint texture_id =
 		background_texture_gl_handles[(GLuint)screen_texture + InFuture];
+
+	// normal maps
+	unsigned int usingNormalLoc = glGetUniformLocation(program, "usingNormal");
+	glUniform1i(usingNormalLoc, false);
+	gl_has_errors();
+
+	unsigned int usingLightsLoc = glGetUniformLocation(program, "usingLights");
+	glUniform1i(usingLightsLoc, true);
+	gl_has_errors();
+
+	unsigned int inFutLoc = glGetUniformLocation(program, "inFut");
+	glUniform1i(inFutLoc, InFuture);
+	gl_has_errors();
+
+	unsigned int numLightsLoc = glGetUniformLocation(program, "NumLights");
+	glUniform1i(numLightsLoc, registry.lights.size());
+	gl_has_errors();
+
+	unsigned int LightsLoc = glGetUniformLocation(program, "LightPos");
+	glUniform3fv(LightsLoc, registry.lights.size(), lights_position_data);
+	gl_has_errors();
+
+	unsigned int ResolutionScaleLoc = glGetUniformLocation(program, "ResolutionScale");
+	glUniform1f(ResolutionScaleLoc, WINDOW_SCALE_PX);
+	gl_has_errors();
 
 	glBindTexture(GL_TEXTURE_2D, texture_id);
 
@@ -261,7 +286,7 @@ void RenderSystem::drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_I
 }
 
 void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const Entity& entity,
-									const mat3 &projection)
+									const mat3 &projection, bool InFuture = false)
 {
 	glBindVertexArray(vao);
 
@@ -310,11 +335,6 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 			(void *)sizeof(
 				vec3)); // note the stride to skip the preceeding vertex position
 
-		// Enabling and binding texture to slot 0
-
-		glActiveTexture(GL_TEXTURE0);
-		gl_has_errors();
-
 		int Currframe = 0;
 		float frameOffset = 1.0f;
 
@@ -325,8 +345,37 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 			Currframe = anim.currFrame;
 		}
 
+		unsigned int usingNormalLoc = glGetUniformLocation(program, "usingNormal");
+		glUniform1i(usingNormalLoc, registry.players.has(entity));
+		gl_has_errors();
+
+		unsigned int usingLightsLoc = glGetUniformLocation(program, "usingLights");
+		glUniform1i(usingLightsLoc, true);
+		gl_has_errors();
+
+		unsigned int inFutLoc = glGetUniformLocation(program, "inFut");
+		glUniform1i(inFutLoc, InFuture);
+		gl_has_errors();
+
+		unsigned int flippedNormalLoc = glGetUniformLocation(program, "flippedNormal");
+		glUniform1f(flippedNormalLoc, pos.scale.x > 0.0f? 1.0f : -1.0f);
+		gl_has_errors();
+
 		GLuint frameOffset_loc = glGetUniformLocation(program, "frameOffset");
 		glUniform1f(frameOffset_loc, frameOffset);
+		gl_has_errors();
+
+		// lights
+		unsigned int numLightsLoc = glGetUniformLocation(program, "NumLights");
+		glUniform1i(numLightsLoc, registry.lights.size());
+		gl_has_errors();
+
+		unsigned int LightsLoc = glGetUniformLocation(program, "LightPos");
+		glUniform3fv(LightsLoc, registry.lights.size(), lights_position_data);
+		gl_has_errors();
+
+		unsigned int ResolutionScaleLoc = glGetUniformLocation(program, "ResolutionScale");
+		glUniform1f(ResolutionScaleLoc, WINDOW_SCALE_PX);
 		gl_has_errors();
 
 		GLuint currFrame_loc = glGetUniformLocation(program, "currFrame");
@@ -336,14 +385,35 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 		GLuint texture_id =
 			texture_gl_handles[(GLuint)render_request.used_texture];
 
+		// Get the uniform variables location. You've probably already done that before...
+		GLuint TextureLocation = glGetUniformLocation(program, "sampler0");
+		GLuint normalLocation = glGetUniformLocation(program, "normal0");
+
+		// Then bind the uniform samplers to texture units:
+		glUseProgram(program);
+		glUniform1i(TextureLocation, 0);
+		glUniform1i(normalLocation, 1);
+		// Enabling and binding texture to slot 0
+		glActiveTexture(GL_TEXTURE0);
+		gl_has_errors();
 		glBindTexture(GL_TEXTURE_2D, texture_id);
 
 		// binding correct filters for sharper image quality
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+
+		glActiveTexture(GL_TEXTURE0 + 1);
+		gl_has_errors();
+		GLuint normal_texture_id =
+			texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::SphereNormal];
+		glBindTexture(GL_TEXTURE_2D, normal_texture_id);
+
+		// binding correct filters for sharper image quality
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 		// clamping texture params
-		/*glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);*/
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 		gl_has_errors();
 	}
 	// .obj entities
@@ -726,7 +796,7 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 	}
 	else {
 		// drawing background
-		if (screen.screenTexture != SCREEN_TEXTURE_ASSET_ID::LEVEL_TEXTURE_COUNT && !bDebugging)
+		if (screen.screenTexture != SCREEN_TEXTURE_ASSET_ID::LEVEL_TEXTURE_COUNT && (!bDebugging || true) && game_screen != GAME_SCREEN_ID::TILE_SELECTOR)
 		{
 			drawBackground(projection_2D, screen.screenTexture, CurrentlyInFuture);
 
@@ -808,7 +878,7 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 		}
 
 		// draw player after all tile textures
-		drawTexturedMesh(registry.PlayerRenderRequests.components[0], registry.PlayerRenderRequests.entities[0], projection_2D);
+		drawTexturedMesh(registry.PlayerRenderRequests.components[0], registry.PlayerRenderRequests.entities[0], projection_2D, CurrentlyInFuture);
 
 		// draw particles
 		drawParticles(projection_2D);

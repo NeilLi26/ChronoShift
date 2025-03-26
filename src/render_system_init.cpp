@@ -84,6 +84,7 @@ bool RenderSystem::init(GLFWwindow* window_arg)
 	walking_particle_color_data = new GLfloat[MaxParticles * 4];
 	vent_particle_position_size_data = new GLfloat[MaxParticles * 4];
 	vent_particle_color_data = new GLfloat[MaxParticles * 4];
+	lights_position_data = new GLfloat[MaxLights * 3];
 
 	// font init
 	std::string font_filename = PROJECT_SOURCE_DIR +
@@ -114,7 +115,14 @@ void RenderSystem::initializeGlTextures()
 			assert(false);
 		}
 		glBindTexture(GL_TEXTURE_2D, texture_gl_handles[i]);
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, dimensions.x, dimensions.y, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+		if (i != texture_paths.size() - 1)
+		{
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, dimensions.x, dimensions.y, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+		}
+		else
+		{
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, dimensions.x, dimensions.y, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+		}
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 		gl_has_errors();

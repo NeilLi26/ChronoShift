@@ -172,7 +172,8 @@ enum class TEXTURE_ASSET_ID {
 	JumpInstructionsPast = ShiftInstructionsFut + 1,
 	JumpInstructionsFut = JumpInstructionsPast + 1,
 	TextboxPast = JumpInstructionsFut + 1,
-	TEXTURE_COUNT = TextboxPast + 1
+	SphereNormal = TextboxPast + 1,
+	TEXTURE_COUNT = SphereNormal + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -182,7 +183,8 @@ enum class SELECT_TILE_ID {
 	END_TILE = MOVING_TILE + 1,
 	MOVING_CART = END_TILE + 1,
 	VENT_TILE = MOVING_CART + 1,
-	TILE_COUNT = VENT_TILE + 1
+	LIGHT_TILE = VENT_TILE + 1,
+	TILE_COUNT = LIGHT_TILE + 1
 };
 const int select_count = (int)SELECT_TILE_ID::TILE_COUNT;
 
@@ -420,4 +422,9 @@ struct Readable
 struct Textbox
 {
 	std::vector<std::string> text;
+};
+
+struct Light
+{
+	vec2 Position;
 };

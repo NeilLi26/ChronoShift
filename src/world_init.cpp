@@ -441,3 +441,13 @@ Entity CreateTextbox()
 
 	return entity;
 }
+
+Entity CreateLight(vec2 position)
+{
+	auto entity = Entity();
+
+	Light& light = registry.lights.emplace(entity);
+	light.Position = position;
+
+	return entity;
+}
