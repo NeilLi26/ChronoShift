@@ -1201,7 +1201,9 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_RELEASE && key == GLFW_KEY_R) {
 		int w, h;
 		glfwGetWindowSize(window, &w, &h);
-		restart_game();
+		LevelComplete = true;
+		NextMap = currMap;
+		//restart_game();
 	}
 	/*if (action == GLFW_RELEASE && key == GLFW_KEY_E) {
 		LevelComplete = !LevelComplete;
