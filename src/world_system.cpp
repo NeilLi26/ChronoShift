@@ -147,6 +147,7 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	// create UI
 	createMainMenuScreen();
 	createLevelSelectorScreen();
+	createPauseMenuScreen();
 }
 
 // Update our game world
@@ -520,9 +521,11 @@ void WorldSystem::restart_game() {
 	inputBuffer.clear();
 	currFrame = 0;
 
-	// remove everything except the main menu and level select buttons
+	// remove everything except the main menu, pause menu, and level select buttons
 	for (int i = (int)registry.positions.components.size() - 1; i >= 0; --i) {
-		if (!registry.levelSelectButtons.has(registry.positions.entities[i]) && !registry.mainMenuButtons.has(registry.positions.entities[i])) {
+		if (!registry.levelSelectButtons.has(registry.positions.entities[i]) 
+			&& !registry.mainMenuButtons.has(registry.positions.entities[i])
+			&& !registry.pauseMenuButtons.has(registry.positions.entities[i])) {
 				registry.remove_all_components_of(registry.positions.entities[i]);
 		}
 	}
@@ -688,6 +691,25 @@ void WorldSystem::createMainMenuScreen() {
 	createMainMenuButton(vec2(x_pos, resume_y_pos), resume_scale, "Resume");
 	createMainMenuButton(vec2(x_pos, level_select_y_pos), level_select_scale, "Level Select");
 	createMainMenuButton(vec2(x_pos, quit_y_pos), quit_scale, "Quit");
+}
+
+void WorldSystem::createPauseMenuScreen() {
+	float button_width = GRID_CELL_WIDTH_PX * 5;
+	float button_height = GRID_CELL_HEIGHT_PX;
+
+	float x_pos = WINDOW_WIDTH_PX / 2;
+
+	float resume_y_pos = WINDOW_HEIGHT_PX / 2 - 1 * (button_height + 10.0f);
+	float restart_y_pos = WINDOW_HEIGHT_PX / 2;
+	float main_menu_y_pos = WINDOW_HEIGHT_PX / 2 + 1 * (button_height + 10.0f);
+	float level_select_y_pos = WINDOW_HEIGHT_PX / 2 + 2 * (button_height + 10.0f);
+
+	vec2 button_scale = vec2({ button_width, button_height });
+
+	CreatePauseMenuButton(vec2(x_pos, resume_y_pos), button_scale, "Resume");
+	CreatePauseMenuButton(vec2(x_pos, restart_y_pos), button_scale, "Restart");
+	CreatePauseMenuButton(vec2(x_pos, main_menu_y_pos), button_scale, "Main Menu");
+	CreatePauseMenuButton(vec2(x_pos, level_select_y_pos), button_scale, "Level Select");
 }
 
 // Compute collisions between entities
@@ -1185,16 +1207,18 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	// exit game w/ ESC
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
-		// remove old save file
-		const fs::path save_dir{ std::string(PROJECT_SOURCE_DIR) + "//data//levels//save" };
-		for (const auto& entry : fs::directory_iterator(save_dir)) {
-			fs::remove(entry.path());
+		if (game_screen == GAME_SCREEN_ID::MAIN_MENU) {
+			close_window();
 		}
-		// save game state as file
-		world_level_filename = "level" + std::to_string(currMap) + ".txt";
-		bShouldSavePlayerPosition = true;
-		save_level("save//" + world_level_filename);
-		close_window();
+		else if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
+			game_screen = GAME_SCREEN_ID::MAIN_MENU;
+		}
+		else if (game_screen == GAME_SCREEN_ID::PAUSE_MENU) {
+			game_screen = GAME_SCREEN_ID::PLAYING;
+		} else {
+			game_screen = GAME_SCREEN_ID::PAUSE_MENU;
+		}
+
 	}
 
 	// Resetting game
@@ -1599,6 +1623,50 @@ void WorldSystem::handleMainMenuButtons(int action) {
 	}
 }
 
+void WorldSystem::handlePauseButtons(int action) {
+	if (game_screen == GAME_SCREEN_ID::PAUSE_MENU) {
+		for (auto& button : registry.pauseMenuButtons.entities) {
+			auto& buttonComponent = registry.pauseMenuButtons.get(button);
+			auto& transform = registry.positions.get(button);
+			auto& color = registry.colors.get(button);
+			float sizeX = transform.scale.x / 2;
+			float sizeY = transform.scale.y / 2;
+
+			if ((transform.position.x - sizeX <= mouse_pos_x)
+				&& (mouse_pos_x <= transform.position.x + sizeX)
+				&& (transform.position.y - sizeY <= mouse_pos_y)
+				&& (mouse_pos_y <= transform.position.y + sizeY)) {
+				color = buttonComponent.hoverColor;
+				if (action == GLFW_PRESS) {
+					SoundSystem::getInstance().playSoundEffect("mouse_click_2", 0);
+
+					if (buttonComponent.text == "Resume") {
+						game_screen = GAME_SCREEN_ID::PLAYING;
+					} else if (buttonComponent.text == "Restart") {
+						restart_game();
+						game_screen = GAME_SCREEN_ID::PLAYING;
+					} else if (buttonComponent.text == "Main Menu") {
+						// remove old save file
+						const fs::path save_dir{ std::string(PROJECT_SOURCE_DIR) + "//data//levels//save" };
+						for (const auto& entry : fs::directory_iterator(save_dir)) {
+							fs::remove(entry.path());
+						}
+						// save game state as file
+						world_level_filename = "level" + std::to_string(currMap) + ".txt";
+						bShouldSavePlayerPosition = true;
+						save_level("save//" + world_level_filename);
+						game_screen = GAME_SCREEN_ID::MAIN_MENU;
+					} else if (buttonComponent.text == "Level Select") {
+						game_screen = GAME_SCREEN_ID::LEVEL_SELECTOR;
+					}
+				}
+			} else {
+				color = buttonComponent.originalColor;
+			}
+		}
+	}
+}
+
 void WorldSystem::on_mouse_move(vec2 mouse_position) {
 
 	// record the current mouse position
@@ -1608,6 +1676,7 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 	// for button hovering
 	handleMainMenuButtons(0);
 	handleLevelButtons(0);
+	handlePauseButtons(0);
 }
 
 void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
@@ -1628,6 +1697,7 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 			// handle button mouse click on UI
 			handleMainMenuButtons(action);
 			handleLevelButtons(action);
+			handlePauseButtons(action);
 
 			if (!renderer->bDebugging && false)
 				return;

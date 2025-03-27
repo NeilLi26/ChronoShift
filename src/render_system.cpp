@@ -737,7 +737,7 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 	glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
 
 	// dark blue background for UI
-	if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR || game_screen == GAME_SCREEN_ID::MAIN_MENU) {
+	if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR || game_screen == GAME_SCREEN_ID::MAIN_MENU || game_screen == GAME_SCREEN_ID::PAUSE_MENU) {
 		glClearColor((32.0f / 255.0f), (0.0f / 255.0f), (71.0f / 255.0f), 1.0f);
 	}
 
@@ -828,7 +828,40 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 			}
 		}
 	}
-	else {
+	else if (game_screen == GAME_SCREEN_ID::PAUSE_MENU) {
+		renderText("PAUSED", WINDOW_WIDTH_PX / 3.5f, 200.f, 1.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+
+		ComponentContainer<RenderRequest>& buttonRenders = registry.PauseMenuRenderRequests;
+		for (int i = 0; i < buttonRenders.size(); i++)
+		{
+			const Entity& entity = buttonRenders.entities[i];
+			auto& buttonComponent = registry.pauseMenuButtons.get(entity);
+			float textYPos = buttonComponent.position.y + GRID_CELL_HEIGHT_PX * 0.27f;
+
+			if (registry.positions.has(entity) && !registry.selectables.has(entity)) {
+				drawTexturedMesh(buttonRenders.components[i], entity, projection_2D);
+				if (buttonComponent.text == "Resume") {
+					float textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 1.20f;
+					renderText(buttonComponent.text, textXPos, textYPos, 0.6f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+				}
+				else if (buttonComponent.text == "Restart") {
+					float textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 1.20f;
+					renderText(buttonComponent.text, textXPos, textYPos, 0.6f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+				}
+				else if (buttonComponent.text == "Main Menu") {
+					float textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 1.7f;
+					renderText(buttonComponent.text, textXPos, textYPos, 0.6f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+				}
+				else {
+					// buttonComponent.text == "Level Select"
+					float textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 2.3f;
+					renderText(buttonComponent.text, textXPos, textYPos, 0.6f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+				}
+
+			}
+		}
+		renderText("Return to Main Menu to save", WINDOW_WIDTH_PX / 3.0f, WINDOW_HEIGHT_PX - 50.0f, 0.3f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+	} else {
 		// drawing background
 		if (screen.screenTexture != SCREEN_TEXTURE_ASSET_ID::LEVEL_TEXTURE_COUNT && (!bDebugging || true) && game_screen != GAME_SCREEN_ID::TILE_SELECTOR)
 		{

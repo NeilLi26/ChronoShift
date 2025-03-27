@@ -52,11 +52,14 @@ public:
 	bool load_level(const std::string& filename);
 	bool save_level(const std::string& filename);
 
-	void WorldSystem::createLevelSelectorScreen();
-	void WorldSystem::handleLevelButtons(int action);
+	void createLevelSelectorScreen();
+	void handleLevelButtons(int action);
 
-	void WorldSystem::createMainMenuScreen();
-	void WorldSystem::handleMainMenuButtons(int action);
+	void createMainMenuScreen();
+	void handleMainMenuButtons(int action);
+
+	void createPauseMenuScreen();
+	void handlePauseButtons(int action);
 
 private:
 

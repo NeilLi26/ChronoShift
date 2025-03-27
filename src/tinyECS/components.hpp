@@ -311,7 +311,8 @@ enum class GAME_SCREEN_ID {
 	LEVEL_SELECTOR = TILE_SELECTOR + 1,
 	MAIN_MENU = LEVEL_SELECTOR + 1,
 	READABLE_DISPLAY = MAIN_MENU + 1,
-	GAME_SCREEN_COUNT = READABLE_DISPLAY + 1
+	PAUSE_MENU = READABLE_DISPLAY + 1,
+	GAME_SCREEN_COUNT = PAUSE_MENU + 1
 };
 
 struct Selectable {
@@ -401,6 +402,13 @@ struct LevelSelectButton {
 	vec3 hoverColor;
 	vec2 playerStartPos;
 	bool isEnabled = true;
+};
+
+struct PauseMenuButton {
+	vec2 position;
+	vec3 originalColor;
+	vec3 hoverColor;
+	std::string text;
 };
 
 // font character structure
