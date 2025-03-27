@@ -29,6 +29,8 @@ Entity CreateTextImage(vec2 position, vec2 scale, TEXTURE_ASSET_ID texture_asset
 
 Entity CreateLevelSelectButton(vec2 position, int levelNum, vec2 playerStartPos, vec2 scale, bool isEnabled);
 
+Entity CreatePauseMenuButton(vec2 position, vec2 scale, std::string text);
+
 Entity createMainMenuButton(vec2 position, vec2 scale, std::string text);
 
 Entity CreateReadable(vec2 position, int readable_id, float radius = 1.f);

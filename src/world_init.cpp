@@ -420,6 +420,34 @@ Entity createMainMenuButton(vec2 position, vec2 scale, std::string text) {
 	return entity;
 }
 
+Entity CreatePauseMenuButton(vec2 position, vec2 scale, std::string text) {
+	auto entity = Entity();
+	PauseMenuButton& button = registry.pauseMenuButtons.emplace(entity);
+	button.position = position;
+	button.text = text;
+
+	vec3& color = registry.colors.emplace(entity);
+	color = vec3((16.f / 255.f), (62.f / 255.f), (122.f / 255.f));
+	button.originalColor = color;
+	button.hoverColor = vec3((31.f / 255.f), (90.f / 255.f), (139.f / 255.f));
+
+	auto& transform = registry.positions.emplace(entity);
+	transform.angle = 0.f;
+	transform.position = position;
+	transform.scale = scale;
+
+	registry.PauseMenuRenderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::TEXTURE_COUNT,
+			EFFECT_ASSET_ID::EGG,
+			GEOMETRY_BUFFER_ID::DEBUG_LINE
+		}
+	);
+
+	return entity;
+}
+
 Entity CreateReadable(vec2 position, int readable_id, float radius)
 {
 	auto entity = Entity();

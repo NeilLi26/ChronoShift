@@ -24,6 +24,7 @@ public:
 	ComponentContainer<RenderRequest> TextImageRenderRequests;
 	ComponentContainer<RenderRequest> LevelButtonRenderRequests;
 	ComponentContainer<RenderRequest> MainMenuButtonRenderRequests;
+	ComponentContainer<RenderRequest> PauseMenuRenderRequests;
 	ComponentContainer<Animation> animations;
 	ComponentContainer<ScreenState> screenStates;
 	ComponentContainer<DebugComponent> debugComponents;
@@ -59,6 +60,7 @@ public:
 	ComponentContainer<Textbox> textboxes;
 	ComponentContainer<Light> lights;
 	// 39
+	ComponentContainer<PauseMenuButton> pauseMenuButtons;
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
@@ -77,6 +79,7 @@ public:
 		registry_list.push_back(&TextImageRenderRequests);
 		registry_list.push_back(&LevelButtonRenderRequests);
 		registry_list.push_back(&MainMenuButtonRenderRequests);
+		registry_list.push_back(&PauseMenuRenderRequests);
 		registry_list.push_back(&animations);
 		registry_list.push_back(&screenStates);
 		registry_list.push_back(&debugComponents);
@@ -104,6 +107,7 @@ public:
 		registry_list.push_back(&readables);
 		registry_list.push_back(&textboxes);
 		registry_list.push_back(&lights);
+		registry_list.push_back(&pauseMenuButtons);
 	}
 
 	void clear_all_components() {
