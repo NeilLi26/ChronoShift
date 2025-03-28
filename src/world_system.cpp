@@ -185,10 +185,12 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// checking if player is falling
 	if (state.bot)
 	{
+		coyoteTime = 0.0f;
 		Player.isOnGround = true;
 	}
 	else
 	{
+		coyoteTime += elapsed_ms_since_last_update;
 		Player.isOnGround = false;
 	}
 
@@ -1424,7 +1426,7 @@ void WorldSystem::handleInputBuffer() {
 		// jump
 		if (state
 			&& (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)
-			&& CollisionState.bot && !CollisionState.top && !Player.stuckInWall) {
+			&& coyoteTime < MAX_COYOTE_TIME && !CollisionState.top && !Player.stuckInWall) {
 			PlayerMotion.velocity.y = JUMP_STRENGTH;
 			bShouldJump = true;
 			Player.isOnGround = false;

@@ -77,7 +77,9 @@ const float Projectile_BB_RAD = (float)GRID_CELL_WIDTH_PX / 2.0f;
 // gravity and jump strength
 const float GRAVITY = 1098.0f * WINDOW_SCALE_PX;
 const float JUMP_STRENGTH = -400.0f * WINDOW_SCALE_PX;
+const float MAX_COYOTE_TIME = 150.0f;
 
+// AI
 const float AI_ENTITY_SPEED = 60.f * WINDOW_SCALE_PX;
 
 // particles
@@ -91,6 +93,7 @@ constexpr int MaxLights = 10;
 const float PLATFORM_CYCLE_TIME_SECONDS = 2.5f;
 
 const vec3 GREYED_OUT_COLOR = vec3((100.f / 255.f), (100.f / 255.f), (122.f / 255.f));
+
 
 // sound volume
 const int MAX_VOLUME = 128;
