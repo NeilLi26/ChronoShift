@@ -155,6 +155,7 @@ private:
 	int NextMap = -1;
 	bool bWorldShifted = false;
 	bool bShouldSavePlayerPosition = false;
+	float coyoteTime = 0.0f;
 	vec2 NextLocation = vec2(6.5f * GRID_CELL_WIDTH_PX, 7.5f * GRID_CELL_HEIGHT_PX);
 
 	// helper functions
