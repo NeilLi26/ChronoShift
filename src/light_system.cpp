@@ -10,6 +10,17 @@ void LightSystem::init(RenderSystem* renderer_arg)
 void LightSystem::step()
 {
 	auto& lights_registry = registry.lights;
+	auto& cart_registry = registry.carts;
+	auto& positions = registry.positions;
+
+	for (int i = 0; i < cart_registry.size(); i++)
+	{
+		Entity& e = cart_registry.entities[i];
+		Position& p = positions.get(e);
+		Light& l = lights_registry.get(e);
+
+		l.Position = p.position;
+	}
 
 	for (int i = 0; i < lights_registry.size(); i++)
 	{

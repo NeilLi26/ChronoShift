@@ -62,8 +62,8 @@ vec3 CalculateNormalIntensity()
 		vec3 diffuse = usingNormal ? (LightColor.rgb * LightColor.a) * max(dot(normal, normalizedLightDirection), 0.0f) * 1.0f : (LightColor.rgb * LightColor.a);
 
 //		 attenuation/fall-off/intensity
-		float attenBias = smoothstep(0.0, 0.2, dist);  // Gradually reduce attenuation effect
-		float atten = mix(1.0f, intensityBoost / (pastWorldAttenWeights.x * dist * dist + pastWorldAttenWeights.y * dist + pastWorldAttenWeights.z), attenBias);
+		float attenBias = smoothstep(0.0, 0.5, dist);  // Gradually reduce attenuation effect
+		float atten = mix(1.0f, intensityBoost / (pastWorldAttenWeights.x * dist * dist + pastWorldAttenWeights.y * dist + pastWorldAttenWeights.z), attenBias * 1.2);
 //		float attenToon = floor(atten * 7) / 7;
 
 		sum += diffuse * atten;

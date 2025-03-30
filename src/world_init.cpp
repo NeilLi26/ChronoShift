@@ -175,6 +175,10 @@ Entity CreateCart(vec2 position)
 	color = vec3(0.5f, 0.5f, 0.5f);
 	registry.FutureWorldElements.emplace(entity);
 	registry.PastWorldElements.emplace(entity);
+
+	Light& light = registry.lights.emplace(entity);
+	light.Position = position;
+
 	return entity;
 }
 

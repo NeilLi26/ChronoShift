@@ -999,9 +999,13 @@ bool WorldSystem::save_level(const std::string& filename) {
 	auto& lights = registry.lights;
 	for (uint i = 0; i < lights.components.size(); i++)
 	{
-		Light& l = lights.components[i];
+		Entity& e = lights.entities[i];
+		if (!carts.has(e))
+		{
+			Light& l = lights.components[i];
 
-		SaveFile << "light " << (int)(l.Position.x / GRID_CELL_WIDTH_PX) << " " << (int)(l.Position.y / GRID_CELL_HEIGHT_PX) << "\n";
+			SaveFile << "light " << (int)(l.Position.x / GRID_CELL_WIDTH_PX) << " " << (int)(l.Position.y / GRID_CELL_HEIGHT_PX) << "\n";
+		}
 	}
 
 	if (bShouldSavePlayerPosition)
