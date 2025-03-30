@@ -383,8 +383,10 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 			Currframe = anim.currFrame;
 		}
 
+		bool IsPlayer = registry.players.has(entity);
+		bool IsMovingPlatform = registry.movingPlatforms.has(entity);
 		unsigned int usingNormalLoc = glGetUniformLocation(program, "usingNormal");
-		glUniform1i(usingNormalLoc, registry.players.has(entity));
+		glUniform1i(usingNormalLoc, IsPlayer || IsMovingPlatform);
 		gl_has_errors();
 
 		unsigned int inFutLoc = glGetUniformLocation(program, "inFut");
@@ -397,6 +399,11 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 
 		GLuint frameOffset_loc = glGetUniformLocation(program, "frameOffset");
 		glUniform1f(frameOffset_loc, frameOffset);
+		gl_has_errors();
+
+		// which normal type is being used
+		unsigned int bIsSphereNormalLoc = glGetUniformLocation(program, "bIsSphereNormal");
+		glUniform1i(bIsSphereNormalLoc, IsPlayer);
 		gl_has_errors();
 
 		// lights
@@ -438,8 +445,8 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 
 		glActiveTexture(GL_TEXTURE0 + 1);
 		gl_has_errors();
-		GLuint normal_texture_id =
-			texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::SphereNormal];
+		GLuint normal_texture_id = IsPlayer ?
+			texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::SphereNormal] : texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::MovingPlatformNormal];
 		glBindTexture(GL_TEXTURE_2D, normal_texture_id);
 
 		// binding correct filters for sharper image quality

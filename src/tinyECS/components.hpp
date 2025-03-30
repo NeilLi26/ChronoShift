@@ -173,7 +173,8 @@ enum class TEXTURE_ASSET_ID {
 	JumpInstructionsFut = JumpInstructionsPast + 1,
 	TextboxPast = JumpInstructionsFut + 1,
 	SphereNormal = TextboxPast + 1,
-	TEXTURE_COUNT = SphereNormal + 1
+	MovingPlatformNormal = SphereNormal + 1,
+	TEXTURE_COUNT = MovingPlatformNormal + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
