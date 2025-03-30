@@ -22,6 +22,6 @@ void LightSystem::step()
 		// offset of 0~3 for x,y,z position and size w
 		renderer->lights_position_data[3 * i + 0] = lightPosition.x;
 		renderer->lights_position_data[3 * i + 1] = WINDOW_HEIGHT_PX - lightPosition.y;
-		renderer->lights_position_data[3 * i + 2] = 0.5f;
+		renderer->lights_position_data[3 * i + 2] = 0.2f;
 	}
 }
