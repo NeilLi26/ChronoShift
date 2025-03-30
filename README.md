@@ -15,12 +15,17 @@
 - The moving platforms were a major source of diffuculty for players, and since we wanted to keep the difficulty of timing in the game, we decided to add rail background arts for the platforms so that player can know the extent of the platforms movement in both worlds.
 
 **[2] 2.5D Graphics**
-- Attenuation is applied to certain elements in the scene
-- Normal Maps are added to the player (spherical normal map) and a 
+- Lights are added to the scenes as either stationary lights, or on emmisives such as the moving carts.
+  - light positions are provided to a new shader that calculates both the attenuation and normal map lightings based on light positions.
+  - Light positions are fed to these shaders through a new buffer, and these positions are updated in the new lights system.
+    - The positions of the lights on moving carts are also updated at the start of this sytsem.
+- Attenuation is applied to certain elements in the scene so that there is a falloff effect to the lights being placed in the scene.
+  - The idea of using a smooth step function to more smoothly blend the attenuation dropoff while maintaining a bright center first came through this paper: Hopkins, M. A., Wiedebach, G., Cesare, K., Bishop, J., Knoop, E., & Bächer, M. (2024). Interactive design of stylized walking gaits for robotic characters. ACM Transactions on Graphics, 43(4), 1–16. doi:10.1145/3658227 
+- Normal Maps are added to the player (spherical normal map) and the moving platforms (custom square normal map)
   - Normals maps were generated using this [website](https://cpetry.github.io/NormalMap-Online/)
   - To add more normals to the normal map, the image was resized with the following [website](https://convert-my-image.com/ImageConverter)
   - Normal rendering code was inspired by this [Article](https://github.com/mattdesl/lwjgl-basics/wiki/ShaderLesson6#GeneratingNormals)
-  - The idea of using a softmax function to more smoothly blend the attenuation dropoff while maintaining a bright center first came through this paper: Hopkins, M. A., Wiedebach, G., Cesare, K., Bishop, J., Knoop, E., & Bächer, M. (2024). Interactive design of stylized walking gaits for robotic characters. ACM Transactions on Graphics, 43(4), 1–16. doi:10.1145/3658227 
+
 
 # Milestone 3:
 ## Playability:
