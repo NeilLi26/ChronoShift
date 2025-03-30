@@ -8,13 +8,13 @@
 - 
 # Milestone 4:
 ## Creative Elements:
-** [1] Game Balance **
+**[1] Game Balance**
 - Based on us reviewing player gameplay and realising that there are many instances where players wanted to jump but were already falling off of a ledge, we decided to implement a coyote time mechanic where players will not be falling and can still jump within the first 0.15 seconds after they get off a ledge. This value was chosen after lots of player feedback and seeing what value was both high enough that it made the player’s noticeably less likely to press jump after they have started falling, but not so much that the player realised that this mechanic was in place.
 - To guide players through our levels, readable terminals were placed, with lights centered at their positions, so that players could deduce the expected path for them through these challenging levels.
 - Since we are introducing some branching paths where the harder branch is used as a bonus level for more lore content, we decided to add arrows in the background art and lights in the intended areas to guide players towards the mainline progression of the game.
 - The moving platforms were a major source of diffuculty for players, and since we wanted to keep the difficulty of timing in the game, we decided to add rail background arts for the platforms so that player can know the extent of the platforms movement in both worlds.
 
-** [2] 2.5D Graphics **
+**[2] 2.5D Graphics**
 - Attenuation is applied to certain elements in the scene
 - Normal Maps are added to the player (spherical normal map) and a 
   - Normals maps were generated using this [website](https://cpetry.github.io/NormalMap-Online/)
