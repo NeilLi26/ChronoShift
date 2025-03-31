@@ -1530,7 +1530,7 @@ void WorldSystem::handleLevelButtons(int action) {
 						auto& player = registry.players.entities[0];
 						auto& playerTransform = registry.positions.get(player);
 						playerTransform.position = buttonComponent.playerStartPos;
-						NextLocation = buttonComponent.playerStartPos + vec2(0, Player_BB_HEIGHT * 0.5f) + vec2(0.0f, 3.0f);;
+						NextLocation = buttonComponent.playerStartPos + vec2(0, Player_BB_HEIGHT * 0.5f) + vec2(0.0f, 3.0f);
 						game_screen = GAME_SCREEN_ID::PLAYING;
 					}
 				}
@@ -1588,6 +1588,10 @@ void WorldSystem::handleMainMenuButtons(int action) {
 						if (button.text == "Start") 
 						{
 							registry.GlobalWorldCheck.components[0].InFuture = false;
+							vec2 playerPosition = convertFromTilePos(ivec2(6.f, 7.f));
+							NextLocation = playerPosition + vec2(0, Player_BB_HEIGHT * 0.5f) + vec2(0.0f, 3.0f);
+							registry.positions.get(registry.players.entities[0]).position = playerPosition;
+							currMap = 0;
 							game_screen = GAME_SCREEN_ID::PLAYING;
 							load_level("level0.txt");
 						}
