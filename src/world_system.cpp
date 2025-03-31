@@ -182,18 +182,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	Movement& PlayerMovement = registry.movements.get(PlayerEntity);
 	Position& PlayerPosition = registry.positions.get(PlayerEntity);
 
-	// checking if player is falling
-	if (state.bot)
-	{
-		coyoteTime = 0.0f;
-		Player.isOnGround = true;
-	}
-	else
-	{
-		coyoteTime += elapsed_ms_since_last_update;
-		Player.isOnGround = false;
-	}
-
 	// flag to track if stuck sfx has been played
 	static bool stuck_in_wall_sfx_played = false;
 
@@ -215,6 +203,19 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		stuck_in_wall_sfx_played = false;
 		SoundSystem::getInstance().stopSoundEffect("stuck");
 	}
+
+	// checking if player is falling
+	if (state.bot && !Player.stuckInWall)
+	{
+		coyoteTime = 0.0f;
+		Player.isOnGround = true;
+	}
+	else
+	{
+		coyoteTime += elapsed_ms_since_last_update;
+		Player.isOnGround = false;
+	}
+
 	// states for animations
 	PlayerState PrevState = Player.AnimState;
 	bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
