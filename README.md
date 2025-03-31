@@ -35,7 +35,7 @@
     - [Creating Pause Menu Buttons](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/8827aadcdd8a54af37551be40924c59da99708ce/src/world_init.cpp#L428-L454)
     - [Pause Menu Button Handling](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/8827aadcdd8a54af37551be40924c59da99708ce/src/world_system.cpp#L1638-L1680)
 
-![image]()
+![image](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/2296e8698e2c4dc2ad4691746e4fab9336175e81/docs/pause_menu.png)
 
 # Milestone 3:
 ## Playability:
