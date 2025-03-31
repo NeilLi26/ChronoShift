@@ -42,14 +42,22 @@ bool isInRange(Entity& aiEntity, vec2& playerPosition, AiState& aiComponent) {
 // find the first solid tile in the future that is underneath the ai
 int findFirstSolidTile(vec2 aiPosition, Entity& currAiEntity) {
 	int tileNum = NUM_GRIDS_VERTICAL;
+	float yPos = NUM_GRIDS_VERTICAL * GRID_CELL_HEIGHT_PX;
 	int aiTileX = (int)(aiPosition.x / GRID_CELL_WIDTH_PX);
 	int aiTileY = (int)(aiPosition.y / GRID_CELL_HEIGHT_PX);
 	for (auto& entity : registry.aabbColliders.entities) {
 		auto& currPosition = registry.positions.get(entity).position;
-		int currTileX = (int)(currPosition.x / GRID_CELL_WIDTH_PX);
+		float currBlockRight = currPosition.x + GRID_CELL_WIDTH_PX / 2;
+		float currBlockLeft = currPosition.x - GRID_CELL_WIDTH_PX / 2;
+
+		float threshold = 3;
+		float aiRightSide = aiPosition.x + GRID_CELL_WIDTH_PX / 2 - threshold;
+		float aiLeftSide = aiPosition.x - GRID_CELL_WIDTH_PX / 2 + threshold;
+		bool withinTileXRange = ((currBlockLeft <= aiLeftSide && aiLeftSide <= currBlockRight)
+								|| (currBlockLeft <= aiRightSide && aiRightSide <= currBlockRight));
 		int currTileY = (int)(currPosition.y / GRID_CELL_HEIGHT_PX);
 		// search all tiles in the same column that are not the current ai or the player
-		if (registry.FutureWorldElements.has(entity) && entity != currAiEntity && registry.players.entities[0] && aiTileX == currTileX) {
+		if (registry.FutureWorldElements.has(entity) && entity != currAiEntity && registry.players.entities[0] && withinTileXRange) {
 			if (currTileY > aiTileY && currTileY < tileNum) {
 				tileNum = currTileY;
 			}
