@@ -80,7 +80,7 @@ Entity CreateTile(vec2 position, vec2 exitlocation, vec2 starPos, vec2 endPos, b
 			entity,
 			{
 				TEXTURE_ASSET_ID::MovingPlatformTexture,
-				EFFECT_ASSET_ID::TEXTURED,
+				EFFECT_ASSET_ID::LIGHT_SENSITIVE,
 				GEOMETRY_BUFFER_ID::SPRITE
 			}
 		);
@@ -175,6 +175,10 @@ Entity CreateCart(vec2 position)
 	color = vec3(0.5f, 0.5f, 0.5f);
 	registry.FutureWorldElements.emplace(entity);
 	registry.PastWorldElements.emplace(entity);
+
+	Light& light = registry.lights.emplace(entity);
+	light.Position = position;
+
 	return entity;
 }
 
@@ -283,6 +287,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 	transform.angle = 0.f;
 	transform.position = position;
 	transform.scale = vec2({ Player_BB_WIDTH * 2, Player_BB_HEIGHT * 2});
+
 
 	auto& movement = registry.movements.emplace(entity);
 	movement.velocity = {0.0f, 0.0f };

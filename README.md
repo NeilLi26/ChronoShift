@@ -5,6 +5,27 @@
 - W, Up arrow key, or SPACE to jump
 - Left-Shift to switch worlds
 - Goal of game is to go through the different maps and make it to the end of the level
+- 
+# Milestone 4:
+## Creative Elements:
+**[1] Game Balance**
+- Based on us reviewing player gameplay and realising that there are many instances where players wanted to jump but were already falling off of a ledge, we decided to implement a coyote time mechanic where players will not be falling and can still jump within the first 0.15 seconds after they get off a ledge. This value was chosen after lots of player feedback and seeing what value was both high enough that it made the player’s noticeably less likely to press jump after they have started falling, but not so much that the player realised that this mechanic was in place.
+- To guide players through our levels, readable terminals were placed, with lights centered at their positions, so that players could deduce the expected path for them through these challenging levels.
+- Since we are introducing some branching paths where the harder branch is used as a bonus level for more lore content, we decided to add arrows in the background art and lights in the intended areas to guide players towards the mainline progression of the game.
+- The moving platforms were a major source of diffuculty for players, and since we wanted to keep the difficulty of timing in the game, we decided to add rail background arts for the platforms so that player can know the extent of the platforms movement in both worlds.
+
+**[2] 2.5D Graphics**
+- Lights are added to the scenes as either stationary lights, or on emmisives such as the moving carts.
+  - light positions are provided to a new shader that calculates both the attenuation and normal map lightings based on light positions.
+  - Light positions are fed to these shaders through a new buffer, and these positions are updated in the new lights system.
+    - The positions of the lights on moving carts are also updated at the start of this sytsem.
+- Attenuation is applied to certain elements in the scene so that there is a falloff effect to the lights being placed in the scene.
+  - The idea of using a smooth step function to more smoothly blend the attenuation dropoff while maintaining a bright center first came through this paper: Hopkins, M. A., Wiedebach, G., Cesare, K., Bishop, J., Knoop, E., & Bächer, M. (2024). Interactive design of stylized walking gaits for robotic characters. ACM Transactions on Graphics, 43(4), 1–16. doi:10.1145/3658227 
+- Normal Maps are added to the player (spherical normal map) and the moving platforms (custom square normal map)
+  - Normals maps were generated using this [website](https://cpetry.github.io/NormalMap-Online/)
+  - To add more normals to the normal map, the image was resized with the following [website](https://convert-my-image.com/ImageConverter)
+  - Normal rendering code was inspired by this [Article](https://github.com/mattdesl/lwjgl-basics/wiki/ShaderLesson6#GeneratingNormals)
+
 
 # Milestone 3:
 ## Playability:
