@@ -48,6 +48,7 @@ void MovingPlatformSystem::step(float elapsed_ms)
 	float t = 0.5f * (1.0f + sin(platform_timer * M_PI / PLATFORM_CYCLE_TIME_SECONDS));
 	AABBCollider& PlayerCollider = registry.aabbColliders.get(registry.players.entities[0]);
 	Position& PlayerPosition = registry.positions.get(registry.players.entities[0]);
+	vec2& calculatedPosition = PlayerPosition.position + PlayerCollider.positionOffset;
 	Player& Player = registry.players.get(registry.players.entities[0]);
 
 	for (uint i = 0; i < registry.movingPlatforms.size(); i++) {
@@ -58,7 +59,7 @@ void MovingPlatformSystem::step(float elapsed_ms)
 		// use mix interpolation for smooth back and forth movement
 		vec2 newPos = mix(tile.startPos, tile.endPos, t);
 
-		if (!Player.stuckInWall && PlayerOnPlatform(PlayerCollider, collider) && !registry.GlobalWorldCheck.components[0].InFuture)
+		if (!Player.stuckInWall && PlayerOnPlatform(PlayerCollider, collider) && !registry.GlobalWorldCheck.components[0].InFuture && collider.position.y - calculatedPosition.y > 0.4f * (collider.scale.x + PlayerCollider.scale.y))
 		{
 			vec2 playerMovement = vec2(newPos.x - tile_position.position.x, std::max(0.0f, newPos.y - tile_position.position.y));
 			PlayerPosition.position += playerMovement;
