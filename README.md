@@ -26,6 +26,16 @@
   - To add more normals to the normal map, the image was resized with the following [website](https://convert-my-image.com/ImageConverter)
   - Normal rendering code was inspired by this [Article](https://github.com/mattdesl/lwjgl-basics/wiki/ShaderLesson6#GeneratingNormals)
 
+## Other Elements:
+**[1] UI - Pause Menu**
+- Text rendering
+    - [Rendering Code](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/8827aadcdd8a54af37551be40924c59da99708ce/src/render_system.cpp#L838-L870)
+- Implmented button components
+    - [Creating Pause Menu](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/8827aadcdd8a54af37551be40924c59da99708ce/src/world_system.cpp#L699-L716)
+    - [Creating Pause Menu Buttons](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/8827aadcdd8a54af37551be40924c59da99708ce/src/world_init.cpp#L428-L454)
+    - [Pause Menu Button Handling](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/8827aadcdd8a54af37551be40924c59da99708ce/src/world_system.cpp#L1638-L1680)
+
+![image]()
 
 # Milestone 3:
 ## Playability:
