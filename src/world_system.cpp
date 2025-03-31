@@ -744,8 +744,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 			MaxMovementEntityBounds.x > MinTileEntityBounds.x) {
 					
 			// pushing out of box code
-			if (std::abs(tilePosition.position.y - MovementEntityCalculatedPosition.y) >= tilePosition.scale.y * 0.7f || movement.velocity.y > PLAYER_MAX_SPEED
-				|| registry.movingPlatforms.has(e))
+			if (std::abs(tilePosition.position.y - MovementEntityCalculatedPosition.y) >= (tilePosition.scale.y + motionEntityCollider.scale.y) * 0.4f || movement.velocity.y > PLAYER_MAX_SPEED)
 			{
 				bShouldMoveUp = true;
 			}
