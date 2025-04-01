@@ -77,7 +77,7 @@ const float Projectile_BB_RAD = (float)GRID_CELL_WIDTH_PX / 2.0f;
 // gravity and jump strength
 const float GRAVITY = 1098.0f * WINDOW_SCALE_PX;
 const float JUMP_STRENGTH = -400.0f * WINDOW_SCALE_PX;
-const float MAX_COYOTE_TIME = 150.0f;
+const float MAX_COYOTE_TIME = 80.0f;
 
 // AI
 const float AI_ENTITY_SPEED = 60.f * WINDOW_SCALE_PX;

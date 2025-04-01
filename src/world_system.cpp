@@ -893,11 +893,11 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 			// path on bottom side of map
 			(tilePosition.position.y < WINDOW_HEIGHT_PX * 0.1 &&
 				movement.velocity.y < 0 &&
-				PlayerCalculatedPosition.y < GRID_CELL_HEIGHT_PX * 0.25) || 
+				PlayerCalculatedPosition.y < GRID_CELL_HEIGHT_PX * 0.1) || 
 			// path on top side of map
 			(tilePosition.position.y > WINDOW_HEIGHT_PX * 0.9 &&
 				movement.velocity.y > 0 &&
-				PlayerCalculatedPosition.y > GRID_CELL_HEIGHT_PX - WINDOW_HEIGHT_PX * 0.25)) {
+				PlayerCalculatedPosition.y > WINDOW_HEIGHT_PX - GRID_CELL_HEIGHT_PX * 0.1)) {
 			LevelComplete = true;
 			ExitTile& exit = registry.exitTiles.get(e);
 			NextMap = exit.MoveToNextMap;
