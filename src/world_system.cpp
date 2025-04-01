@@ -394,6 +394,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// shifting logic
 	if (Shifting)
 	{
+		// tutorial dissapearing logic
+		bWorldShifted = true;
 		if (!Player.stuckInWall)
 		{
 			bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
@@ -434,6 +436,35 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	else 
 	{
 		SoundSystem::getInstance().stopSoundEffect("shifting");
+	}
+
+
+	// tutorial dissapearing logic
+	if (currMap == 0 && std::abs(PlayerPosition.position.x - NextLocation.x) > GRID_CELL_WIDTH_PX * 1.5f)
+	{
+		bPlayerMadeSignificantMovement = true;
+	}
+	if (currMap == 1 && std::abs(PlayerPosition.position.y - NextLocation.y) > GRID_CELL_HEIGHT_PX * 2.5f)
+	{
+		bPlayerJumped = true;
+	}
+
+	if (currMap == 0 && bPlayerMadeSignificantMovement && bWorldShifted)
+	{
+		bShouldLoadLevel0Tutorial = false;
+
+		for (int i = 0; i < registry.textImages.size(); i++)
+		{
+			EntitiesToRemove.push_back(registry.textImages.entities[i]);
+		}
+	}
+	if (currMap == 1 && bPlayerJumped)
+	{
+		bShouldLoadLevel1Tutorial = false;
+		for (int i = 0; i < registry.textImages.size(); i++)
+		{
+			EntitiesToRemove.push_back(registry.textImages.entities[i]);
+		}
 	}
 
 	handleInputBuffer();
@@ -1167,7 +1198,8 @@ bool WorldSystem::load_level(const std::string& filename) {
 		}*/
 
 		// hardcoded tutorial text:
-		if (filename == "level0.txt") {
+		if (filename == "level0.txt" && bShouldLoadLevel0Tutorial) {
+
 			CreateTextImage(vec2((6 + 0.5) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX),
 				vec2((5.5) * GRID_CELL_WIDTH_PX, (0.75) * GRID_CELL_HEIGHT_PX),
 				TEXTURE_ASSET_ID::MoveInstructionsPast, false);
@@ -1181,14 +1213,17 @@ bool WorldSystem::load_level(const std::string& filename) {
 			CreateTextImage(vec2((6 + 0.5) * GRID_CELL_WIDTH_PX, (5 + 0.5f) * GRID_CELL_HEIGHT_PX),
 				vec2((5.5) * GRID_CELL_WIDTH_PX, (0.75) * GRID_CELL_HEIGHT_PX),
 				TEXTURE_ASSET_ID::ShiftInstructionsFut, true);
+			//bShouldLoadLevel0Tutorial = false;
 		}
-		else if (filename == "level1.txt") {
+		else if (filename == "level1.txt" && bShouldLoadLevel1Tutorial) {
+
 			CreateTextImage(vec2((5 + 0.5) * GRID_CELL_WIDTH_PX, (2 + 0.5f) * GRID_CELL_HEIGHT_PX),
 				vec2((5.5) * GRID_CELL_WIDTH_PX, (0.75) * GRID_CELL_HEIGHT_PX),
 				TEXTURE_ASSET_ID::JumpInstructionsPast, false);
 			CreateTextImage(vec2((5 + 0.5) * GRID_CELL_WIDTH_PX, (2 + 0.5f) * GRID_CELL_HEIGHT_PX),
 				vec2((5.5) * GRID_CELL_WIDTH_PX, (0.75) * GRID_CELL_HEIGHT_PX),
 				TEXTURE_ASSET_ID::JumpInstructionsFut, true);
+			//bShouldLoadLevel1Tutorial = false;
 		}
 
 		// hardcoded readable creation
@@ -1221,6 +1256,10 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 		else if (game_screen == GAME_SCREEN_ID::PAUSE_MENU) {
 			game_screen = GAME_SCREEN_ID::PLAYING;
+		}
+		else if (game_screen == GAME_SCREEN_ID::READABLE_DISPLAY)
+		{
+			game_screen == GAME_SCREEN_ID::PLAYING;
 		} else {
 			game_screen = GAME_SCREEN_ID::PAUSE_MENU;
 		}
@@ -1564,7 +1603,6 @@ void WorldSystem::handleMainMenuButtons(int action) {
 			} else {
 				button.isEnabled = true;
 			}
-
 			
 			// check if button has been clicked
 			if ((transform.position.x - size_x <= mouse_pos_x)
@@ -1651,7 +1689,8 @@ void WorldSystem::handlePauseButtons(int action) {
 					if (buttonComponent.text == "Resume") {
 						game_screen = GAME_SCREEN_ID::PLAYING;
 					} else if (buttonComponent.text == "Restart") {
-						restart_game();
+						LevelComplete = true;
+						NextMap = currMap;
 						game_screen = GAME_SCREEN_ID::PLAYING;
 					} else if (buttonComponent.text == "Main Menu") {
 						// remove old save file

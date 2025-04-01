@@ -158,6 +158,16 @@ private:
 	float coyoteTime = 0.0f;
 	vec2 NextLocation = vec2(6.5f * GRID_CELL_WIDTH_PX, 7.5f * GRID_CELL_HEIGHT_PX);
 
+	// tutorial showing
+	bool bShouldLoadLevel0Tutorial = true;
+	bool bShouldLoadLevel1Tutorial = true;
+	bool bShouldLoadLevel3Tutorial = true;
+
+	bool bPlayerMadeSignificantMovement = false;
+	bool bPlayerShiftedWorld = false;
+	bool bPlayerJumped = false;
+	bool bRestarted = false;
+
 	// helper functions
 	void handleInputBuffer();
 
