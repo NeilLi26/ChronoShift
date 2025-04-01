@@ -51,6 +51,8 @@ public:
 	std::string readable_filename = "readable0.txt";
 	bool load_level(const std::string& filename);
 	bool save_level(const std::string& filename);
+	bool save_game_info();
+	bool load_game_info();
 
 	void createLevelSelectorScreen();
 	void handleLevelButtons(int action);
@@ -157,11 +159,13 @@ private:
 	bool bShouldSavePlayerPosition = false;
 	float coyoteTime = 0.0f;
 	vec2 NextLocation = vec2(6.5f * GRID_CELL_WIDTH_PX, 7.5f * GRID_CELL_HEIGHT_PX);
+	vec2 PlayerSavedLocation = vec2(-1, -1);
+	int SavedLevel = -1;
 
 	// tutorial showing
 	bool bShouldLoadLevel0Tutorial = true;
 	bool bShouldLoadLevel1Tutorial = true;
-	bool bShouldLoadLevel3Tutorial = true;
+	bool bShouldLoadLevel2Tutorial = true;
 
 	bool bPlayerMadeSignificantMovement = false;
 	bool bPlayerShiftedWorld = false;

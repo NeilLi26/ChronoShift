@@ -463,7 +463,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		bShouldLoadLevel1Tutorial = false;
 		for (int i = 0; i < registry.textImages.size(); i++)
 		{
-			EntitiesToRemove.push_back(registry.textImages.entities[i]);
+			TEXTURE_ASSET_ID CurrTexture = registry.textImages.components[i].TextImage;
+			if (CurrTexture == TEXTURE_ASSET_ID::JumpInstructionsFut || CurrTexture == TEXTURE_ASSET_ID::JumpInstructionsPast)
+			{
+				EntitiesToRemove.push_back(registry.textImages.entities[i]);
+			}
 		}
 	}
 
@@ -635,6 +639,7 @@ void WorldSystem::restart_game() {
 	registry.collisionStates.get(registry.players.entities[0]).bot = true;
 	world_level_filename = "level" + std::to_string(currMap) + ".txt";
 	load_level(world_level_filename);
+	load_game_info();
 
 	registry.screenStates.components[0].vignetteScale = 0.0f;
 	//registry.movements.get(registry.players.entities[0]).velocity.y = 0.0f;
@@ -1061,18 +1066,93 @@ bool WorldSystem::save_level(const std::string& filename) {
 		}
 	}
 
-	if (bShouldSavePlayerPosition)
+	/*if (bShouldSavePlayerPosition)
 	{
 		auto& players = registry.players;
 		Entity& e = players.entities[0];
 		Player& p = players.get(e);
 		Position& pos = registry.positions.get(e);
 		SaveFile << "player " << (int)(pos.position.x / GRID_CELL_WIDTH_PX) << " " << (int)(pos.position.y / GRID_CELL_HEIGHT_PX) << "\n";
-	}
+	}*/
 
 	// Close the file
 	SaveFile.close();
 	return true;
+}
+
+bool WorldSystem::save_game_info()
+{
+	std::string fullFile = LevelFullPath + "saveFile.txt";
+
+	std::ofstream SaveFile(fullFile);
+
+	// tutorial saving
+	SaveFile << "level0Tutorial " << bShouldLoadLevel0Tutorial << "\n";
+	SaveFile << "level1Tutorial " << bShouldLoadLevel1Tutorial << "\n";
+	SaveFile << "level2Tutorial " << bShouldLoadLevel2Tutorial << "\n";
+
+	auto& players = registry.players;
+	Entity& e = players.entities[0];
+	Player& p = players.get(e);
+	Position& pos = registry.positions.get(e);
+	SaveFile << "player " << (int)(pos.position.x / GRID_CELL_WIDTH_PX) << " " << (int)(pos.position.y / GRID_CELL_HEIGHT_PX) << " " << NextMap << "\n";
+	return true;
+}
+
+bool WorldSystem::load_game_info()
+{
+	std::string fullFile = LevelFullPath + "saveFile.txt";
+	std::ifstream level_file(fullFile);
+
+	if (level_file.is_open())
+	{
+		std::string line;
+
+		std::string type;
+		int tile_x;
+		int tile_y;
+		int NextMap;
+
+		while (!level_file.eof())
+		{
+			std::getline(level_file, line);
+
+			//reset
+			type = "";
+			tile_x = 0;
+			tile_y = 0;
+			NextMap = -1;
+
+			if (line.length() > 0)
+			{
+				std::stringstream ss_line(line);
+				ss_line >> type >> tile_x >> tile_y >> NextMap;
+				if (type == "level0Tutorial")
+				{
+					bShouldLoadLevel0Tutorial = tile_x;
+				}
+				else if (type == "level1Tutorial")
+				{
+					bShouldLoadLevel1Tutorial = tile_x;
+				}
+				else if (type == "level2Tutorial")
+				{
+					bShouldLoadLevel2Tutorial = tile_x;
+				}
+				else if (type == "player")
+				{
+					PlayerSavedLocation = vec2(tile_x, tile_y);
+					SavedLevel = NextMap;
+				}
+			}
+		}
+		level_file.close();
+
+		return true;
+	}
+	return false;
+
+	return false;
 }
 
 bool WorldSystem::load_level(const std::string& filename) {
@@ -1172,14 +1252,14 @@ bool WorldSystem::load_level(const std::string& filename) {
 				{
 					CreateLight(vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y + 0.5f) * GRID_CELL_HEIGHT_PX));
 				}
-				else if (type == "player")
-				{
-					// only create one copy of the player
-					for (auto& player : registry.players.entities) {
-						registry.remove_all_components_of(player);
-					}
-					createPlayer(renderer, vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y) * GRID_CELL_HEIGHT_PX));
-				}
+				//else if (type == "player")
+				//{
+				//	// only create one copy of the player
+				//	for (auto& player : registry.players.entities) {
+				//		registry.remove_all_components_of(player);
+				//	}
+				//	createPlayer(renderer, vec2((tile_x + 0.5f) * GRID_CELL_WIDTH_PX, (tile_y) * GRID_CELL_HEIGHT_PX));
+				//}
 			}
 		}
 		level_file.close();
@@ -1259,7 +1339,17 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 		else if (game_screen == GAME_SCREEN_ID::READABLE_DISPLAY)
 		{
-			game_screen == GAME_SCREEN_ID::PLAYING;
+			currentReadableLine = -1;
+			currentReadableFile = -1;
+			game_screen = GAME_SCREEN_ID::PLAYING;
+			for (uint i = 0; i < registry.textImages.size(); i++) {
+				Entity& textImageEntity = registry.textImages.entities[i];
+				TextImage& textImage = registry.textImages.get(textImageEntity);
+				if (textImage.TextImage == TEXTURE_ASSET_ID::TextboxPast) {
+					registry.remove_all_components_of(textImageEntity);
+					break;
+				}
+			}
 		} else {
 			game_screen = GAME_SCREEN_ID::PAUSE_MENU;
 		}
@@ -1596,10 +1686,11 @@ void WorldSystem::handleMainMenuButtons(int action) {
 			float size_y = transform.scale.y / 2;
 
 			// TODO: disable resume button until save file is present
-			if (button.text == "Resume" && !saveFileExists()) {
+			if (button.text == "Resume" && (PlayerSavedLocation.x == -1 || SavedLevel == -1)) {
 				button.isEnabled = false;
-				button.originalColor = button.greyedOutColor;
-				button.hoverColor = button.greyedOutColor;
+				color = button.greyedOutColor;
+
+				continue;
 			} else {
 				button.isEnabled = true;
 			}
@@ -1633,22 +1724,26 @@ void WorldSystem::handleMainMenuButtons(int action) {
 							// TODO: load correct level from save file
 							const fs::path save_dir{ std::string(PROJECT_SOURCE_DIR) + "//data//levels//save" };
 
-							for (const auto& entry : fs::directory_iterator(save_dir)) {
-								const fs::path save_file{ entry.path() };
-								std::cout << save_file.filename() << std::endl;
-								// update curr level
-								std::string filename = save_file.filename().string();
+							//for (const auto& entry : fs::directory_iterator(save_dir)) {
+							//	const fs::path save_file{ entry.path() };
+							//	std::cout << save_file.filename() << std::endl;
+							//	// update curr level
+							//	std::string filename = save_file.filename().string();
 
-								std::string text = "level";
-								size_t end = filename.find(".txt");
-								//std::cout << filename.substr(level.length(), end - level.length()) << std::endl;
-								int level = std::stoi(filename.substr(text.length(), end - text.length()));
-								currMap = level;
-								load_level("save//" + save_file.filename().string());
-								game_screen = GAME_SCREEN_ID::PLAYING;
-								//registry.GlobalWorldCheck.components[0].InFuture = false;
-								break;
-							}
+							//	std::string text = "level";
+							//	size_t end = filename.find(".txt");
+							//	//std::cout << filename.substr(level.length(), end - level.length()) << std::endl;
+							//	int level = std::stoi(filename.substr(text.length(), end - text.length()));
+							//	currMap = level;
+							//	load_level("save//" + save_file.filename().string());
+							//	game_screen = GAME_SCREEN_ID::PLAYING;
+							//	//registry.GlobalWorldCheck.components[0].InFuture = false;
+							//	break;
+							//}
+							game_screen = GAME_SCREEN_ID::PLAYING;
+							currMap = SavedLevel;
+							restart_game();
+							registry.positions.get(registry.players.entities[0]).position = vec2(PlayerSavedLocation.x * GRID_CELL_WIDTH_PX, PlayerSavedLocation.y * GRID_CELL_HEIGHT_PX);
 						}
 						else if (button.text == "Level Select") 
 						{
@@ -1693,16 +1788,18 @@ void WorldSystem::handlePauseButtons(int action) {
 						NextMap = currMap;
 						game_screen = GAME_SCREEN_ID::PLAYING;
 					} else if (buttonComponent.text == "Main Menu") {
-						// remove old save file
-						const fs::path save_dir{ std::string(PROJECT_SOURCE_DIR) + "//data//levels//save" };
-						for (const auto& entry : fs::directory_iterator(save_dir)) {
-							fs::remove(entry.path());
-						}
-						// save game state as file
-						world_level_filename = "level" + std::to_string(currMap) + ".txt";
-						bShouldSavePlayerPosition = true;
-						save_level("save//" + world_level_filename);
+						//// remove old save file
+						//const fs::path save_dir{ std::string(PROJECT_SOURCE_DIR) + "//data//levels//save" };
+						//for (const auto& entry : fs::directory_iterator(save_dir)) {
+						//	fs::remove(entry.path());
+						//}
+						//// save game state as file
+						//world_level_filename = "level" + std::to_string(currMap) + ".txt";
+						//bShouldSavePlayerPosition = true;
+						//save_level("save//" + world_level_filename);
+						save_game_info();
 						game_screen = GAME_SCREEN_ID::MAIN_MENU;
+						load_game_info();
 					} else if (buttonComponent.text == "Level Select") {
 						game_screen = GAME_SCREEN_ID::LEVEL_SELECTOR;
 					}
