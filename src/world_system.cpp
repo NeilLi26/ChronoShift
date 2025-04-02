@@ -449,6 +449,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		bPlayerJumped = true;
 	}
 
+	// seeing if we can get rid of tutorial elements now
 	if (currMap == 0 && bPlayerMadeSignificantMovement && bWorldShifted)
 	{
 		bShouldLoadLevel0Tutorial = false;
@@ -470,7 +471,19 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			}
 		}
 	}
-
+	if (currMap == 2 && bRestarted)
+	{
+		bShouldLoadLevel2Tutorial = false;
+		for (int i = 0; i < registry.textImages.size(); i++)
+		{
+			TEXTURE_ASSET_ID CurrTexture = registry.textImages.components[i].TextImage;
+			if (CurrTexture == TEXTURE_ASSET_ID::RestartIntructionsFut || CurrTexture == TEXTURE_ASSET_ID::RestartIntructionsPast
+				|| CurrTexture == TEXTURE_ASSET_ID::TutorialInstructionsFut || CurrTexture == TEXTURE_ASSET_ID::TutorialInstructionsPast)
+			{
+				EntitiesToRemove.push_back(registry.textImages.entities[i]);
+			}
+		}
+	}
 	handleInputBuffer();
 
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -1305,6 +1318,23 @@ bool WorldSystem::load_level(const std::string& filename) {
 				TEXTURE_ASSET_ID::JumpInstructionsFut, true);
 			//bShouldLoadLevel1Tutorial = false;
 		}
+		else if (filename == "level2.txt" && bShouldLoadLevel2Tutorial) {
+
+			CreateTextImage(vec2((3 + 0.5) * GRID_CELL_WIDTH_PX, (2 + 0.5f) * GRID_CELL_HEIGHT_PX),
+				vec2((5.5) * GRID_CELL_WIDTH_PX, (0.75) * GRID_CELL_HEIGHT_PX),
+				TEXTURE_ASSET_ID::RestartIntructionsPast, false);
+			CreateTextImage(vec2((3 + 0.5) * GRID_CELL_WIDTH_PX, (2 + 0.5f) * GRID_CELL_HEIGHT_PX),
+				vec2((5.5) * GRID_CELL_WIDTH_PX, (0.75) * GRID_CELL_HEIGHT_PX),
+				TEXTURE_ASSET_ID::RestartIntructionsFut, true);
+
+			CreateTextImage(vec2((11)* GRID_CELL_WIDTH_PX, (2 + 0.5f)* GRID_CELL_HEIGHT_PX),
+				vec2((5.5)* GRID_CELL_WIDTH_PX, (0.75)* GRID_CELL_HEIGHT_PX),
+				TEXTURE_ASSET_ID::TutorialInstructionsPast, false);
+			CreateTextImage(vec2((11)* GRID_CELL_WIDTH_PX, (2 + 0.5f)* GRID_CELL_HEIGHT_PX),
+				vec2((5.5)* GRID_CELL_WIDTH_PX, (0.75)* GRID_CELL_HEIGHT_PX),
+				TEXTURE_ASSET_ID::TutorialInstructionsFut, true);
+			//bShouldLoadLevel1Tutorial = false;
+		}
 
 		// hardcoded readable creation
 		if (filename == "level1.txt") {
@@ -1362,8 +1392,24 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		glfwGetWindowSize(window, &w, &h);
 		LevelComplete = true;
 		NextMap = currMap;
+		bRestarted = true;
 		//restart_game();
 	}
+
+	// Resetting game
+	if (action == GLFW_RELEASE && key == GLFW_KEY_T) {
+		bShouldLoadLevel0Tutorial = true;
+		bShouldLoadLevel1Tutorial = true;
+		bShouldLoadLevel2Tutorial = true;
+		bPlayerMadeSignificantMovement = false;
+		bPlayerShiftedWorld = false;
+		bPlayerJumped = false;
+		bRestarted = false;
+
+		LevelComplete = true;
+		NextMap = currMap;
+	}
+
 	/*if (action == GLFW_RELEASE && key == GLFW_KEY_E) {
 		LevelComplete = !LevelComplete;
 	}*/

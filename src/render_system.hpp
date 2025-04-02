@@ -46,6 +46,10 @@ class RenderSystem {
 		textures_path("text/shiftInstructionsFut.png"),
 		textures_path("text/jumpInstructionsPast.png"),
 		textures_path("text/jumpInstructionsFut.png"),
+		textures_path("text/restartInstructionsPast.png"),
+		textures_path("text/restartInstructionsFut.png"),
+		textures_path("text/tutorialInstructionsPast.png"),
+		textures_path("text/tutorialInstructionsFut.png"),
 		textures_path("text/textboxPast.png"),
 		textures_path("player/sphereNormalMap.png"),
 		textures_path("platforms/MovingPlatformNormalMap.png")
