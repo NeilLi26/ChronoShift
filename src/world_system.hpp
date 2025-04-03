@@ -176,6 +176,8 @@ private:
 	bool bPlayerJumped = false;
 	bool bRestarted = false;
 
+	bool bPreviouslyOnGround = false;
+
 	// helper functions
 	void handleInputBuffer();
 

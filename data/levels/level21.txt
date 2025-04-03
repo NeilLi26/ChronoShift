@@ -154,3 +154,4 @@ vent 10 3 2 0 1
 vent 11 3 2 0 1
 vent 5 8 7 0 1
 vent 2 3 5 0 -1
+light 9 2

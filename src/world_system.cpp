@@ -204,6 +204,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		stuck_in_wall_sfx_played = false;
 		SoundSystem::getInstance().stopSoundEffect("stuck");
 	}
+	bPreviouslyOnGround = state.bot;
 
 	// checking if player is falling
 	if (state.bot && !Player.stuckInWall)
@@ -830,10 +831,10 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 			}
 			//std::cout << "fell on ground at speed: " << movement.velocity.y << std::endl;
 			// falling
-			if (movement.velocity.y > GRAVITY * 0.1f && collisionState.bot == false)
+			if (movement.velocity.y > GRAVITY * 0.1f)
 			{
 				std::cout << "fallen" << std::endl;
-				if (registry.players.has(other))
+				if (registry.players.has(other) && bPreviouslyOnGround == false)
 				{
 					registry.players.components[0].prevFallingVelocity = movement.velocity.y;
 					registry.players.components[0].wasFalling = true;
@@ -868,7 +869,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 		}
 		if (bShouldMoveDown && !collisionState.bot)
 		{
-			motionPosition.position.y = tilePosition.position.y + 0.5f * tilePosition.scale.y + 0.5f * motionEntityCollider.scale.y - 0.5f * abs(motionEntityCollider.positionOffset.y);
+			motionPosition.position.y = tilePosition.position.y + abs(0.5f * tilePosition.scale.y + 0.5f * motionEntityCollider.scale.y) - 0.5f * abs(motionEntityCollider.positionOffset.y);
 		}
 		MovementEntityCalculatedPosition = motionPosition.position + motionEntityCollider.positionOffset;
 		MaxMovementEntityBounds = MovementEntityCalculatedPosition + motionEntityCollider.scale * bb_scale;
