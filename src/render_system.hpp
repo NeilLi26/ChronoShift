@@ -142,6 +142,10 @@ public:
 	// setting development mode
 	const bool bDebugging = true;
 
+	// credits rendering
+	bool bRenderingTeamCredits = false;
+	bool bRenderingExternalCredits = false;
+
 private:
 	// Internal drawing functions for each entity type
 	void renderText(std::string text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans = glm::mat4(1.0f));
