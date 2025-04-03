@@ -63,6 +63,10 @@ public:
 	void createPauseMenuScreen();
 	void handlePauseButtons(int action);
 
+	// end credit logic
+	bool bShouldKeepFalling = false;
+	bool bShouldShiftOnFall = false;
+
 private:
 
 	float mouse_pos_x = 0.0f;

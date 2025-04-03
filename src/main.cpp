@@ -62,7 +62,43 @@ int main()
 		if (game_screen != GAME_SCREEN_ID::LEVEL_SELECTOR && game_screen != GAME_SCREEN_ID::MAIN_MENU && game_screen != GAME_SCREEN_ID::PAUSE_MENU) {
 			// CK: be mindful of the order of your systems and rearrange this list only if necessary
 			moving_platform_system.step(elapsed_ms);
+			/*if (!renderer_system.bRenderingExternalCredits && !renderer_system.bRenderingTeamCredits)
+			{
+				physics_system.step(elapsed_ms);
+			}
+			else
+			{
+				Entity& PlayerEntity = registry.players.entities[0];
+				Position& pos = registry.positions.get(PlayerEntity);
+				Movement& m = registry.movements.get(PlayerEntity);
+
+				if (pos.position.y >= 4.5 * GRID_CELL_HEIGHT_PX && !world_system.bShouldKeepFalling)
+				{
+					m.velocity = vec2(0.0f);
+					pos.position.y = 4.5 * GRID_CELL_HEIGHT_PX;
+				}
+				else
+				{
+					m.velocity.y += GRAVITY * elapsed_ms * 0.0001f;
+
+					pos.position += m.velocity;
+					pos.position.x = 8.0f * GRID_CELL_WIDTH_PX;
+				}
+			}*/
 			physics_system.step(elapsed_ms);
+			if (renderer_system.bRenderingExternalCredits || renderer_system.bRenderingTeamCredits)
+			{
+				Entity& PlayerEntity = registry.players.entities[0];
+				Position& pos = registry.positions.get(PlayerEntity);
+				Movement& m = registry.movements.get(PlayerEntity);
+				pos.position.x = 8.0f * GRID_CELL_WIDTH_PX;
+				if (pos.position.y >= 4.5 * GRID_CELL_HEIGHT_PX && !world_system.bShouldKeepFalling)
+				{
+					m.velocity = vec2(0.0f);
+					pos.position.y = 4.5 * GRID_CELL_HEIGHT_PX;
+				}
+			}
+			
 			readable_system.step();
 			world_system.handle_collisions(elapsed_ms);
 			world_system.step(elapsed_ms);

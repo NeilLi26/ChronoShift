@@ -12,7 +12,7 @@
 void RenderSystem::renderText(std::string text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans)
 {
 	glBindVertexArray(m_font_VAO);
-
+	glActiveTexture(GL_TEXTURE0);
 	// activate the shader program
 	glUseProgram(m_font_shaderProgram);
 
@@ -507,6 +507,8 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 	// Drawing of num_indices/3 triangles specified in the index buffer
 	glDrawElements(GL_TRIANGLES, num_indices, GL_UNSIGNED_SHORT, nullptr);
 	gl_has_errors();
+
+	glBindTexture(GL_TEXTURE_2D, 0);
 }
 
 void RenderSystem::drawParticles(const mat3& projection)
@@ -974,8 +976,34 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 		if (game_screen == GAME_SCREEN_ID::READABLE_DISPLAY) {
 			Textbox& textbox = registry.textboxes.components[0];
 			for (int i = 0; i < textbox.text.size(); i++) {
-				renderText(textbox.text[i], GRID_CELL_WIDTH_PX * 0.5f, GRID_CELL_HEIGHT_PX* (8.5f + 0.5 * i), 0.5f, vec3((166.f / 255.f), (252.f / 255.f), (219.f / 255.f)));
+				renderText(textbox.text[i], GRID_CELL_WIDTH_PX * 0.5f, GRID_CELL_HEIGHT_PX* (8.5f + 0.5 * i), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
 			}
+		}
+		else if (bRenderingTeamCredits)
+		{
+			renderText("Shifty Studios", GRID_CELL_WIDTH_PX * 0.75f, GRID_CELL_HEIGHT_PX* (1.5f + 0.5), 1.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("Engine: Roger Huang", GRID_CELL_WIDTH_PX * 1.5f, GRID_CELL_HEIGHT_PX* (2.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("Graphics: Neil Li", GRID_CELL_WIDTH_PX * 1.5f, GRID_CELL_HEIGHT_PX* (3.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("Level: Tyler Li", GRID_CELL_WIDTH_PX * 1.5f, GRID_CELL_HEIGHT_PX* (4.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("UI and Gameplay:", GRID_CELL_WIDTH_PX * 1.5f, GRID_CELL_HEIGHT_PX* (5.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("Rosy Jiang", GRID_CELL_WIDTH_PX * 1.5f, GRID_CELL_HEIGHT_PX* (6.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("Raifah Rahman", GRID_CELL_WIDTH_PX * 1.5f, GRID_CELL_HEIGHT_PX* (7.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("Press Enter", GRID_CELL_WIDTH_PX * 9.0f, GRID_CELL_HEIGHT_PX* (6.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("to Continue", GRID_CELL_WIDTH_PX * 9.0f, GRID_CELL_HEIGHT_PX* (7.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+		}
+		else if (bRenderingExternalCredits)
+		{
+			renderText("Special Thanks", GRID_CELL_WIDTH_PX * 0.5f, GRID_CELL_HEIGHT_PX* (1.5f + 0.5), 1.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("Main Artist: David Gu", GRID_CELL_WIDTH_PX * 1.0f, GRID_CELL_HEIGHT_PX* (2.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("TA/Producer: Aiden Kerr", GRID_CELL_WIDTH_PX * 1.0f, GRID_CELL_HEIGHT_PX* (3.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("Tilemap: CraftPix.net", GRID_CELL_WIDTH_PX * 1.0f, GRID_CELL_HEIGHT_PX* (4.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("Sound: Freesound.org", GRID_CELL_WIDTH_PX * 1.0f, GRID_CELL_HEIGHT_PX* (5.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("Normal Map:", GRID_CELL_WIDTH_PX * 1.0f, GRID_CELL_HEIGHT_PX* (6.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("NormalMap-Online", GRID_CELL_WIDTH_PX * 1.0f, GRID_CELL_HEIGHT_PX* (7.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("Press Enter", GRID_CELL_WIDTH_PX * 9.0f, GRID_CELL_HEIGHT_PX* (4.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("to Play Again", GRID_CELL_WIDTH_PX * 9.0f, GRID_CELL_HEIGHT_PX* (5.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("Press Escape", GRID_CELL_WIDTH_PX * 9.0f, GRID_CELL_HEIGHT_PX* (6.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("to Leave", GRID_CELL_WIDTH_PX * 9.0f, GRID_CELL_HEIGHT_PX* (7.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
 		}
 	}
 	// draw framebuffer to screen

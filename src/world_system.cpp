@@ -653,6 +653,7 @@ void WorldSystem::restart_game() {
 	world_level_filename = "level" + std::to_string(currMap) + ".txt";
 	load_level(world_level_filename);
 	load_game_info();
+	bShouldKeepFalling = false;
 
 	registry.screenStates.components[0].vignetteScale = 0.0f;
 	//registry.movements.get(registry.players.entities[0]).velocity.y = 0.0f;
@@ -817,6 +818,14 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 			// pushing out of box code
 			if (std::abs(tilePosition.position.y - MovementEntityCalculatedPosition.y) >= (tilePosition.scale.y + motionEntityCollider.scale.y) * 0.4f || movement.velocity.y > PLAYER_MAX_SPEED)
 			{
+				// shift on first fall after ending
+				if (bShouldShiftOnFall)
+				{
+					bShouldShiftOnFall = false;
+					Shifting = true;
+					registry.GlobalWorldCheck.components[0].InFuture = !registry.GlobalWorldCheck.components[0].InFuture;
+				}
+
 				bShouldMoveUp = true;
 			}
 			//std::cout << "fell on ground at speed: " << movement.velocity.y << std::endl;
@@ -1169,6 +1178,8 @@ bool WorldSystem::load_game_info()
 }
 
 bool WorldSystem::load_level(const std::string& filename) {
+	bShouldKeepFalling = false;
+
 	for (Entity e : registry.tiles.entities)
 	{
 		registry.remove_all_components_of(e);
@@ -1281,14 +1292,6 @@ bool WorldSystem::load_level(const std::string& filename) {
 		if (filename == "level14.txt") {
 			CreateCart(vec2((7.5 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
 		} 
-	/*	else if (filename == "level12.txt") {
-			CreateCart(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX));
-			CreateCart(vec2((9 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
-		} 
-		else if (filename == "level13.txt") {
-			CreateCart(vec2((3 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
-			CreateCart(vec2((9 + 0.5f) * GRID_CELL_WIDTH_PX, (6 + 0.5f) * GRID_CELL_HEIGHT_PX));
-		}*/
 
 		// hardcoded tutorial text:
 		if (filename == "level0.txt" && bShouldLoadLevel0Tutorial) {
@@ -1348,6 +1351,21 @@ bool WorldSystem::load_level(const std::string& filename) {
 			CreateReadable(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX), 3);
 		}
 
+		if (currMap == 22)
+		{
+			renderer->bRenderingTeamCredits = true;
+			renderer->bRenderingExternalCredits = false;
+		}
+		else if (currMap == 23)
+		{
+			renderer->bRenderingTeamCredits = false;
+			renderer->bRenderingExternalCredits = true;
+		}
+		else
+		{
+			renderer->bRenderingTeamCredits = false;
+			renderer->bRenderingExternalCredits = false;
+		}
 		return true;
 	}
 	return false;
@@ -1380,24 +1398,33 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 					break;
 				}
 			}
-		} else {
+		} 
+		else if (renderer->bRenderingExternalCredits) {
+			currMap = -1;
+			NextMap = -1;
+			save_game_info();
+			game_screen = GAME_SCREEN_ID::MAIN_MENU;
+		}
+		else if (currMap < 22) {
 			game_screen = GAME_SCREEN_ID::PAUSE_MENU;
 		}
-
 	}
 
 	// Resetting game
 	if (action == GLFW_RELEASE && key == GLFW_KEY_R) {
-		int w, h;
-		glfwGetWindowSize(window, &w, &h);
-		LevelComplete = true;
-		NextMap = currMap;
-		bRestarted = true;
-		//restart_game();
+		if (game_screen == GAME_SCREEN_ID::PLAYING && !renderer->bRenderingExternalCredits && !renderer->bRenderingTeamCredits)
+		{
+			int w, h;
+			glfwGetWindowSize(window, &w, &h);
+			LevelComplete = true;
+			NextMap = currMap;
+			bRestarted = true;
+			//restart_game();
+		}
 	}
 
-	// Resetting game
-	if (action == GLFW_RELEASE && key == GLFW_KEY_T) {
+	// Resetting game tutorials
+	if (action == GLFW_RELEASE && key == GLFW_KEY_T && !renderer->bRenderingExternalCredits && !renderer->bRenderingTeamCredits) {
 		bShouldLoadLevel0Tutorial = true;
 		bShouldLoadLevel1Tutorial = true;
 		bShouldLoadLevel2Tutorial = true;
@@ -1408,6 +1435,12 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 		LevelComplete = true;
 		NextMap = currMap;
+	}
+
+	if (key == GLFW_KEY_ENTER && action == GLFW_RELEASE && (renderer->bRenderingExternalCredits || renderer->bRenderingTeamCredits))
+	{
+		bShouldKeepFalling = true;
+		bShouldShiftOnFall = true;
 	}
 
 	/*if (action == GLFW_RELEASE && key == GLFW_KEY_E) {
@@ -1421,13 +1454,13 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	// only register player actions when playing
 	if (game_screen != GAME_SCREEN_ID::MAIN_MENU && game_screen != GAME_SCREEN_ID::LEVEL_SELECTOR && game_screen != GAME_SCREEN_ID::READABLE_DISPLAY) {
-		if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT || key == GLFW_KEY_D || key == GLFW_KEY_RIGHT))
+		if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT || key == GLFW_KEY_D || key == GLFW_KEY_RIGHT) && currMap < 22)
 		{
 			inputBuffer[key] = true;
 
 		}
 
-		if (key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT)
+		if ((key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT) && currMap < 22)
 		{
 			if (action == GLFW_PRESS) {
 				inputBuffer[key] = true;
@@ -1774,22 +1807,6 @@ void WorldSystem::handleMainMenuButtons(int action) {
 							// TODO: load correct level from save file
 							const fs::path save_dir{ std::string(PROJECT_SOURCE_DIR) + "//data//levels//save" };
 
-							//for (const auto& entry : fs::directory_iterator(save_dir)) {
-							//	const fs::path save_file{ entry.path() };
-							//	std::cout << save_file.filename() << std::endl;
-							//	// update curr level
-							//	std::string filename = save_file.filename().string();
-
-							//	std::string text = "level";
-							//	size_t end = filename.find(".txt");
-							//	//std::cout << filename.substr(level.length(), end - level.length()) << std::endl;
-							//	int level = std::stoi(filename.substr(text.length(), end - text.length()));
-							//	currMap = level;
-							//	load_level("save//" + save_file.filename().string());
-							//	game_screen = GAME_SCREEN_ID::PLAYING;
-							//	//registry.GlobalWorldCheck.components[0].InFuture = false;
-							//	break;
-							//}
 							game_screen = GAME_SCREEN_ID::PLAYING;
 							currMap = SavedLevel;
 							restart_game();
