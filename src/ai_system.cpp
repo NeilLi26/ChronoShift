@@ -57,7 +57,7 @@ int findFirstSolidTile(vec2 aiPosition, Entity& currAiEntity) {
 								|| (currBlockLeft <= aiRightSide && aiRightSide <= currBlockRight));
 		int currTileY = (int)(currPosition.y / GRID_CELL_HEIGHT_PX);
 		// search all tiles in the same column that are not the current ai or the player
-		if (registry.FutureWorldElements.has(entity) && entity != currAiEntity && registry.players.entities[0] && withinTileXRange) {
+		if (registry.FutureWorldElements.has(entity) && entity != currAiEntity && entity != registry.players.entities[0] && withinTileXRange) {
 			if (currTileY > aiTileY && currTileY < tileNum) {
 				tileNum = currTileY;
 			}
