@@ -39,7 +39,8 @@ struct Debug {
 extern Debug debugging;
 
 enum class SCREEN_TEXTURE_ASSET_ID {
-	LEVEL0 = 0,
+	Cracked_Glass = 0,
+	LEVEL0 = Cracked_Glass + 1,
 	LEVEL0A = LEVEL0 + 1,
 	LEVEL1 = LEVEL0A + 1,
 	LEVEL1A = LEVEL1 + 1,

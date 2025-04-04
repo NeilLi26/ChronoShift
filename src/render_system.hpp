@@ -57,6 +57,7 @@ class RenderSystem {
 
 	// Make sure these paths remain in sync with the associated enumerators (see TEXTURE_ASSET_ID).
 	const std::array<std::string, screen_texture_count> background_texture_paths = {
+		textures_path("effects/crackedGlass.png"),
 		textures_path("Backgrounds/W0.png"),
 		textures_path("Backgrounds/W0A.png"),
 		textures_path("Backgrounds/W1.png"),
@@ -157,6 +158,7 @@ public:
 	// credits rendering
 	bool bRenderingTeamCredits = false;
 	bool bRenderingExternalCredits = false;
+	bool bCrackedGlass = false;
 
 private:
 	// Internal drawing functions for each entity type
@@ -165,7 +167,7 @@ private:
 	void drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_ID screen_texture, bool InFuture);
 	void drawTexturedMesh(const RenderRequest& render_request, const Entity& entity, const mat3& projection, bool InFuture);
 	void drawParticles(const mat3& projection);
-	void drawToScreen();
+	void drawToScreen(bool bDrawingUI);
 
 	// Window handle
 	GLFWwindow* window;
