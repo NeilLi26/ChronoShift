@@ -62,10 +62,12 @@ public:
 
 	void createPauseMenuScreen();
 	void handlePauseButtons(int action);
+	void forceJump(Player& player, Movement& PlayerMotion);
 
 	// end credit logic
 	bool bShouldKeepFalling = false;
 	bool bShouldShiftOnFall = false;
+	bool bEndingAnimation = false;
 
 private:
 

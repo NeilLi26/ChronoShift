@@ -85,8 +85,28 @@ int main()
 					pos.position.x = 8.0f * GRID_CELL_WIDTH_PX;
 				}
 			}*/
-			physics_system.step(elapsed_ms);
-			if (renderer_system.bRenderingExternalCredits || renderer_system.bRenderingTeamCredits)
+			if (world_system.bEndingAnimation)
+			{
+				Entity& PlayerEntity = registry.players.entities[0];
+				Player& p = registry.players.components[0];
+				Position& pos = registry.positions.get(PlayerEntity);
+				Movement& m = registry.movements.get(PlayerEntity);
+
+				if (pos.position.x < GRID_CELL_WIDTH_PX * 7.5f)
+				{
+					m.velocity.x = PLAYER_MAX_SPEED * 0.4f;
+				}
+				else
+				{
+					m.velocity.x = 0.0f;
+					pos.position.x = GRID_CELL_WIDTH_PX * 7.5f;
+					if (p.isOnGround == true)
+					{
+						world_system.forceJump(p, m);
+					}
+				}
+			}
+			else if (renderer_system.bRenderingExternalCredits || renderer_system.bRenderingTeamCredits)
 			{
 				Entity& PlayerEntity = registry.players.entities[0];
 				Position& pos = registry.positions.get(PlayerEntity);
@@ -98,7 +118,23 @@ int main()
 					pos.position.y = 4.5 * GRID_CELL_HEIGHT_PX;
 				}
 			}
-			
+			physics_system.step(elapsed_ms);
+			/*if (world_system.bEndingAnimation)
+			{
+				Entity& PlayerEntity = registry.players.entities[0];
+				Position& pos = registry.positions.get(PlayerEntity);
+				Movement& m = registry.movements.get(PlayerEntity);
+
+				if (pos.position.x == GRID_CELL_WIDTH_PX * 7.5f)
+				{
+					m.velocity.y = PLAYER_MAX_SPEED * 0.5f;
+				}
+				else
+				{
+					m.velocity.x = 0.0f;
+					pos.position.x = GRID_CELL_WIDTH_PX * 7.5f;
+				}
+			}*/
 			readable_system.step();
 			world_system.handle_collisions(elapsed_ms);
 			world_system.step(elapsed_ms);

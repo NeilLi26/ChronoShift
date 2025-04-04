@@ -869,7 +869,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 		}
 		if (bShouldMoveDown && !collisionState.bot)
 		{
-			motionPosition.position.y = tilePosition.position.y + abs(0.5f * tilePosition.scale.y + 0.5f * motionEntityCollider.scale.y) - 0.5f * abs(motionEntityCollider.positionOffset.y);
+			motionPosition.position.y = tilePosition.position.y + abs(0.5f * tilePosition.scale.y + 0.5f * motionEntityCollider.scale.y) - 0.8f * abs(motionEntityCollider.positionOffset.y);
 		}
 		MovementEntityCalculatedPosition = motionPosition.position + motionEntityCollider.positionOffset;
 		MaxMovementEntityBounds = MovementEntityCalculatedPosition + motionEntityCollider.scale * bb_scale;
@@ -960,6 +960,11 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 			ExitTile& exit = registry.exitTiles.get(e);
 			NextMap = exit.MoveToNextMap;
 			NextLocation = exit.outPos;
+
+			if (currMap == 21 && NextMap == 18)
+			{
+				bEndingAnimation = true;
+			}
 		}
 	}
 }
@@ -1206,7 +1211,7 @@ bool WorldSystem::load_level(const std::string& filename) {
 	for (auto& light : registry.lights.entities) {
 		registry.remove_all_components_of(light);
 	}
-	registry.screenStates.components[0].screenTexture = (SCREEN_TEXTURE_ASSET_ID) std::min(currMap * 2, screen_texture_count);
+	registry.screenStates.components[0].screenTexture = (SCREEN_TEXTURE_ASSET_ID) std::min(currMap * 2 + 1, screen_texture_count);
 
 	std::cout << "Loading level file: " << filename << std::endl;
 	// TODO: clear the current (non-selectable) tile Entities
@@ -1406,14 +1411,14 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			save_game_info();
 			game_screen = GAME_SCREEN_ID::MAIN_MENU;
 		}
-		else if (currMap < 22) {
+		else if (currMap < 22 && !bEndingAnimation) {
 			game_screen = GAME_SCREEN_ID::PAUSE_MENU;
 		}
 	}
 
 	// Resetting game
 	if (action == GLFW_RELEASE && key == GLFW_KEY_R) {
-		if (game_screen == GAME_SCREEN_ID::PLAYING && !renderer->bRenderingExternalCredits && !renderer->bRenderingTeamCredits)
+		if (game_screen == GAME_SCREEN_ID::PLAYING && !renderer->bRenderingExternalCredits && !renderer->bRenderingTeamCredits &&!bEndingAnimation)
 		{
 			int w, h;
 			glfwGetWindowSize(window, &w, &h);
@@ -1425,7 +1430,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	// Resetting game tutorials
-	if (action == GLFW_RELEASE && key == GLFW_KEY_T && !renderer->bRenderingExternalCredits && !renderer->bRenderingTeamCredits) {
+	if (action == GLFW_RELEASE && key == GLFW_KEY_T && !renderer->bRenderingExternalCredits && !renderer->bRenderingTeamCredits && !bEndingAnimation) {
 		bShouldLoadLevel0Tutorial = true;
 		bShouldLoadLevel1Tutorial = true;
 		bShouldLoadLevel2Tutorial = true;
@@ -1455,13 +1460,13 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	// only register player actions when playing
 	if (game_screen != GAME_SCREEN_ID::MAIN_MENU && game_screen != GAME_SCREEN_ID::LEVEL_SELECTOR && game_screen != GAME_SCREEN_ID::READABLE_DISPLAY) {
-		if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT || key == GLFW_KEY_D || key == GLFW_KEY_RIGHT) && currMap < 22)
+		if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT || key == GLFW_KEY_D || key == GLFW_KEY_RIGHT) && currMap < 22 && !bEndingAnimation)
 		{
 			inputBuffer[key] = true;
 
 		}
 
-		if ((key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT) && currMap < 22)
+		if ((key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT) && currMap < 22 && !bEndingAnimation)
 		{
 			if (action == GLFW_PRESS) {
 				inputBuffer[key] = true;
@@ -1877,6 +1882,13 @@ void WorldSystem::handlePauseButtons(int action) {
 			}
 		}
 	}
+}
+
+void WorldSystem::forceJump(Player& player, Movement& PlayerMotion)
+{
+	PlayerMotion.velocity.y = JUMP_STRENGTH;
+	bShouldJump = true;
+	player.isOnGround = false;
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {
