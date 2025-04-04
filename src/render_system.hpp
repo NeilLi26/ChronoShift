@@ -153,7 +153,7 @@ public:
 	static inline GLfloat* lights_position_data;
 
 	// setting development mode
-	const bool bDebugging = true;
+	const bool bDebugging = false;
 
 	// credits rendering
 	bool bRenderingTeamCredits = false;
