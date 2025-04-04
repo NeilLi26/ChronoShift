@@ -198,12 +198,13 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			stuck_in_wall_sfx_played = true;
 		}
 	}
-	else
+	else if (!bEndingAnimation)
 	{
 		Player.stuckInWall = false;
 		stuck_in_wall_sfx_played = false;
 		SoundSystem::getInstance().stopSoundEffect("stuck");
 	}
+	bPreviouslyOnGround = state.bot;
 
 	// checking if player is falling
 	if (state.bot && !Player.stuckInWall)
@@ -653,6 +654,7 @@ void WorldSystem::restart_game() {
 	world_level_filename = "level" + std::to_string(currMap) + ".txt";
 	load_level(world_level_filename);
 	load_game_info();
+	bShouldKeepFalling = false;
 
 	registry.screenStates.components[0].vignetteScale = 0.0f;
 	//registry.movements.get(registry.players.entities[0]).velocity.y = 0.0f;
@@ -817,14 +819,22 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 			// pushing out of box code
 			if (std::abs(tilePosition.position.y - MovementEntityCalculatedPosition.y) >= (tilePosition.scale.y + motionEntityCollider.scale.y) * 0.4f || movement.velocity.y > PLAYER_MAX_SPEED)
 			{
+				// shift on first fall after ending
+				if (bShouldShiftOnFall)
+				{
+					bShouldShiftOnFall = false;
+					Shifting = true;
+					registry.GlobalWorldCheck.components[0].InFuture = !registry.GlobalWorldCheck.components[0].InFuture;
+				}
+
 				bShouldMoveUp = true;
 			}
 			//std::cout << "fell on ground at speed: " << movement.velocity.y << std::endl;
 			// falling
-			if (movement.velocity.y > GRAVITY * 0.1f && collisionState.bot == false)
+			if (movement.velocity.y > GRAVITY * 0.1f)
 			{
 				std::cout << "fallen" << std::endl;
-				if (registry.players.has(other))
+				if (registry.players.has(other) && bPreviouslyOnGround == false)
 				{
 					registry.players.components[0].prevFallingVelocity = movement.velocity.y;
 					registry.players.components[0].wasFalling = true;
@@ -859,7 +869,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 		}
 		if (bShouldMoveDown && !collisionState.bot)
 		{
-			motionPosition.position.y = tilePosition.position.y + 0.5f * tilePosition.scale.y + 0.5f * motionEntityCollider.scale.y - 0.5f * abs(motionEntityCollider.positionOffset.y);
+			motionPosition.position.y = tilePosition.position.y + abs(0.5f * tilePosition.scale.y + 0.5f * motionEntityCollider.scale.y) - 0.8f * abs(motionEntityCollider.positionOffset.y);
 		}
 		MovementEntityCalculatedPosition = motionPosition.position + motionEntityCollider.positionOffset;
 		MaxMovementEntityBounds = MovementEntityCalculatedPosition + motionEntityCollider.scale * bb_scale;
@@ -950,6 +960,16 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 			ExitTile& exit = registry.exitTiles.get(e);
 			NextMap = exit.MoveToNextMap;
 			NextLocation = exit.outPos;
+
+			if (currMap == 21 && NextMap == 18)
+			{
+				bEndingAnimation = true;
+				SoundSystem::getInstance().stopMusic("background_music");
+			}
+			else if (NextMap == 22)
+			{
+				SoundSystem::getInstance().playMusic("background_music");
+			}
 		}
 	}
 }
@@ -1169,6 +1189,8 @@ bool WorldSystem::load_game_info()
 }
 
 bool WorldSystem::load_level(const std::string& filename) {
+	bShouldKeepFalling = false;
+
 	for (Entity e : registry.tiles.entities)
 	{
 		registry.remove_all_components_of(e);
@@ -1194,7 +1216,7 @@ bool WorldSystem::load_level(const std::string& filename) {
 	for (auto& light : registry.lights.entities) {
 		registry.remove_all_components_of(light);
 	}
-	registry.screenStates.components[0].screenTexture = (SCREEN_TEXTURE_ASSET_ID) std::min(currMap * 2, screen_texture_count);
+	registry.screenStates.components[0].screenTexture = (SCREEN_TEXTURE_ASSET_ID) std::min(currMap * 2 + 1, screen_texture_count);
 
 	std::cout << "Loading level file: " << filename << std::endl;
 	// TODO: clear the current (non-selectable) tile Entities
@@ -1281,14 +1303,6 @@ bool WorldSystem::load_level(const std::string& filename) {
 		if (filename == "level14.txt") {
 			CreateCart(vec2((7.5 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
 		} 
-	/*	else if (filename == "level12.txt") {
-			CreateCart(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX));
-			CreateCart(vec2((9 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
-		} 
-		else if (filename == "level13.txt") {
-			CreateCart(vec2((3 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX));
-			CreateCart(vec2((9 + 0.5f) * GRID_CELL_WIDTH_PX, (6 + 0.5f) * GRID_CELL_HEIGHT_PX));
-		}*/
 
 		// hardcoded tutorial text:
 		if (filename == "level0.txt" && bShouldLoadLevel0Tutorial) {
@@ -1338,16 +1352,51 @@ bool WorldSystem::load_level(const std::string& filename) {
 
 		// hardcoded readable creation
 		if (filename == "level1.txt") {
-			CreateReadable(vec2((3 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX), 0);
-			CreateReadable(vec2((10 + 0.5f) * GRID_CELL_WIDTH_PX, (7 + 0.5f) * GRID_CELL_HEIGHT_PX), 1);
+			CreateReadable(vec2((10 + 0.5f) * GRID_CELL_WIDTH_PX, (7 + 0.5f) * GRID_CELL_HEIGHT_PX), 0);
 		}
 		else if (filename == "level3.txt") {
-			CreateReadable(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX), 2);
+			CreateReadable(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX), 1);
 		}
 		else if (filename == "level5.txt") {
-			CreateReadable(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX), 3);
+			CreateReadable(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX), 2);
+		}
+		else if (filename == "level9.txt") {
+			CreateReadable(vec2((11 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX), 3);
+		}
+		else if (filename == "level11.txt") {
+			CreateReadable(vec2((11 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX), 4);
+		}
+		else if (filename == "level12.txt") {
+			CreateReadable(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX), 5);
+		}
+		else if (filename == "level15.txt") {
+			CreateReadable(vec2((6 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX), 6);
+		}
+		else if (filename == "level16.txt") {
+			CreateReadable(vec2((6 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX), 7);
+		}
+		else if (filename == "level20.txt") {
+			CreateReadable(vec2((10 + 0.5f) * GRID_CELL_WIDTH_PX, (6 + 0.5f) * GRID_CELL_HEIGHT_PX), 8);
+		}
+		else if (filename == "level21.txt") {
+			CreateReadable(vec2((10 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX), 9);
 		}
 
+		if (currMap == 22)
+		{
+			renderer->bRenderingTeamCredits = true;
+			renderer->bRenderingExternalCredits = false;
+		}
+		else if (currMap == 23)
+		{
+			renderer->bRenderingTeamCredits = false;
+			renderer->bRenderingExternalCredits = true;
+		}
+		else
+		{
+			renderer->bRenderingTeamCredits = false;
+			renderer->bRenderingExternalCredits = false;
+		}
 		return true;
 	}
 	return false;
@@ -1380,24 +1429,33 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 					break;
 				}
 			}
-		} else {
+		} 
+		else if (renderer->bRenderingExternalCredits) {
+			currMap = -1;
+			NextMap = -1;
+			save_game_info();
+			game_screen = GAME_SCREEN_ID::MAIN_MENU;
+		}
+		else if (currMap < 22 && !bEndingAnimation) {
 			game_screen = GAME_SCREEN_ID::PAUSE_MENU;
 		}
-
 	}
 
 	// Resetting game
 	if (action == GLFW_RELEASE && key == GLFW_KEY_R) {
-		int w, h;
-		glfwGetWindowSize(window, &w, &h);
-		LevelComplete = true;
-		NextMap = currMap;
-		bRestarted = true;
-		//restart_game();
+		if (game_screen == GAME_SCREEN_ID::PLAYING && !renderer->bRenderingExternalCredits && !renderer->bRenderingTeamCredits &&!bEndingAnimation)
+		{
+			int w, h;
+			glfwGetWindowSize(window, &w, &h);
+			LevelComplete = true;
+			NextMap = currMap;
+			bRestarted = true;
+			//restart_game();
+		}
 	}
 
-	// Resetting game
-	if (action == GLFW_RELEASE && key == GLFW_KEY_T) {
+	// Resetting game tutorials
+	if (action == GLFW_RELEASE && key == GLFW_KEY_T && !renderer->bRenderingExternalCredits && !renderer->bRenderingTeamCredits && !bEndingAnimation) {
 		bShouldLoadLevel0Tutorial = true;
 		bShouldLoadLevel1Tutorial = true;
 		bShouldLoadLevel2Tutorial = true;
@@ -1408,6 +1466,12 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 		LevelComplete = true;
 		NextMap = currMap;
+	}
+
+	if (key == GLFW_KEY_ENTER && action == GLFW_RELEASE && (renderer->bRenderingExternalCredits || renderer->bRenderingTeamCredits))
+	{
+		bShouldKeepFalling = true;
+		bShouldShiftOnFall = true;
 	}
 
 	/*if (action == GLFW_RELEASE && key == GLFW_KEY_E) {
@@ -1421,13 +1485,13 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	// only register player actions when playing
 	if (game_screen != GAME_SCREEN_ID::MAIN_MENU && game_screen != GAME_SCREEN_ID::LEVEL_SELECTOR && game_screen != GAME_SCREEN_ID::READABLE_DISPLAY) {
-		if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT || key == GLFW_KEY_D || key == GLFW_KEY_RIGHT))
+		if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT || key == GLFW_KEY_D || key == GLFW_KEY_RIGHT) && currMap < 22 && !bEndingAnimation)
 		{
 			inputBuffer[key] = true;
 
 		}
 
-		if (key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT)
+		if ((key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT) && currMap < 22 && !bEndingAnimation)
 		{
 			if (action == GLFW_PRESS) {
 				inputBuffer[key] = true;
@@ -1774,22 +1838,6 @@ void WorldSystem::handleMainMenuButtons(int action) {
 							// TODO: load correct level from save file
 							const fs::path save_dir{ std::string(PROJECT_SOURCE_DIR) + "//data//levels//save" };
 
-							//for (const auto& entry : fs::directory_iterator(save_dir)) {
-							//	const fs::path save_file{ entry.path() };
-							//	std::cout << save_file.filename() << std::endl;
-							//	// update curr level
-							//	std::string filename = save_file.filename().string();
-
-							//	std::string text = "level";
-							//	size_t end = filename.find(".txt");
-							//	//std::cout << filename.substr(level.length(), end - level.length()) << std::endl;
-							//	int level = std::stoi(filename.substr(text.length(), end - text.length()));
-							//	currMap = level;
-							//	load_level("save//" + save_file.filename().string());
-							//	game_screen = GAME_SCREEN_ID::PLAYING;
-							//	//registry.GlobalWorldCheck.components[0].InFuture = false;
-							//	break;
-							//}
 							game_screen = GAME_SCREEN_ID::PLAYING;
 							currMap = SavedLevel;
 							restart_game();
@@ -1859,6 +1907,34 @@ void WorldSystem::handlePauseButtons(int action) {
 			}
 		}
 	}
+}
+
+void WorldSystem::forceJump(Player& player, Movement& PlayerMotion)
+{
+	PlayerMotion.velocity.y = JUMP_STRENGTH;
+	bShouldJump = true;
+	player.isOnGround = false;
+}
+
+bool WorldSystem::GetLevelComplete()
+{
+	return LevelComplete;
+}
+
+void WorldSystem::PlayShiftingSoundEffect()
+{
+	SoundSystem::getInstance().playSoundEffect("shifting_to_past", 0);
+}
+
+void WorldSystem::PlayShiftingFutSoundEffect()
+{
+	SoundSystem::getInstance().stopSoundEffect("stuck", 0);
+	SoundSystem::getInstance().playSoundEffect("shifting_to_future", 0);
+}
+
+void WorldSystem::PlayStuckSoundEffect()
+{
+	SoundSystem::getInstance().playSoundEffect("stuck", 0);
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {

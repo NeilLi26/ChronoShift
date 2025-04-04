@@ -204,7 +204,7 @@ void PhysicsSystem::step(float elapsed_ms)
 				if (vt.VentDir.x == 0 && std::abs(calculatedPosition.x - vt.VentStart.x) < GRID_CELL_WIDTH_PX * 0.5f
 					&& 0 < vt.VentDir.y * (vt.VentStart.y + 0.5f * GRID_CELL_HEIGHT_PX - calculatedPosition.y) && 0 < (vt.blockedLength - std::abs(calculatedPosition.y - vt.VentStart.y)))
 				{
-					if (registry.players.has(entity))
+					if (registry.players.has(entity) && !(vt.VentDir.y < 0 && registry.players.components[0].isOnGround == true))
 					{
 						Movement& move = movement_registry.components[j];
 						CollisionState& coll = registry.collisionStates.get(entity);

@@ -57,6 +57,7 @@ class RenderSystem {
 
 	// Make sure these paths remain in sync with the associated enumerators (see TEXTURE_ASSET_ID).
 	const std::array<std::string, screen_texture_count> background_texture_paths = {
+		textures_path("effects/crackedGlass.png"),
 		textures_path("Backgrounds/W0.png"),
 		textures_path("Backgrounds/W0A.png"),
 		textures_path("Backgrounds/W1.png"),
@@ -76,7 +77,19 @@ class RenderSystem {
 		textures_path("Backgrounds/W8.png"),
 		textures_path("Backgrounds/W8A.png"),
 		textures_path("Backgrounds/W9.png"),
-		textures_path("Backgrounds/W9A.png")
+		textures_path("Backgrounds/W9A.png"),
+		textures_path("Backgrounds/W10.png"),
+		textures_path("Backgrounds/W10A.png"),
+		textures_path("Backgrounds/W11.png"),
+		textures_path("Backgrounds/W11A.png"),
+		textures_path("Backgrounds/W12.png"),
+		textures_path("Backgrounds/W12A.png"),
+		textures_path("Backgrounds/W13.png"),
+		textures_path("Backgrounds/W13A.png"),
+		textures_path("Backgrounds/W14.png"),
+		textures_path("Backgrounds/W14A.png"),
+		textures_path("Backgrounds/W15.png"),
+		textures_path("Backgrounds/W15A.png")
 	};
 
 	std::array<GLuint, effect_count> effects;
@@ -142,6 +155,11 @@ public:
 	// setting development mode
 	const bool bDebugging = true;
 
+	// credits rendering
+	bool bRenderingTeamCredits = false;
+	bool bRenderingExternalCredits = false;
+	bool bCrackedGlass = false;
+
 private:
 	// Internal drawing functions for each entity type
 	void renderText(std::string text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans = glm::mat4(1.0f));
@@ -149,7 +167,7 @@ private:
 	void drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_ID screen_texture, bool InFuture);
 	void drawTexturedMesh(const RenderRequest& render_request, const Entity& entity, const mat3& projection, bool InFuture);
 	void drawParticles(const mat3& projection);
-	void drawToScreen();
+	void drawToScreen(bool bDrawingUI);
 
 	// Window handle
 	GLFWwindow* window;
