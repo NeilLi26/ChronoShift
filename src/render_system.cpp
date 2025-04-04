@@ -639,7 +639,7 @@ void RenderSystem::drawParticles(const mat3& projection)
 // first draw to an intermediate texture,
 // apply the "vignette" texture, when requested
 // then draw the intermediate texture
-void RenderSystem::drawToScreen()
+void RenderSystem::drawToScreen(bool bDrawingUI)
 {
 	glBindVertexArray(vao);
 
@@ -688,16 +688,16 @@ void RenderSystem::drawToScreen()
 	gl_has_errors();
 
 	unsigned int VignetteEnabledLoc = glGetUniformLocation(vignette_program, "enableVignette");
-	glUniform1f(VignetteEnabledLoc, registry.lightUps.components[0].LightupAmount);
+	glUniform1f(VignetteEnabledLoc, registry.lightUps.components[0].LightupAmount && !bDrawingUI);
 	//glUniform1f(VignetteEnabledLoc, 0.0f);
 	gl_has_errors();
 
 	unsigned int StuckInWallLoc = glGetUniformLocation(vignette_program, "StuckInWall");
-	glUniform1i(StuckInWallLoc, screen.stuckInWall);
+	glUniform1i(StuckInWallLoc, screen.stuckInWall && !bDrawingUI);
 	gl_has_errors();
 	
 	unsigned int ShiftEffectEnabledLoc = glGetUniformLocation(vignette_program, "enableShiftEffect");
-	glUniform1f(ShiftEffectEnabledLoc, screen.shiftamount);
+	glUniform1f(ShiftEffectEnabledLoc, bDrawingUI ? 0.0f : screen.shiftamount);
 	gl_has_errors();
 
 	// Set the vertex position and vertex texture coordinates (both stored in the
@@ -767,6 +767,7 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 
 	// getting screen
 	ScreenState& screen = registry.screenStates.get(screen_state_entity);
+	bool bDrawingUI = true;
 
 	if (game_screen == GAME_SCREEN_ID::MAIN_MENU) {
 		// game title
@@ -871,6 +872,7 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 		}
 		renderText("Return to Main Menu to save", WINDOW_WIDTH_PX / 3.0f, WINDOW_HEIGHT_PX - 50.0f, 0.3f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
 	} else {
+		bDrawingUI = false;
 		// drawing background
 		if (screen.screenTexture != SCREEN_TEXTURE_ASSET_ID::LEVEL_TEXTURE_COUNT && (!bDebugging || true) && game_screen != GAME_SCREEN_ID::TILE_SELECTOR)
 		{
@@ -1000,15 +1002,22 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 			renderText("Sound: Freesound.org", GRID_CELL_WIDTH_PX * 1.0f, GRID_CELL_HEIGHT_PX* (5.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
 			renderText("Normal Map:", GRID_CELL_WIDTH_PX * 1.0f, GRID_CELL_HEIGHT_PX* (6.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
 			renderText("NormalMap-Online", GRID_CELL_WIDTH_PX * 1.0f, GRID_CELL_HEIGHT_PX* (7.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
-			renderText("Press Enter", GRID_CELL_WIDTH_PX * 9.0f, GRID_CELL_HEIGHT_PX* (4.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
-			renderText("to Play Again", GRID_CELL_WIDTH_PX * 9.0f, GRID_CELL_HEIGHT_PX* (5.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
-			renderText("Press Escape", GRID_CELL_WIDTH_PX * 9.0f, GRID_CELL_HEIGHT_PX* (6.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
-			renderText("to Leave", GRID_CELL_WIDTH_PX * 9.0f, GRID_CELL_HEIGHT_PX* (7.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("Shatter Texture:", GRID_CELL_WIDTH_PX * 1.0f, GRID_CELL_HEIGHT_PX* (8.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("CleanPNG.com", GRID_CELL_WIDTH_PX * 1.0f, GRID_CELL_HEIGHT_PX* (9.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("Press Enter", GRID_CELL_WIDTH_PX * 9.0f, GRID_CELL_HEIGHT_PX* (5.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("to Play Again", GRID_CELL_WIDTH_PX * 9.0f, GRID_CELL_HEIGHT_PX* (6.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("Press Escape", GRID_CELL_WIDTH_PX * 9.0f, GRID_CELL_HEIGHT_PX* (7.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("to Leave", GRID_CELL_WIDTH_PX * 9.0f, GRID_CELL_HEIGHT_PX* (8.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
 		}
 	}
 	// draw framebuffer to screen
 	// adding "vignette" effect when applied
-	drawToScreen();
+	if (bCrackedGlass)
+	{
+		drawBackground(projection_2D, SCREEN_TEXTURE_ASSET_ID::Cracked_Glass, false);
+		//screen.shiftamount = 2.0f;
+	}
+	drawToScreen(bDrawingUI);
 
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);

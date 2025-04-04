@@ -62,10 +62,17 @@ public:
 
 	void createPauseMenuScreen();
 	void handlePauseButtons(int action);
+	void forceJump(Player& player, Movement& PlayerMotion);
+	bool GetLevelComplete();
+
+	void PlayShiftingSoundEffect();
+	void PlayShiftingFutSoundEffect();
+	void PlayStuckSoundEffect();
 
 	// end credit logic
 	bool bShouldKeepFalling = false;
 	bool bShouldShiftOnFall = false;
+	bool bEndingAnimation = false;
 
 private:
 
