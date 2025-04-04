@@ -139,3 +139,4 @@ vent 1 9 8 0 1
 vent 8 8 2 0 1
 vent 12 8 2 0 1
 vent 6 8 7 0 1
+light 10 4
