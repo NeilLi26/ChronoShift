@@ -198,7 +198,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			stuck_in_wall_sfx_played = true;
 		}
 	}
-	else
+	else if (!bEndingAnimation)
 	{
 		Player.stuckInWall = false;
 		stuck_in_wall_sfx_played = false;
@@ -964,6 +964,11 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 			if (currMap == 21 && NextMap == 18)
 			{
 				bEndingAnimation = true;
+				SoundSystem::getInstance().stopMusic("background_music");
+			}
+			else if (NextMap == 22)
+			{
+				SoundSystem::getInstance().playMusic("background_music");
 			}
 		}
 	}
@@ -1889,6 +1894,27 @@ void WorldSystem::forceJump(Player& player, Movement& PlayerMotion)
 	PlayerMotion.velocity.y = JUMP_STRENGTH;
 	bShouldJump = true;
 	player.isOnGround = false;
+}
+
+bool WorldSystem::GetLevelComplete()
+{
+	return LevelComplete;
+}
+
+void WorldSystem::PlayShiftingSoundEffect()
+{
+	SoundSystem::getInstance().playSoundEffect("shifting_to_past", 0);
+}
+
+void WorldSystem::PlayShiftingFutSoundEffect()
+{
+	SoundSystem::getInstance().stopSoundEffect("stuck", 0);
+	SoundSystem::getInstance().playSoundEffect("shifting_to_future", 0);
+}
+
+void WorldSystem::PlayStuckSoundEffect()
+{
+	SoundSystem::getInstance().playSoundEffect("stuck", 0);
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {
