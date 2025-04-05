@@ -56,6 +56,7 @@ public:
 
 	void createLevelSelectorScreen();
 	void handleLevelButtons(int action);
+	void toggleLevelSelectorButton(int levelNum, bool isEnabled);
 
 	void createMainMenuScreen();
 	void handleMainMenuButtons(int action);
