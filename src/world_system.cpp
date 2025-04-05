@@ -864,7 +864,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 		}
 
 		// vertical collision resolution
-		if (bShouldMoveUp && !collisionState.top)
+		if (bShouldMoveUp && !(collisionState.top && registry.players.has(e)))
 		{
 			motionPosition.position.y = tilePosition.position.y - abs(0.5f * tilePosition.scale.y) - abs(0.5f * motionEntityCollider.scale.y) - abs(motionEntityCollider.positionOffset.y);
 		}
