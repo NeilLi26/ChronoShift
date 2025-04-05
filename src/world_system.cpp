@@ -1937,7 +1937,7 @@ void WorldSystem::handlePauseButtons(int action) {
 
 void WorldSystem::handlePauseButton(int action) {
 
-	if (game_screen == GAME_SCREEN_ID::PLAYING) {
+	if (game_screen == GAME_SCREEN_ID::PLAYING && !bEndingAnimation && currMap < 22) {
 		for (auto& button : registry.pauseButtons.entities) {
 			PauseButton& buttonComponent = registry.pauseButtons.get(button);
 			auto& transform = registry.positions.get(button);

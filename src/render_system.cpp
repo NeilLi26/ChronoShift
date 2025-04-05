@@ -1023,7 +1023,6 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 				const Entity& entity = pauseButtonRenders.entities[i];
 				drawTexturedMesh(pauseButtonRenders.components[i], entity, projection_2D);
 				auto& buttonComponent = registry.pauseButtons.get(entity);
-				
 			}
 		}
 	}
