@@ -1825,7 +1825,7 @@ void WorldSystem::handleLevelButtons(int action) {
 					SoundSystem::getInstance().playSoundEffect("mouse_click_2", 0);
 
 					if (buttonComponent.levelNum == -1) {
-						game_screen = GAME_SCREEN_ID::MAIN_MENU;
+						game_screen = prev_ui_screen;
 					}
 					else {
 						std::string levelFile = "level" + std::to_string(buttonComponent.levelNum) + ".txt";
@@ -1919,6 +1919,7 @@ void WorldSystem::handleMainMenuButtons(int action) {
 						}
 						else if (button.text == "Level Select") 
 						{
+							prev_ui_screen = GAME_SCREEN_ID::MAIN_MENU;
 							game_screen = GAME_SCREEN_ID::LEVEL_SELECTOR;
 							justSwitchedScreen = true;
 						}
@@ -1973,6 +1974,7 @@ void WorldSystem::handlePauseButtons(int action) {
 						game_screen = GAME_SCREEN_ID::MAIN_MENU;
 						load_game_info();
 					} else if (buttonComponent.text == "Level Select") {
+						prev_ui_screen = GAME_SCREEN_ID::PAUSE_MENU;
 						game_screen = GAME_SCREEN_ID::LEVEL_SELECTOR;
 					}
 				}
