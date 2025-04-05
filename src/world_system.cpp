@@ -1889,6 +1889,33 @@ void WorldSystem::handlePauseButtons(int action) {
 	}
 }
 
+void WorldSystem::handlePauseButton(int action) {
+
+	if (game_screen == GAME_SCREEN_ID::PLAYING && !bEndingAnimation && currMap < 22) {
+		for (auto& button : registry.pauseButtons.entities) {
+			PauseButton& buttonComponent = registry.pauseButtons.get(button);
+			auto& transform = registry.positions.get(button);
+			auto& color = registry.colors.get(button);
+			float sizeX = transform.scale.x / 2;
+			float sizeY = transform.scale.y / 2;
+
+			if ((transform.position.x - sizeX <= mouse_pos_x)
+				&& (mouse_pos_x <= transform.position.x + sizeX)
+				&& (transform.position.y - sizeY <= mouse_pos_y)
+				&& (mouse_pos_y <= transform.position.y + sizeY)) {
+				color = buttonComponent.hoverColor;
+				if (action == GLFW_PRESS) {
+					SoundSystem::getInstance().playSoundEffect("mouse_click_2", 0);
+					game_screen = GAME_SCREEN_ID::PAUSE_MENU;
+				}
+			}
+			else {
+				color = buttonComponent.originalColor;
+			}
+		}
+	}
+}
+
 void WorldSystem::forceJump(Player& player, Movement& PlayerMotion)
 {
 	PlayerMotion.velocity.y = JUMP_STRENGTH;
