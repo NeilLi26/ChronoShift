@@ -1,4 +1,5 @@
 level0Tutorial 0
 level1Tutorial 0
 level2Tutorial 1
-player 12 8 21
+player 2 6 1
+levels 2796203
