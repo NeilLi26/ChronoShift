@@ -111,5 +111,5 @@ vent 5 1 7 0 -1
 vent 4 1 7 0 -1
 vent 8 1 7 0 -1
 vent 7 1 7 0 -1
-light 8 2
-light 2 7
+light 2 6
+light 8 5
