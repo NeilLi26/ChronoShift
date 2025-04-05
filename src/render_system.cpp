@@ -478,7 +478,8 @@ void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const E
 	{
 		assert(false && "Type of render request not supported");
 	}
-
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	// Getting uniform locations for glUniform* calls
 	GLint color_uloc = glGetUniformLocation(program, "fcolor");
 	const vec3 color = registry.colors.has(entity) ? registry.colors.get(entity) : vec3(1);
