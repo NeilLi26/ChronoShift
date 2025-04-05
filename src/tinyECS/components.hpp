@@ -200,7 +200,8 @@ enum class TEXTURE_ASSET_ID {
 	TextboxPast = TutorialInstructionsFut + 1,
 	SphereNormal = TextboxPast + 1,
 	MovingPlatformNormal = SphereNormal + 1,
-	TEXTURE_COUNT = MovingPlatformNormal + 1
+	PauseButton = MovingPlatformNormal + 1,
+	TEXTURE_COUNT = PauseButton + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -463,4 +464,11 @@ struct Textbox
 struct Light
 {
 	vec2 Position;
+};
+
+struct PauseButton {
+	vec2 position;
+	vec3 originalColor;
+	vec3 hoverColor;
+	std::string text;
 };

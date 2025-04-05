@@ -54,7 +54,8 @@ class RenderSystem {
 		textures_path("text/tutorialInstructionsFut.png"),
 		textures_path("text/textboxPast.png"),
 		textures_path("player/sphereNormalMap.png"),
-		textures_path("platforms/MovingPlatformNormalMap.png")
+		textures_path("platforms/MovingPlatformNormalMap.png"),
+		textures_path("pause_button.png")
 	};
 
 	// Make sure these paths remain in sync with the associated enumerators (see TEXTURE_ASSET_ID).
