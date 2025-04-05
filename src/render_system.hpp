@@ -104,7 +104,11 @@ class RenderSystem {
 		textures_path("Backgrounds/W20.png"),
 		textures_path("Backgrounds/W20A.png"),
 		textures_path("Backgrounds/W21.png"),
-		textures_path("Backgrounds/W21A.png")
+		textures_path("Backgrounds/W21A.png"),
+		textures_path("Backgrounds/W22.png"),
+		textures_path("Backgrounds/W22.png"),
+		textures_path("Backgrounds/W23.png"),
+		textures_path("Backgrounds/W23.png")
 	};
 
 	std::array<GLuint, effect_count> effects;
