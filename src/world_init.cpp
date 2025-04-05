@@ -484,3 +484,33 @@ Entity CreateLight(vec2 position)
 
 	return entity;
 }
+
+Entity CreatePauseButton() {
+	auto entity = Entity();
+	vec2 buttonPosition = vec2(GRID_CELL_WIDTH_PX * 0.5f, GRID_CELL_HEIGHT_PX * 0.5f);
+
+	PauseButton& button = registry.pauseButtons.emplace(entity);
+	button.position = buttonPosition;
+	//button.text = "||";
+
+	vec3& color = registry.colors.emplace(entity);
+	color = vec3(1.0f, 1.0f, 1.0f);
+	button.originalColor = color;
+	button.hoverColor = vec3((31.f / 255.f), (90.f / 255.f), (139.f / 255.f));
+
+	auto& transform = registry.positions.emplace(entity);
+	transform.angle = 0.f;
+	transform.position = buttonPosition;
+	transform.scale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX });
+
+	registry.PauseButtonRenderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::PauseButton,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
+
+	return entity;
+}

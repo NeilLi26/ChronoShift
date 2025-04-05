@@ -1009,6 +1009,18 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 			renderText("Press Escape", GRID_CELL_WIDTH_PX * 9.0f, GRID_CELL_HEIGHT_PX* (7.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
 			renderText("to Leave", GRID_CELL_WIDTH_PX * 9.0f, GRID_CELL_HEIGHT_PX* (8.5f + 0.5), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
 		}
+		if (!bRenderingTeamCredits && !bRenderingExternalCredits) {
+			// render pause button
+			ComponentContainer<RenderRequest> pauseButtonRenders = registry.PauseButtonRenderRequests;
+			for (int i = 0; i < pauseButtonRenders.size(); i++)
+			{
+				const Entity& entity = pauseButtonRenders.entities[i];
+				drawTexturedMesh(pauseButtonRenders.components[i], entity, projection_2D);
+				auto& buttonComponent = registry.pauseButtons.get(entity);
+				//renderText(buttonComponent.text, buttonComponent.position.x, buttonComponent.position.y, 1, vec3(1.0f, 1.0f, 1.0f));
+				
+			}
+		}
 	}
 	// draw framebuffer to screen
 	// adding "vignette" effect when applied

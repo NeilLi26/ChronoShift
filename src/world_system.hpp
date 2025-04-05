@@ -62,6 +62,7 @@ public:
 
 	void createPauseMenuScreen();
 	void handlePauseButtons(int action);
+	void handlePauseButton(int action);
 	void forceJump(Player& player, Movement& PlayerMotion);
 	bool GetLevelComplete();
 

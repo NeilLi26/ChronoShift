@@ -148,6 +148,7 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	createMainMenuScreen();
 	createLevelSelectorScreen();
 	createPauseMenuScreen();
+	CreatePauseButton();
 }
 
 // Update our game world
@@ -1909,6 +1910,33 @@ void WorldSystem::handlePauseButtons(int action) {
 	}
 }
 
+void WorldSystem::handlePauseButton(int action) {
+
+	if (game_screen == GAME_SCREEN_ID::PLAYING) {
+		for (auto& button : registry.pauseButtons.entities) {
+			PauseButton& buttonComponent = registry.pauseButtons.get(button);
+			auto& transform = registry.positions.get(button);
+			//auto& color = registry.colors.get(button);
+			float sizeX = transform.scale.x / 2;
+			float sizeY = transform.scale.y / 2;
+
+			if ((transform.position.x - sizeX <= mouse_pos_x)
+				&& (mouse_pos_x <= transform.position.x + sizeX)
+				&& (transform.position.y - sizeY <= mouse_pos_y)
+				&& (mouse_pos_y <= transform.position.y + sizeY)) {
+				//color = buttonComponent.hoverColor;
+				if (action == GLFW_PRESS) {
+					SoundSystem::getInstance().playSoundEffect("mouse_click_2", 0);
+					game_screen = GAME_SCREEN_ID::PAUSE_MENU;
+				}
+			}
+			else {
+				//color = buttonComponent.originalColor;
+			}
+		}
+	}
+}
+
 void WorldSystem::forceJump(Player& player, Movement& PlayerMotion)
 {
 	PlayerMotion.velocity.y = JUMP_STRENGTH;
@@ -1947,6 +1975,7 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 	handleMainMenuButtons(0);
 	handleLevelButtons(0);
 	handlePauseButtons(0);
+	handlePauseButton(0);
 }
 
 void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
@@ -1968,6 +1997,7 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 			handleMainMenuButtons(action);
 			handleLevelButtons(action);
 			handlePauseButtons(action);
+			handlePauseButton(action);
 
 			if (!renderer->bDebugging && false)
 				return;
