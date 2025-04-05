@@ -498,12 +498,11 @@ Entity CreatePauseButton() {
 
 	PauseButton& button = registry.pauseButtons.emplace(entity);
 	button.position = buttonPosition;
-	//button.text = "||";
 
 	vec3& color = registry.colors.emplace(entity);
-	color = vec3(1.0f, 1.0f, 1.0f);
+	color = vec3((204.f / 255.f), (202.f / 255.f), (202.f / 255.f));
 	button.originalColor = color;
-	button.hoverColor = vec3((31.f / 255.f), (90.f / 255.f), (139.f / 255.f));
+	button.hoverColor = vec3((235.f / 255.f), (232.f / 255.f), (232.f / 255.f));
 
 	auto& transform = registry.positions.emplace(entity);
 	transform.angle = 0.f;
