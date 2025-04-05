@@ -694,11 +694,13 @@ void setPlayerStartPosition(int levelNum, ivec2 position) {
 //			toggle the hardcoded "true" values
 void WorldSystem::createLevelSelectorScreen() {
 	vec2 defaultScale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX });
-	float xPosColumn1 = WINDOW_WIDTH_PX / 2 - 2 * (GRID_CELL_WIDTH_PX + 10.0f);
-	float xPosColumn2 = WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX - 10.0f;
-	float xPosColumn3 = WINDOW_WIDTH_PX / 2;
-	float xPosColumn4 = WINDOW_WIDTH_PX / 2 + GRID_CELL_WIDTH_PX + 10.0f;
-	float xPosColumn5 = WINDOW_WIDTH_PX / 2 + 2 * (GRID_CELL_WIDTH_PX + 10.0f);
+	float xPosColumn1 = WINDOW_WIDTH_PX / 2 - 2.5 * (GRID_CELL_WIDTH_PX + 10.0f);
+	float xPosColumn2 = WINDOW_WIDTH_PX / 2 - 1.5 * (GRID_CELL_WIDTH_PX + 10.0f);
+	float xPosColumn3 = WINDOW_WIDTH_PX / 2 - 0.5 * (GRID_CELL_WIDTH_PX + 10.0f);
+	float xPosColumn4 = WINDOW_WIDTH_PX / 2 + 0.5 * (GRID_CELL_WIDTH_PX + 10.0f);
+	float xPosColumn5 = WINDOW_WIDTH_PX / 2 + 1.5 * (GRID_CELL_WIDTH_PX + 10.0f);
+	float xPosColumn6 = WINDOW_WIDTH_PX / 2 + 2.5 * (GRID_CELL_WIDTH_PX + 10.0f);
+
 
 	float yPosCluster1 = WINDOW_HEIGHT_PX / 2 - 1 * GRID_CELL_HEIGHT_PX - 10.0f;
 	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster1), 0, convertFromTilePos(ivec2(6, 7)), defaultScale, true);
@@ -706,20 +708,40 @@ void WorldSystem::createLevelSelectorScreen() {
 	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster1), 2, convertFromTilePos(ivec2(0, 7)), defaultScale, true);
 	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster1), 3, convertFromTilePos(ivec2(0, 3)), defaultScale, true);
 	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster1), 4, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn6, yPosCluster1), 5, convertFromTilePos(ivec2(13, 8)), defaultScale, true);
+
 
 	float yPosCluster2 = WINDOW_HEIGHT_PX / 2;
-	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster2), 5, convertFromTilePos(ivec2(13, 8)), defaultScale, true);
-	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster2), 6, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
-	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster2), 7, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
-	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster2), 8, convertFromTilePos(ivec2(12, 8)), defaultScale, true);
-	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster2), 9, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
+	//CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster2), 5, convertFromTilePos(ivec2(13, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster2), 6, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster2), 7, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster2), 8, convertFromTilePos(ivec2(12, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster2), 9, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster2), 10, convertFromTilePos(ivec2(13, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn6, yPosCluster2), 11, convertFromTilePos(ivec2(0, 3)), defaultScale, true);
+
+
 
 	float yPosCluster3 = WINDOW_HEIGHT_PX / 2 + 1 * GRID_CELL_HEIGHT_PX + 10.0f;
-	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster3), 10, convertFromTilePos(ivec2(13, 8)), defaultScale, true);
-	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster3), 11, convertFromTilePos(ivec2(0, 3)), defaultScale, true);
-	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster3), 12, convertFromTilePos(ivec2(1, 8)), defaultScale, true);
-	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster3), 13, convertFromTilePos(ivec2(12, 8)), defaultScale, true);
-	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster3), 14, convertFromTilePos(ivec2(12, 8)), defaultScale, true);
+	//CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster3), 10, convertFromTilePos(ivec2(13, 8)), defaultScale, true);
+	//CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster3), 11, convertFromTilePos(ivec2(0, 3)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster3), 12, convertFromTilePos(ivec2(1, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster3), 13, convertFromTilePos(ivec2(12, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster3), 14, convertFromTilePos(ivec2(12, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster3), 15, convertFromTilePos(ivec2(1, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster3), 16, convertFromTilePos(ivec2(12, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn6, yPosCluster3), 17, convertFromTilePos(ivec2(13, 8)), defaultScale, true);
+
+	float yPosCluster4 = WINDOW_HEIGHT_PX / 2 + 2 * GRID_CELL_HEIGHT_PX + 20.0f;
+	/*CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster4), 15, convertFromTilePos(ivec2(1, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster4), 16, convertFromTilePos(ivec2(12, 8)), defaultScale, true);*/
+	//CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster4), 17, convertFromTilePos(ivec2(13, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster4), 18, convertFromTilePos(ivec2(13, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster4), 19, convertFromTilePos(ivec2(2, 6)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster4), 20, convertFromTilePos(ivec2(13, 3)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster4), 21, convertFromTilePos(ivec2(2, 2)), defaultScale, true);
+	//CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster4), 22, convertFromTilePos(ivec2(2, 6)), defaultScale, true);
+	//CreateLevelSelectButton(vec2(xPosColumn6, yPosCluster4), 23, convertFromTilePos(ivec2(2, )), defaultScale, true);
 
 	// create back button
 	vec2 backButtonScale = vec2(GRID_CELL_WIDTH_PX * 3, GRID_CELL_HEIGHT_PX);
