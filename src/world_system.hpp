@@ -112,6 +112,14 @@ private:
 
 	// UI
 	bool justSwitchedScreen = false;
+	std::vector<bool> unlocked_levels{ 
+		true, false, false, false, false, false,
+		false, false, false, false, false, false,
+		false, false, false, false, false, false,
+		false, false, false, false, false, false,
+		false, false, false, false, false, false,
+		false, false
+	};
 
 	// drawing logic
 	bool placingSecondTile = false;
