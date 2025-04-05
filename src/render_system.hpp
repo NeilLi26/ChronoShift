@@ -39,6 +39,8 @@ class RenderSystem {
 		textures_path("player/ALTCharJumpUp-Sheet.png"),
 		textures_path("player/CharJumpFall-Sheet.png"),
 		textures_path("player/ALTCharJumpFall-Sheet.png"),
+		textures_path("cart/cartPastSheet.png"),
+		textures_path("cart/cartFuture.png"),
 		textures_path("platforms/movingPlatformNormal.png"),
 		textures_path("text/moveInstructionsPast.png"),
 		textures_path("text/moveInstructionsFut.png"),

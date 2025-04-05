@@ -166,19 +166,26 @@ Entity CreateCart(vec2 position)
 	registry.CartRenderRequests.insert(
 		entity,
 		{
-			TEXTURE_ASSET_ID::TEXTURE_COUNT,
-			EFFECT_ASSET_ID::EGG,
-			GEOMETRY_BUFFER_ID::DEBUG_LINE
+			TEXTURE_ASSET_ID::CartAnimationPast,
+			EFFECT_ASSET_ID::LIGHT_SENSITIVE,
+			GEOMETRY_BUFFER_ID::SPRITE
 		}
 	);
 
-	color = vec3(0.5f, 0.5f, 0.5f);
+	//color = vec3(0.5f, 0.5f, 0.5f);
+	color = vec3(1.0f);
 	registry.FutureWorldElements.emplace(entity);
 	registry.PastWorldElements.emplace(entity);
 
+	// add light
 	Light& light = registry.lights.emplace(entity);
 	light.Position = position;
 
+	// add animation
+	auto& animation = registry.animations.emplace(entity);
+	animation = {
+		TEXTURE_ASSET_ID::CartAnimationPast, 0.0f, 1 / 3.0f, 3, 0, 1 / 6.0f, 1000.0f * 3 / 6.0f
+	};
 	return entity;
 }
 

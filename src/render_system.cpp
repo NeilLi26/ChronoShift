@@ -282,7 +282,7 @@ void RenderSystem::drawBackground(const mat3& projection, SCREEN_TEXTURE_ASSET_I
 }
 
 void RenderSystem::drawTexturedMesh(const RenderRequest& render_request, const Entity& entity,
-									const mat3 &projection, bool InFuture = false)
+									const mat3 &projection, bool InFuture = true)
 {
 	glBindVertexArray(vao);
 
@@ -923,7 +923,7 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 			// TODO: if current world is future, draw it at future position
 			// else draw it at currentPosition
 			if (registry.positions.has(entity) && !registry.selectables.has(entity)) {
-				drawTexturedMesh(CartRenders.components[i], entity, projection_2D);
+				drawTexturedMesh(CartRenders.components[i], entity, projection_2D, CurrentlyInFuture);
 			}
 		}
 

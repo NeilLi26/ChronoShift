@@ -79,11 +79,27 @@ void AISystem::step(float elapsed_ms)
 
 		auto& aiEntityPosition = registry.positions.get(ai);
 		auto& aiEntityMovement = registry.movements.get(ai);
+		auto& aiPosScale = registry.positions.get(ai);
 		auto& player = registry.players.entities[0];
 		auto& playerPosition = registry.positions.get(player).position;
+		auto& animation = registry.animations.get(ai);
+		auto& cartRender = registry.CartRenderRequests.get(ai);
 
+		if (aiEntityMovement.velocity.x != 0.0f)
+		{
+			float cartFlip = aiEntityMovement.velocity.x > 0.0f ? -1.0f : 1.0f;
+			aiPosScale.scale.x = std::abs(aiPosScale.scale.x) * cartFlip;
+		}
+		else
+		{
+			animation.currFrame = 0;
+		}
+		
+		cartRender.used_texture = (TEXTURE_ASSET_ID)((int)animation.baseAnimation + CurrentlyInFuture);
 		// if in future, put cart at last seen location
 		if (CurrentlyInFuture) {
+			animation = fut;
+			
 			if (!aiComponent.restoredFuture) {
 				int tileNum = findFirstSolidTile(aiEntityPosition.position, ai);
 				aiEntityPosition.position.y = (tileNum - 0.5) * GRID_CELL_HEIGHT_PX;
@@ -93,6 +109,14 @@ void AISystem::step(float elapsed_ms)
 			aiComponent.restoredPast = false;
 			continue;
 		}
+		else
+		{
+			if (animation.totalFrames != pastAnimation.totalFrames)
+			{
+				animation = pastAnimation;
+			}
+		}
+		
 
 		if (!aiComponent.restoredPast) {
 			// restore past position and velocity values 
