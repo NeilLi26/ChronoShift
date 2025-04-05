@@ -4,8 +4,10 @@
 - Use WASD, or arrow keys to move
 - W, Up arrow key, or SPACE to jump
 - Left-Shift to switch worlds
-- Goal of game is to go through the different maps and make it to the end of the level
-- 
+- Goal of game is to go through the different maps and make it to the end of the levels
+- Other:
+  - R - Restart level
+  - ESC - If you're in game, then it will go to Pause Menu. If you're on the Main Menu, then it will exit the game.
 # Milestone 4:
 ## Creative Elements:
 **[1] Game Balance**
