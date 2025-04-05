@@ -9,6 +9,22 @@
   - R - Restart level
   - ESC - If you're in game, then it will go to Pause Menu. If you're on the Main Menu, then it will exit the game.
 # Milestone 4:
+## Playability:
+
+## Stability:
+
+## User Experience:
+
+## Robustness:
+
+**Test plan - a list of player or game actions and their excepted outcomes.**
+- found in: team-02/docs/test-plan.docx
+
+**Bug list (preliminary) - Google Sheets or Microsoft Excel spreadsheet.**
+- found in: team-02/docs/bug-report.xlsx
+
+**Demo Video**
+
 ## Creative Elements:
 **[1] Game Balance**
 - Based on us reviewing player gameplay and realising that there are many instances where players wanted to jump but were already falling off of a ledge, we decided to implement a coyote time mechanic where players will not be falling and can still jump within the first 0.08 seconds after they get off a ledge. This value was chosen after lots of player feedback and seeing what value was both high enough that it made the player’s noticeably less likely to press jump after they have started falling, but not so much that the player realised that this mechanic was in place.
