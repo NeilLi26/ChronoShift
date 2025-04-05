@@ -5,6 +5,10 @@
 #include <string>
 #include <tuple>
 #include <vector>
+#include <windows.h>
+#include <string>
+#include <iostream>
+#include <filesystem>
 
 // glfw (OpenGL)
 #define NOMINMAX
@@ -24,8 +28,16 @@ using namespace glm;
 // audio_path("audio.ogg") -> data/audio/audio.ogg
 // Get defintion of PROJECT_SOURCE_DIR from:
 #include "../ext/project_path.hpp"
-inline std::string data_path() { return std::string(PROJECT_SOURCE_DIR) + "data"; };
-inline std::string shader_path(const std::string& name) {return std::string(PROJECT_SOURCE_DIR) + "/shaders/" + name;};
+
+const std::string PROJECT_SOURCE_DIR = []() -> std::string {
+	char buffer[MAX_PATH];
+	GetModuleFileNameA(NULL, buffer, MAX_PATH);
+	std::string fullPath(buffer);
+	return std::filesystem::path(fullPath).parent_path().parent_path().parent_path().parent_path().string() + "/";
+	}();
+
+inline std::string data_path() { return PROJECT_SOURCE_DIR + "data"; };
+inline std::string shader_path(const std::string& name) { return PROJECT_SOURCE_DIR + "/shaders/" + name;};
 inline std::string textures_path(const std::string& name) {return data_path() + "/textures/" + std::string(name);};
 inline std::string audio_path(const std::string& name) {return data_path() + "/audio/" + std::string(name);};
 inline std::string mesh_path(const std::string& name) {return data_path() + "/meshes/" + std::string(name);};
