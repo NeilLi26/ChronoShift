@@ -38,3 +38,5 @@ Entity CreateReadable(vec2 position, int readable_id, float radius = 1.f);
 Entity CreateTextbox();
 
 Entity CreateLight(vec2 position);
+
+Entity CreatePauseButton();

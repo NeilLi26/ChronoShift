@@ -57,10 +57,39 @@ enum class SCREEN_TEXTURE_ASSET_ID {
 	LEVEL7 = LEVEL6A + 1,
 	LEVEL7A = LEVEL7 + 1,
 	LEVEL8 = LEVEL7A + 1,
-	LEVEL8A = LEVEL8 + 1, 
+	LEVEL8A = LEVEL8 + 1,
 	LEVEL9 = LEVEL8A + 1,
 	LEVEL9A = LEVEL9 + 1,
-	LEVEL_TEXTURE_COUNT = LEVEL9A + 1
+	LEVEL10 = LEVEL9A + 1,
+	LEVEL10A = LEVEL10 + 1,
+	LEVEL11 = LEVEL10A + 1,
+	LEVEL11A = LEVEL11 + 1,
+	LEVEL12 = LEVEL11A + 1,
+	LEVEL12A = LEVEL12 + 1,
+	LEVEL13 = LEVEL12A + 1,
+	LEVEL13A = LEVEL13 + 1,
+	LEVEL14 = LEVEL13A + 1,
+	LEVEL14A = LEVEL14 + 1,
+	LEVEL15 = LEVEL14A + 1,
+	LEVEL15A = LEVEL15 + 1,
+	LEVEL16 = LEVEL15A + 1,
+	LEVEL16A = LEVEL16 + 1,
+	LEVEL17 = LEVEL16A + 1,
+	LEVEL17A = LEVEL17 + 1,
+	LEVEL18 = LEVEL17A + 1,
+	LEVEL18A = LEVEL18 + 1,
+	LEVEL19 = LEVEL18A + 1,
+	LEVEL19A = LEVEL19 + 1,
+	LEVEL20 = LEVEL19A + 1,
+	LEVEL20A = LEVEL20 + 1,
+	LEVEL21 = LEVEL20A + 1,
+	LEVEL21A = LEVEL21 + 1,
+	LEVEL22 = LEVEL21A + 1,
+	LEVEL22A = LEVEL22 + 1,
+	LEVEL23 = LEVEL22A + 1,
+	LEVEL23A = LEVEL23 + 1,
+
+	LEVEL_TEXTURE_COUNT = LEVEL23A + 1
 };
 const int screen_texture_count = (int)SCREEN_TEXTURE_ASSET_ID::LEVEL_TEXTURE_COUNT;
 
@@ -187,7 +216,8 @@ enum class TEXTURE_ASSET_ID {
 	TextboxPast = TutorialInstructionsFut + 1,
 	SphereNormal = TextboxPast + 1,
 	MovingPlatformNormal = SphereNormal + 1,
-	TEXTURE_COUNT = MovingPlatformNormal + 1
+	PauseButton = MovingPlatformNormal + 1,
+	TEXTURE_COUNT = PauseButton + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -450,4 +480,11 @@ struct Textbox
 struct Light
 {
 	vec2 Position;
+};
+
+struct PauseButton {
+	vec2 position;
+	vec3 originalColor;
+	vec3 hoverColor;
+	std::string text;
 };

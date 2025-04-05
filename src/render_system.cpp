@@ -831,9 +831,16 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 				float textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 0.20f;
 				float textYPos = buttonComponent.position.y + GRID_CELL_HEIGHT_PX * 0.27f;
 				if (buttonComponent.levelNum >= 10) {
-					textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 0.45f;
+					textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 0.4f;
 				}
-				renderText(std::to_string(buttonComponent.levelNum), textXPos, textYPos, 0.9f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+
+				if (buttonComponent.levelNum == 11) {
+					textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 0.3f;
+				}
+				if (buttonComponent.levelNum == 1) {
+					textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 0.1f;
+				}
+				renderText(std::to_string(buttonComponent.levelNum), textXPos, textYPos, 0.70f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
 			}
 		}
 	}
@@ -977,7 +984,7 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 		if (game_screen == GAME_SCREEN_ID::READABLE_DISPLAY) {
 			Textbox& textbox = registry.textboxes.components[0];
 			for (int i = 0; i < textbox.text.size(); i++) {
-				renderText(textbox.text[i], GRID_CELL_WIDTH_PX * 0.5f, GRID_CELL_HEIGHT_PX* (8.5f + 0.5 * i), 0.5f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+				renderText(textbox.text[i], GRID_CELL_WIDTH_PX * 0.5f, GRID_CELL_HEIGHT_PX* (8.5f + 0.5 * i), 0.5f, vec3((105.f / 255.f), (162.f / 255.f), (212.f / 255.f)));
 			}
 		}
 		else if (bRenderingTeamCredits)

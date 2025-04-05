@@ -54,7 +54,8 @@ class RenderSystem {
 		textures_path("text/tutorialInstructionsFut.png"),
 		textures_path("text/textboxPast.png"),
 		textures_path("player/sphereNormalMap.png"),
-		textures_path("platforms/MovingPlatformNormalMap.png")
+		textures_path("platforms/MovingPlatformNormalMap.png"),
+		textures_path("pause_button.png")
 	};
 
 	// Make sure these paths remain in sync with the associated enumerators (see TEXTURE_ASSET_ID).
@@ -79,7 +80,35 @@ class RenderSystem {
 		textures_path("Backgrounds/W8.png"),
 		textures_path("Backgrounds/W8A.png"),
 		textures_path("Backgrounds/W9.png"),
-		textures_path("Backgrounds/W9A.png")
+		textures_path("Backgrounds/W9A.png"),
+		textures_path("Backgrounds/W10.png"),
+		textures_path("Backgrounds/W10A.png"),
+		textures_path("Backgrounds/W11.png"),
+		textures_path("Backgrounds/W11A.png"),
+		textures_path("Backgrounds/W12.png"),
+		textures_path("Backgrounds/W12A.png"),
+		textures_path("Backgrounds/W13.png"),
+		textures_path("Backgrounds/W13A.png"),
+		textures_path("Backgrounds/W14.png"),
+		textures_path("Backgrounds/W14A.png"),
+		textures_path("Backgrounds/W15.png"),
+		textures_path("Backgrounds/W15A.png"),
+		textures_path("Backgrounds/W16.png"),
+		textures_path("Backgrounds/W16A.png"),
+		textures_path("Backgrounds/W17.png"),
+		textures_path("Backgrounds/W17A.png"),
+		textures_path("Backgrounds/W18.png"),
+		textures_path("Backgrounds/W18A.png"),
+		textures_path("Backgrounds/W19.png"),
+		textures_path("Backgrounds/W19A.png"),
+		textures_path("Backgrounds/W20.png"),
+		textures_path("Backgrounds/W20A.png"),
+		textures_path("Backgrounds/W21.png"),
+		textures_path("Backgrounds/W21A.png"),
+		textures_path("Backgrounds/W22.png"),
+		textures_path("Backgrounds/W22.png"),
+		textures_path("Backgrounds/W23.png"),
+		textures_path("Backgrounds/W23.png")
 	};
 
 	std::array<GLuint, effect_count> effects;
@@ -143,7 +172,7 @@ public:
 	static inline GLfloat* lights_position_data;
 
 	// setting development mode
-	const bool bDebugging = true;
+	const bool bDebugging = false;
 
 	// credits rendering
 	bool bRenderingTeamCredits = false;

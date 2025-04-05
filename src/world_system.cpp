@@ -148,6 +148,7 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	createMainMenuScreen();
 	createLevelSelectorScreen();
 	createPauseMenuScreen();
+	CreatePauseButton();
 }
 
 // Update our game world
@@ -522,6 +523,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			currMap = NextMap;
 			world_level_filename = "level" + std::to_string(currMap) + ".txt";
 			load_level(world_level_filename);
+
+			// enable level select button
+			toggleLevelSelectorButton(currMap, true);
 			
 			screen.vignetteScale = 1.0f;
 			screen.vignetteCenter = vec3(PlayerPosition.position.x + (Player_BB_HEIGHT * 0.5f), PlayerPosition.position.y + (Player_BB_HEIGHT * 0.5f) + 3.0f * WINDOW_SCALE_PX, 1.0f);
@@ -666,14 +670,14 @@ vec2 convertFromTilePos(ivec2 tilePos) {
 
 // TODO M4: to enable or disable level button. 
 //			use this when player unlocks new level.
-void toggleLevelSelectorButton(int levelNum, bool isEnabled) {
+void WorldSystem::toggleLevelSelectorButton(int levelNum, bool isEnabled) {
 	for (auto& button : registry.levelSelectButtons.entities) {
 		auto& buttonComponent = registry.levelSelectButtons.get(button);
 
 		if (buttonComponent.levelNum == levelNum) {
 			buttonComponent.isEnabled = isEnabled;
-			buttonComponent.originalColor = GREYED_OUT_COLOR;
-			buttonComponent.hoverColor = GREYED_OUT_COLOR;
+			buttonComponent.originalColor = ENABLED_COLOUR;
+			buttonComponent.hoverColor = HOVER_COLOUR;
 		}
 	}
 }
@@ -693,32 +697,43 @@ void setPlayerStartPosition(int levelNum, ivec2 position) {
 //			toggle the hardcoded "true" values
 void WorldSystem::createLevelSelectorScreen() {
 	vec2 defaultScale = vec2({ GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX });
-	float xPosColumn1 = WINDOW_WIDTH_PX / 2 - 2 * (GRID_CELL_WIDTH_PX + 10.0f);
-	float xPosColumn2 = WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX - 10.0f;
-	float xPosColumn3 = WINDOW_WIDTH_PX / 2;
-	float xPosColumn4 = WINDOW_WIDTH_PX / 2 + GRID_CELL_WIDTH_PX + 10.0f;
-	float xPosColumn5 = WINDOW_WIDTH_PX / 2 + 2 * (GRID_CELL_WIDTH_PX + 10.0f);
+	float xPosColumn1 = WINDOW_WIDTH_PX / 2 - 2.5 * (GRID_CELL_WIDTH_PX + 10.0f);
+	float xPosColumn2 = WINDOW_WIDTH_PX / 2 - 1.5 * (GRID_CELL_WIDTH_PX + 10.0f);
+	float xPosColumn3 = WINDOW_WIDTH_PX / 2 - 0.5 * (GRID_CELL_WIDTH_PX + 10.0f);
+	float xPosColumn4 = WINDOW_WIDTH_PX / 2 + 0.5 * (GRID_CELL_WIDTH_PX + 10.0f);
+	float xPosColumn5 = WINDOW_WIDTH_PX / 2 + 1.5 * (GRID_CELL_WIDTH_PX + 10.0f);
+	float xPosColumn6 = WINDOW_WIDTH_PX / 2 + 2.5 * (GRID_CELL_WIDTH_PX + 10.0f);
+
 
 	float yPosCluster1 = WINDOW_HEIGHT_PX / 2 - 1 * GRID_CELL_HEIGHT_PX - 10.0f;
-	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster1), 0, convertFromTilePos(ivec2(6, 7)), defaultScale, true);
-	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster1), 1, convertFromTilePos(ivec2(0, 7)), defaultScale, true);
-	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster1), 2, convertFromTilePos(ivec2(0, 7)), defaultScale, true);
-	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster1), 3, convertFromTilePos(ivec2(0, 3)), defaultScale, true);
-	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster1), 4, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster1), 0, convertFromTilePos(ivec2(6, 7)), defaultScale, SavedLevel >= 0);
+	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster1), 1, convertFromTilePos(ivec2(0, 7)), defaultScale, SavedLevel >= 1);
+	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster1), 2, convertFromTilePos(ivec2(0, 7)), defaultScale, SavedLevel >= 2);
+	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster1), 3, convertFromTilePos(ivec2(0, 3)), defaultScale, SavedLevel >= 3);
+	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster1), 4, convertFromTilePos(ivec2(0, 8)), defaultScale, SavedLevel >= 4);
+	CreateLevelSelectButton(vec2(xPosColumn6, yPosCluster1), 5, convertFromTilePos(ivec2(13, 8)), defaultScale, SavedLevel >= 5);
 
 	float yPosCluster2 = WINDOW_HEIGHT_PX / 2;
-	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster2), 5, convertFromTilePos(ivec2(13, 8)), defaultScale, true);
-	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster2), 6, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
-	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster2), 7, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
-	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster2), 8, convertFromTilePos(ivec2(12, 8)), defaultScale, true);
-	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster2), 9, convertFromTilePos(ivec2(0, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster2), 6, convertFromTilePos(ivec2(0, 8)), defaultScale, SavedLevel >= 6);
+	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster2), 7, convertFromTilePos(ivec2(0, 8)), defaultScale, SavedLevel >= 7);
+	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster2), 8, convertFromTilePos(ivec2(12, 8)), defaultScale, SavedLevel >= 8);
+	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster2), 9, convertFromTilePos(ivec2(0, 8)), defaultScale, SavedLevel >= 9);
+	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster2), 10, convertFromTilePos(ivec2(13, 8)), defaultScale, SavedLevel >= 10);
+	CreateLevelSelectButton(vec2(xPosColumn6, yPosCluster2), 11, convertFromTilePos(ivec2(0, 3)), defaultScale, SavedLevel >= 11);
 
 	float yPosCluster3 = WINDOW_HEIGHT_PX / 2 + 1 * GRID_CELL_HEIGHT_PX + 10.0f;
-	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster3), 10, convertFromTilePos(ivec2(13, 8)), defaultScale, true);
-	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster3), 11, convertFromTilePos(ivec2(0, 3)), defaultScale, true);
-	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster3), 12, convertFromTilePos(ivec2(1, 8)), defaultScale, true);
-	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster3), 13, convertFromTilePos(ivec2(12, 8)), defaultScale, true);
-	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster3), 14, convertFromTilePos(ivec2(12, 8)), defaultScale, true);
+	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster3), 12, convertFromTilePos(ivec2(1, 8)), defaultScale, SavedLevel >= 12);
+	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster3), 13, convertFromTilePos(ivec2(12, 8)), defaultScale, SavedLevel >= 13);
+	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster3), 14, convertFromTilePos(ivec2(12, 8)), defaultScale, SavedLevel >= 14);
+	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster3), 15, convertFromTilePos(ivec2(1, 8)), defaultScale, SavedLevel >= 15);
+	CreateLevelSelectButton(vec2(xPosColumn5, yPosCluster3), 16, convertFromTilePos(ivec2(12, 8)), defaultScale, SavedLevel >= 16);
+	CreateLevelSelectButton(vec2(xPosColumn6, yPosCluster3), 17, convertFromTilePos(ivec2(13, 8)), defaultScale, SavedLevel >= 17);
+
+	float yPosCluster4 = WINDOW_HEIGHT_PX / 2 + 2 * GRID_CELL_HEIGHT_PX + 20.0f;
+	CreateLevelSelectButton(vec2(xPosColumn1, yPosCluster4), 18, convertFromTilePos(ivec2(13, 8)), defaultScale, SavedLevel >= 18);
+	CreateLevelSelectButton(vec2(xPosColumn2, yPosCluster4), 19, convertFromTilePos(ivec2(2, 6)), defaultScale, SavedLevel >= 19);
+	CreateLevelSelectButton(vec2(xPosColumn3, yPosCluster4), 20, convertFromTilePos(ivec2(13, 3)), defaultScale, SavedLevel >= 20);
+	CreateLevelSelectButton(vec2(xPosColumn4, yPosCluster4), 21, convertFromTilePos(ivec2(2, 2)), defaultScale, SavedLevel >= 21);
 
 	// create back button
 	vec2 backButtonScale = vec2(GRID_CELL_WIDTH_PX * 3, GRID_CELL_HEIGHT_PX);
@@ -1184,8 +1199,6 @@ bool WorldSystem::load_game_info()
 		return true;
 	}
 	return false;
-
-	return false;
 }
 
 bool WorldSystem::load_level(const std::string& filename) {
@@ -1352,14 +1365,34 @@ bool WorldSystem::load_level(const std::string& filename) {
 
 		// hardcoded readable creation
 		if (filename == "level1.txt") {
-			CreateReadable(vec2((3 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX), 0);
-			CreateReadable(vec2((10 + 0.5f) * GRID_CELL_WIDTH_PX, (7 + 0.5f) * GRID_CELL_HEIGHT_PX), 1);
+			CreateReadable(vec2((10 + 0.5f) * GRID_CELL_WIDTH_PX, (7 + 0.5f) * GRID_CELL_HEIGHT_PX), 0);
 		}
 		else if (filename == "level3.txt") {
-			CreateReadable(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX), 2);
+			CreateReadable(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX), 1);
 		}
 		else if (filename == "level5.txt") {
-			CreateReadable(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX), 3);
+			CreateReadable(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX), 2);
+		}
+		else if (filename == "level9.txt") {
+			CreateReadable(vec2((11 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX), 3);
+		}
+		else if (filename == "level11.txt") {
+			CreateReadable(vec2((11 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX), 4);
+		}
+		else if (filename == "level12.txt") {
+			CreateReadable(vec2((2 + 0.5f) * GRID_CELL_WIDTH_PX, (3 + 0.5f) * GRID_CELL_HEIGHT_PX), 5);
+		}
+		else if (filename == "level15.txt") {
+			CreateReadable(vec2((6 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX), 6);
+		}
+		else if (filename == "level16.txt") {
+			CreateReadable(vec2((6 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX), 7);
+		}
+		else if (filename == "level20.txt") {
+			CreateReadable(vec2((10 + 0.5f) * GRID_CELL_WIDTH_PX, (6 + 0.5f) * GRID_CELL_HEIGHT_PX), 8);
+		}
+		else if (filename == "level21.txt") {
+			CreateReadable(vec2((10 + 0.5f) * GRID_CELL_WIDTH_PX, (8 + 0.5f) * GRID_CELL_HEIGHT_PX), 9);
 		}
 
 		if (currMap == 22)
@@ -1388,6 +1421,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	// exit game w/ ESC
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
 		if (game_screen == GAME_SCREEN_ID::MAIN_MENU) {
+			save_game_info();
 			close_window();
 		}
 		else if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
@@ -1417,6 +1451,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			game_screen = GAME_SCREEN_ID::MAIN_MENU;
 		}
 		else if (currMap < 22 && !bEndingAnimation) {
+			save_game_info();
 			game_screen = GAME_SCREEN_ID::PAUSE_MENU;
 		}
 	}
@@ -1719,6 +1754,17 @@ void WorldSystem::handleLevelButtons(int action) {
 	}
 
 	if (game_screen == GAME_SCREEN_ID::LEVEL_SELECTOR) {
+		//// enable levels based on savefile
+		//for (auto& button : registry.levelSelectButtons.entities) {
+		//	auto& buttonComponent = registry.levelSelectButtons.get(button);
+		//	auto& color = registry.colors.get(button);
+		//	if (buttonComponent.levelNum <= SavedLevel) {
+		//		buttonComponent.isEnabled = true;
+		//		buttonComponent.originalColor = ENABLED_COLOUR;
+		//		buttonComponent.hoverColor = HOVER_COLOUR;
+		//	}
+		//}
+
 		for (auto& button : registry.levelSelectButtons.entities) {
 			auto& buttonComponent = registry.levelSelectButtons.get(button);
 			auto& transform = registry.positions.get(button);
@@ -1954,6 +2000,7 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 	handleMainMenuButtons(0);
 	handleLevelButtons(0);
 	handlePauseButtons(0);
+	handlePauseButton(0);
 }
 
 void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
@@ -1975,6 +2022,7 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 			handleMainMenuButtons(action);
 			handleLevelButtons(action);
 			handlePauseButtons(action);
+			handlePauseButton(action);
 
 			if (!renderer->bDebugging && false)
 				return;
