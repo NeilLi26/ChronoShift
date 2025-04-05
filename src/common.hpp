@@ -94,6 +94,9 @@ const float PLATFORM_CYCLE_TIME_SECONDS = 2.5f;
 
 const vec3 GREYED_OUT_COLOR = vec3((100.f / 255.f), (100.f / 255.f), (122.f / 255.f));
 
+const vec3 ENABLED_COLOUR = vec3((16.f / 255.f), (62.f / 255.f), (122.f / 255.f));
+const vec3 HOVER_COLOUR = vec3((31.f / 255.f), (90.f / 255.f), (139.f / 255.f));
+
 
 // sound volume
 const int MAX_VOLUME = 128;

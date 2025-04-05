@@ -831,9 +831,16 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 				float textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 0.20f;
 				float textYPos = buttonComponent.position.y + GRID_CELL_HEIGHT_PX * 0.27f;
 				if (buttonComponent.levelNum >= 10) {
-					textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 0.45f;
+					textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 0.4f;
 				}
-				renderText(std::to_string(buttonComponent.levelNum), textXPos, textYPos, 0.9f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+
+				if (buttonComponent.levelNum == 11) {
+					textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 0.3f;
+				}
+				if (buttonComponent.levelNum == 1) {
+					textXPos = buttonComponent.position.x - GRID_CELL_WIDTH_PX * 0.1f;
+				}
+				renderText(std::to_string(buttonComponent.levelNum), textXPos, textYPos, 0.70f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
 			}
 		}
 	}
