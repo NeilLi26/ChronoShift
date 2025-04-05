@@ -164,8 +164,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	if (!SelectingNextWorld)
 	{
-		title_ss << "Level: " << currMap << " Collision State: " << state.top << ", " << state.bot << ", " << state.left << ", " << state.right
-			<< "   In Future World: " << registry.GlobalWorldCheck.components[0].InFuture << "   FPS: " << (int)(1000.0f / elapsed_ms_since_last_update);
+		/*title_ss << "Level: " << currMap << " Collision State: " << state.top << ", " << state.bot << ", " << state.left << ", " << state.right
+			<< "   In Future World: " << registry.GlobalWorldCheck.components[0].InFuture << "   FPS: " << (int)(1000.0f / elapsed_ms_since_last_update);*/
+		title_ss << "Chronoshift|FPS: " << (int)(1000.0f / elapsed_ms_since_last_update);
 	}
 	else
 	{
@@ -519,7 +520,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			SoundSystem::getInstance().stopSoundEffect("level_transition");
 
 			PlayerPosition.position = NextLocation - vec2(0, Player_BB_HEIGHT * 0.5f) + vec2(0.0f, 3.0f);
-			std::cout << "entering new world at speed: " << PlayerMovement.velocity.y << std::endl;
+			//std::cout << "entering new world at speed: " << PlayerMovement.velocity.y << std::endl;
 			currMap = NextMap;
 			world_level_filename = "level" + std::to_string(currMap) + ".txt";
 			load_level(world_level_filename);
@@ -561,7 +562,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 // Reset the world state to its initial state
 void WorldSystem::restart_game() {
 
-	std::cout << "Restarting..." << std::endl;
+	//std::cout << "Restarting..." << std::endl;
 
 	if (!start_and_load_sounds()) {
 		std::cerr << "ERROR: Failed to start or load sounds." << std::endl;
@@ -640,7 +641,7 @@ void WorldSystem::restart_game() {
 		CreateTextbox();
 	}
 	
-	if (renderer->bDebugging || true && registry.selectables.size() == 0) {
+	if (renderer->bDebugging && registry.selectables.size() == 0) {
 		// TODO A2: create the selectable tiles for the tile-selector screen
 		CreateSelectableTile(vec2(0.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(1.0f, 0.2f, 0.2f), SELECT_TILE_ID::BASE_TILE);
 		CreateSelectableTile(vec2(1.5f * GRID_CELL_WIDTH_PX, 0.5f * GRID_CELL_HEIGHT_PX), vec3(0.0f, 0.2f, 1.0f), SELECT_TILE_ID::MOVING_TILE);
@@ -861,7 +862,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 			// falling
 			if (movement.velocity.y > GRAVITY * 0.1f)
 			{
-				std::cout << "fallen" << std::endl;
+				//std::cout << "fallen" << std::endl;
 				if (registry.players.has(other) && bPreviouslyOnGround == false)
 				{
 					registry.players.components[0].prevFallingVelocity = movement.velocity.y;
@@ -1018,7 +1019,7 @@ bool WorldSystem::is_over() const {
 }
 
 bool WorldSystem::read_next_readable_line(const std::string& filename) {
-	std::cout << "Reading from readable file: " << filename << std::endl;
+	//std::cout << "Reading from readable file: " << filename << std::endl;
 
 	Textbox& textbox = registry.textboxes.components[0];
 
@@ -1062,7 +1063,7 @@ bool WorldSystem::read_next_readable_line(const std::string& filename) {
 
 bool WorldSystem::save_level(const std::string& filename) {
 
-	std::cout << "Saving level file: " << filename << std::endl;
+	//std::cout << "Saving level file: " << filename << std::endl;
 
 	// TODO: save the non-selectable tiles using the correct format for loading
 	std::string fullFile = LevelFullPath + filename;
@@ -1274,7 +1275,7 @@ bool WorldSystem::load_level(const std::string& filename) {
 	}
 	registry.screenStates.components[0].screenTexture = (SCREEN_TEXTURE_ASSET_ID) std::min(currMap * 2 + 1, screen_texture_count);
 
-	std::cout << "Loading level file: " << filename << std::endl;
+	//std::cout << "Loading level file: " << filename << std::endl;
 	// TODO: clear the current (non-selectable) tile Entities
 	// TODO: open the file, read each line, and create a level tile
 	// FORMAT: tile <tile-x> <tile-y> <TEXTURE_ASSET_ID>
@@ -1628,7 +1629,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	// debugging actions
-	if (renderer->bDebugging || true)
+	if (renderer->bDebugging)
 	{
 		// A2: P - switch to playing mode
 		if (key == GLFW_KEY_P) {
@@ -1984,7 +1985,7 @@ void WorldSystem::handlePauseButtons(int action) {
 
 void WorldSystem::handlePauseButton(int action) {
 
-	if (game_screen == GAME_SCREEN_ID::PLAYING) {
+	if (game_screen == GAME_SCREEN_ID::PLAYING && !bEndingAnimation && currMap < 22) {
 		for (auto& button : registry.pauseButtons.entities) {
 			PauseButton& buttonComponent = registry.pauseButtons.get(button);
 			auto& transform = registry.positions.get(button);
@@ -2057,8 +2058,8 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 		int tile_x = (int)(mouse_pos_x / GRID_CELL_WIDTH_PX);
 		int tile_y = (int)(mouse_pos_y / GRID_CELL_HEIGHT_PX);
 
-		std::cout << "mouse position: " << mouse_pos_x << ", " << mouse_pos_y << std::endl;
-		std::cout << "mouse tile position: " << tile_x << ", " << tile_y << std::endl;
+		//std::cout << "mouse position: " << mouse_pos_x << ", " << mouse_pos_y << std::endl;
+		//std::cout << "mouse tile position: " << tile_x << ", " << tile_y << std::endl;
 
 		bool CurrentlyInFuture = registry.GlobalWorldCheck.components[0].InFuture;
 		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -2071,7 +2072,7 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods) {
 			handlePauseButtons(action);
 			handlePauseButton(action);
 
-			if (!renderer->bDebugging && false)
+			if (!renderer->bDebugging)
 				return;
 
 			if (game_screen == GAME_SCREEN_ID::PLAYING && SelectedTile != (SELECT_TILE_ID)select_count)

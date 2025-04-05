@@ -69,7 +69,7 @@ vec3 CalculateNormalIntensity()
 		sum += diffuse * atten;
 	}
 
-	return ambientLightingPast + sum;
+	return min(ambientLightingPast + sum, 2.0f);
 }
 	
 
