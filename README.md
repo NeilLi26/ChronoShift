@@ -7,15 +7,20 @@
 - Goal of game is to go through the different maps and make it to the end of the levels
 - Other:
   - R - Restart level
-  - ESC - If you're in game, then it will go to Pause Menu. If you're on the Main Menu, then it will exit the game.
+  - T - see tutorial again
+  - ESC - If you're in game, then it will go to Pause Menu. If you're on the Main Menu, then it will exit the game. If you are reading a readable, it will let you stop reading.
 # Milestone 4:
 ## Playability:
 
 ## Stability:
-
+- All bugs of p3 or greater have been resolved
 ## User Experience:
 
 ## Robustness:
+- Memory tests were taken with the local visual studio diagnostic tool, with marginal to little variance in allocation across long runtimes, and many calls to restart the program.
+- Tabbing out, minimizing the window, and such do not cause issues as the gap between two frames has been limited
+- No performance bottlenecks at the moment, even when testing on battery saver mode on laptop(no gpu) and on super demanding level (up to 3000 vent particles being spawned)
+- Removed all in frame print statements for optimization
 
 **Test plan - a list of player or game actions and their excepted outcomes.**
 - found in: team-02/docs/test-plan.docx
