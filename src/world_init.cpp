@@ -256,7 +256,7 @@ VentParticle& createVentParticle(vec2 position, vec3 inColor, float startScale, 
 	p.r = inColor.r;
 	p.g = inColor.g;
 	p.b = inColor.b * 1.2f;
-	p.a = 0.7f;
+	p.a = 0.4f;
 	registry.PastWorldElements.emplace(entity);
 
 	return p;

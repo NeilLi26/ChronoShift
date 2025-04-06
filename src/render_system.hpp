@@ -178,6 +178,7 @@ public:
 	bool bRenderingTeamCredits = false;
 	bool bRenderingExternalCredits = false;
 	bool bCrackedGlass = false;
+	bool bShouldRenderRemind = false;
 
 private:
 	// Internal drawing functions for each entity type
