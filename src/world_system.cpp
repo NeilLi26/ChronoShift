@@ -582,7 +582,8 @@ void WorldSystem::restart_game() {
 	for (int i = (int)registry.positions.components.size() - 1; i >= 0; --i) {
 		if (!registry.levelSelectButtons.has(registry.positions.entities[i]) 
 			&& !registry.mainMenuButtons.has(registry.positions.entities[i])
-			&& !registry.pauseMenuButtons.has(registry.positions.entities[i])) {
+			&& !registry.pauseMenuButtons.has(registry.positions.entities[i])
+			&& !registry.pauseButtons.has(registry.positions.entities[i])) {
 				registry.remove_all_components_of(registry.positions.entities[i]);
 		}
 	}
