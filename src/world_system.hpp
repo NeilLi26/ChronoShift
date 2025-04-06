@@ -192,7 +192,7 @@ private:
 	bool bPlayerMadeSignificantMovement = false;
 	bool bPlayerShiftedWorld = false;
 	bool bPlayerJumped = false;
-	bool bRestarted = false;
+	bool bPaused = false;
 
 	bool bPreviouslyOnGround = false;
 

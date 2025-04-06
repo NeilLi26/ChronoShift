@@ -474,13 +474,13 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			}
 		}
 	}
-	if (currMap == 2 && bRestarted)
+	if (currMap == 2 && bPaused)
 	{
 		bShouldLoadLevel2Tutorial = false;
 		for (int i = 0; i < registry.textImages.size(); i++)
 		{
 			TEXTURE_ASSET_ID CurrTexture = registry.textImages.components[i].TextImage;
-			if (CurrTexture == TEXTURE_ASSET_ID::RestartIntructionsFut || CurrTexture == TEXTURE_ASSET_ID::RestartIntructionsPast
+			if (CurrTexture == TEXTURE_ASSET_ID::PauseIntructionsFut || CurrTexture == TEXTURE_ASSET_ID::PauseIntructionsPast
 				|| CurrTexture == TEXTURE_ASSET_ID::TutorialInstructionsFut || CurrTexture == TEXTURE_ASSET_ID::TutorialInstructionsPast)
 			{
 				EntitiesToRemove.push_back(registry.textImages.entities[i]);
@@ -1394,10 +1394,10 @@ bool WorldSystem::load_level(const std::string& filename) {
 
 			CreateTextImage(vec2((3 + 0.5) * GRID_CELL_WIDTH_PX, (2 + 0.5f) * GRID_CELL_HEIGHT_PX),
 				vec2((5.5) * GRID_CELL_WIDTH_PX, (0.75) * GRID_CELL_HEIGHT_PX),
-				TEXTURE_ASSET_ID::RestartIntructionsPast, false);
+				TEXTURE_ASSET_ID::PauseIntructionsPast, false);
 			CreateTextImage(vec2((3 + 0.5) * GRID_CELL_WIDTH_PX, (2 + 0.5f) * GRID_CELL_HEIGHT_PX),
 				vec2((5.5) * GRID_CELL_WIDTH_PX, (0.75) * GRID_CELL_HEIGHT_PX),
-				TEXTURE_ASSET_ID::RestartIntructionsFut, true);
+				TEXTURE_ASSET_ID::PauseIntructionsFut, true);
 
 			CreateTextImage(vec2((11)* GRID_CELL_WIDTH_PX, (2 + 0.5f)* GRID_CELL_HEIGHT_PX),
 				vec2((5.5)* GRID_CELL_WIDTH_PX, (0.75)* GRID_CELL_HEIGHT_PX),
@@ -1498,6 +1498,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		else if (currMap < 22 && !bEndingAnimation) {
 			save_game_info();
 			game_screen = GAME_SCREEN_ID::PAUSE_MENU;
+			bPaused = true;
 		}
 	}
 
@@ -1509,7 +1510,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			glfwGetWindowSize(window, &w, &h);
 			LevelComplete = true;
 			NextMap = currMap;
-			bRestarted = true;
 			//restart_game();
 		}
 	}
@@ -1522,7 +1522,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		bPlayerMadeSignificantMovement = false;
 		bPlayerShiftedWorld = false;
 		bPlayerJumped = false;
-		bRestarted = false;
+		bPaused = false;
 
 		LevelComplete = true;
 		NextMap = currMap;
@@ -2004,6 +2004,7 @@ void WorldSystem::handlePauseButton(int action) {
 				if (action == GLFW_PRESS) {
 					SoundSystem::getInstance().playSoundEffect("mouse_click_2", 0);
 					game_screen = GAME_SCREEN_ID::PAUSE_MENU;
+					bPaused = true;
 				}
 			}
 			else {
