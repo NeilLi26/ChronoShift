@@ -963,7 +963,7 @@ void WorldSystem::handle_collisions(float elapsed_ms) {
 			collisionState.right = true;
 		}
 	}
-	else {
+	else if (registry.players.has(other)) {
 		// can only apply to player
 		Position& playerPosition = registry.positions.get(other);
 		AABBCollider& tilePosition = registry.aabbColliders.get(e);
