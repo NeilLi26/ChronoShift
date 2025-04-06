@@ -5,6 +5,10 @@
 #include <string>
 #include <tuple>
 #include <vector>
+#include <windows.h>
+#include <string>
+#include <iostream>
+#include <filesystem>
 
 // glfw (OpenGL)
 #define NOMINMAX
@@ -24,6 +28,7 @@ using namespace glm;
 // audio_path("audio.ogg") -> data/audio/audio.ogg
 // Get defintion of PROJECT_SOURCE_DIR from:
 //#include "../ext/project_path.hpp"
+
 
 const std::string PROJECT_SOURCE_DIR = []() -> std::string {
 	char buffer[MAX_PATH];

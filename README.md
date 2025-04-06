@@ -4,16 +4,37 @@
 - Use WASD, or arrow keys to move
 - W, Up arrow key, or SPACE to jump
 - Left-Shift to switch worlds
-- Goal of game is to go through the different maps and make it to the end of the level
-- 
+- Goal of game is to go through the different maps and make it to the end of the levels
+- Other:
+  - R - Restart level
+  - ESC - If you're in game, then it will go to Pause Menu. If you're on the Main Menu, then it will exit the game.
 # Milestone 4:
+## Playability:
+
+## Stability:
+
+## User Experience:
+
+## Robustness:
+
+**Test plan - a list of player or game actions and their excepted outcomes.**
+- found in: team-02/docs/test-plan.docx
+
+**Bug list (preliminary) - Google Sheets or Microsoft Excel spreadsheet.**
+- found in: team-02/docs/bug-report.xlsx
+
+**Demo Video**
+
 ## Creative Elements:
 **[1] Game Balance**
-- Based on us reviewing player gameplay and realising that there are many instances where players wanted to jump but were already falling off of a ledge, we decided to implement a coyote time mechanic where players will not be falling and can still jump within the first 0.08 seconds after they get off a ledge. This value was chosen after lots of player feedback and seeing what value was both high enough that it made the player’s noticeably less likely to press jump after they have started falling, but not so much that the player realised that this mechanic was in place.
+- Based on us reviewing player gameplay and realising that there are many instances where players wanted to jump but were already falling off of a ledge, we decided to implement a coyote time mechanic where players will not be falling and can still jump within the first 0.11 seconds after they get off a ledge. This value was chosen after lots of player feedback and seeing what value was both high enough that it made the player’s noticeably less likely to press jump after they have started falling, but not so much that the player realised that this mechanic was in place.
 - To guide players through our levels, readable terminals were placed, with lights centered at their positions, so that players could deduce the expected path for them through these challenging levels.
 - Since we are introducing some branching paths where the harder branch is used as a bonus level for more lore content, we decided to add lights in the intended areas to guide players towards the mainline progression of the game.
 - The moving platforms were a major source of diffuculty for players, and since we wanted to keep the difficulty of timing in the game, we decided to add rail background arts for the platforms so that player can know the extent of the platforms' movement in both worlds.
 - Additionally, according to player feedback, we adjusted the difficulty of some levels that were seen as too challenging, such as Level 19.
+  - We have worked through many iterations of this level, from adjusting light positions, to adjusting the number of vents, and adding more moving platforms near the end of the level.
+  - We saw players struggle with the mechanic of jumping and then shifting, due to how quickly they have to react. Now, we have made it so that coyote time applies to the vents as well, where the vents blowing down wont affect the player’s vertical velocity during coyote time. We still want to preserve the difficulty and core mechanic of the level since we believe it to be one of our most interesting levels, but at the same time make it simpler for players.
+- To make playtesting easier, we made changes to the existing codebase that allows us to export the build to playtesters by having the root directory be queried on initialization. This allows us to playtest with a lot more people, however this does still require playtesters install visual studio, and the game development in c++ devkit.
 
 **[2] 2.5D Graphics**
 - Lights are added to the scenes as either stationary lights, or on emmisives such as the moving carts.
@@ -37,6 +58,11 @@
     - [Pause Menu Button Handling](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/8827aadcdd8a54af37551be40924c59da99708ce/src/world_system.cpp#L1638-L1680)
 
 ![image](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/2296e8698e2c4dc2ad4691746e4fab9336175e81/docs/pause_menu.png)
+
+**[2] UI - Pause Button**
+- Added pause button to the top left of the screen
+
+![pauseButton](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/5605951c764d1e4d7c2eda6d4bbf50eacb457c03/docs/pause_button.png)
 
 # Milestone 3:
 ## Playability:
