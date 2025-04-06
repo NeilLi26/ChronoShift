@@ -127,6 +127,7 @@ private:
 	vec2 FirstTilePos = vec2();
 	vec2 SecondTilePos = vec2();
 	int NextTileWorld = -1;
+	GAME_SCREEN_ID prev_ui_screen = GAME_SCREEN_ID::MAIN_MENU;
 
 	// readables
 	int currentReadableFile = -1;
