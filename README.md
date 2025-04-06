@@ -75,6 +75,9 @@
 **[3] Ending - in Engine Animation**
 - Added a final animation and credits at the end of the game
 
+**[4] Remaining Background Assets**
+- All levels now have their respective background asset incorporated into the game
+
 # Milestone 3:
 ## Playability:
 - From past experiences during cross play sessions, the average player takes over 10 minutes to complete the entire game, and we have only added levels since then.
