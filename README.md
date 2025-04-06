@@ -11,6 +11,8 @@
   - ESC - If you're in game, then it will go to Pause Menu. If you're on the Main Menu, then it will exit the game. If you are reading a readable, it will let you stop reading.
 # Milestone 4:
 ## Playability:
+- With collected playtesting data, it seems that in general people take well over 45 minutes to complete the entire game
+- All levels are handcrafted with different puzzles for each, and every one of them that builds on previously shown mechanics
 
 ## Stability:
 - All bugs of p3 or greater have been resolved
