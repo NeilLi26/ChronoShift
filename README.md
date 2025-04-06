@@ -41,6 +41,7 @@
 - Additionally, according to player feedback, we adjusted the difficulty of some levels that were seen as too challenging, such as Level 19.
   - We have worked through many iterations of this level, from adjusting light positions, to adjusting the number of vents, and adding more moving platforms near the end of the level.
   - We saw players struggle with the mechanic of jumping and then shifting, due to how quickly they have to react. Now, we have made it so that coyote time applies to the vents as well, where the vents blowing down wont affect the player’s vertical velocity during coyote time. We still want to preserve the difficulty and core mechanic of the level since we believe it to be one of our most interesting levels, but at the same time make it simpler for players.
+- Template of playtesting report can be found in team-02/docs/playtest.docx.
 - To make playtesting easier, we made changes to the existing codebase that allows us to export the build to playtesters by having the root directory be queried on initialization. This allows us to playtest with a lot more people, however this does still require playtesters install visual studio, and the game development in c++ devkit.
 
 **[2] 2.5D Graphics**
@@ -70,6 +71,9 @@
 - Added pause button to the top left of the screen
 
 ![pauseButton](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/5605951c764d1e4d7c2eda6d4bbf50eacb457c03/docs/pause_button.png)
+
+**[3] Ending - in Engine Animation**
+- Added a final animation and credits at the end of the game
 
 # Milestone 3:
 ## Playability:
