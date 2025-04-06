@@ -204,4 +204,5 @@ private:
 
 	// reminder logic
 	float TimeSinceLastMajorMovement = 0.0f;
+	vec2 lastPosition = vec2();
 };

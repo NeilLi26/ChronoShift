@@ -220,8 +220,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		Player.isOnGround = false;
 	}
 
-	if (game_screen == GAME_SCREEN_ID::PLAYING && std::abs(PlayerMovement.velocity.x)* std::abs(PlayerMovement.velocity.x) + std::abs(PlayerMovement.velocity.y) * std::abs(PlayerMovement.velocity.y)
-		< PLAYER_MAX_SPEED * PLAYER_MAX_SPEED)
+	vec2 DistTraveled = PlayerPosition.position - lastPosition;
+	float maxDistance = PLAYER_MAX_SPEED * 0.5f * elapsed_ms_since_last_update * 0.001;
+
+	if (game_screen == GAME_SCREEN_ID::PLAYING && DistTraveled.x * DistTraveled.x + DistTraveled.y * DistTraveled.y	< maxDistance * maxDistance)
 	{
 		TimeSinceLastMajorMovement += elapsed_ms_since_last_update;
 	}
@@ -229,6 +231,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	{
 		TimeSinceLastMajorMovement = 0.0f;
 	}
+	lastPosition = PlayerPosition.position;
 
 	// checkign if reminder needs to be set
 	if (TimeSinceLastMajorMovement >= Time_To_Remind && currMap < 22 && !bEndingAnimation)
