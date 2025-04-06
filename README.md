@@ -56,6 +56,11 @@
 
 ![image](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/2296e8698e2c4dc2ad4691746e4fab9336175e81/docs/pause_menu.png)
 
+**[2] UI - Pause Button**
+- Added pause button to the top left of the screen
+
+![pauseButton](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/5605951c764d1e4d7c2eda6d4bbf50eacb457c03/docs/pause_button.png)
+
 # Milestone 3:
 ## Playability:
 - From past experiences during cross play sessions, the average player takes over 10 minutes to complete the entire game, and we have only added levels since then.
