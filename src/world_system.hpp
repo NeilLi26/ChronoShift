@@ -201,4 +201,7 @@ private:
 
 	// animation logic
 	bool bShouldJump = false;
+
+	// reminder logic
+	float TimeSinceLastMajorMovement = 0.0f;
 };

@@ -103,6 +103,9 @@ constexpr float VentSpawnTime = 25.0f;
 // lights
 constexpr int MaxLights = 10;
 
+// reminder
+constexpr float Time_To_Remind = 10000.0f;
+
 // platform
 const float PLATFORM_CYCLE_TIME_SECONDS = 2.5f;
 

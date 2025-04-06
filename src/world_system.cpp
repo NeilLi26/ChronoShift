@@ -172,7 +172,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	{
 		title_ss << "Current World: " << currMap << "    Tile Exit Level: " << NextTileWorld;
 	}
-	
+
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	// Remove debug info from the last step
@@ -218,6 +218,26 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	{
 		coyoteTime += elapsed_ms_since_last_update;
 		Player.isOnGround = false;
+	}
+
+	if (game_screen == GAME_SCREEN_ID::PLAYING && std::abs(PlayerMovement.velocity.x)* std::abs(PlayerMovement.velocity.x) + std::abs(PlayerMovement.velocity.y) * std::abs(PlayerMovement.velocity.y)
+		< PLAYER_MAX_SPEED * PLAYER_MAX_SPEED)
+	{
+		TimeSinceLastMajorMovement += elapsed_ms_since_last_update;
+	}
+	else
+	{
+		TimeSinceLastMajorMovement = 0.0f;
+	}
+
+	// checkign if reminder needs to be set
+	if (TimeSinceLastMajorMovement >= Time_To_Remind && currMap < 22 && !bEndingAnimation)
+	{
+		renderer->bShouldRenderRemind = true;
+	}
+	else
+	{
+		renderer->bShouldRenderRemind = false;
 	}
 
 	// states for animations
@@ -516,6 +536,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		{
 			LevelComplete = false; // reverse the effect
 			//load_map(NextMap, NextLocation);
+			TimeSinceLastMajorMovement = 0.0f;
 
 			SoundSystem::getInstance().stopSoundEffect("level_transition");
 
@@ -635,6 +656,8 @@ void WorldSystem::restart_game() {
 	}
 	
 	LevelComplete = false;
+	TimeSinceLastMajorMovement = 0.0f;
+
 	createPlayer(renderer, { WINDOW_WIDTH_PX / 2, (WINDOW_HEIGHT_PX - (2.2 * Player_BB_HEIGHT)) / 2});
 	// createPlayer(renderer, { WINDOW_WIDTH_PX / 2 - GRID_CELL_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2 - GRID_CELL_HEIGHT_PX / 2 });
 	if (registry.textboxes.size() == 0)
@@ -791,7 +814,7 @@ void WorldSystem::createPauseMenuScreen() {
 	vec2 button_scale = vec2({ button_width, button_height });
 
 	CreatePauseMenuButton(vec2(x_pos, resume_y_pos), button_scale, "Resume");
-	CreatePauseMenuButton(vec2(x_pos, restart_y_pos), button_scale, "Restart");
+	CreatePauseMenuButton(vec2(x_pos, restart_y_pos), button_scale, "Reset Level");
 	CreatePauseMenuButton(vec2(x_pos, main_menu_y_pos), button_scale, "Main Menu");
 	CreatePauseMenuButton(vec2(x_pos, level_select_y_pos), button_scale, "Level Select");
 }
@@ -1510,6 +1533,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			LevelComplete = true;
 			NextMap = currMap;
 			bRestarted = true;
+			TimeSinceLastMajorMovement = 0.0f;
 			//restart_game();
 		}
 	}
@@ -1526,6 +1550,8 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 		LevelComplete = true;
 		NextMap = currMap;
+
+		TimeSinceLastMajorMovement = 0.0f;
 	}
 
 	if (key == GLFW_KEY_ENTER && action == GLFW_RELEASE && (renderer->bRenderingExternalCredits || renderer->bRenderingTeamCredits))
@@ -1958,6 +1984,7 @@ void WorldSystem::handlePauseButtons(int action) {
 					if (buttonComponent.text == "Resume") {
 						game_screen = GAME_SCREEN_ID::PLAYING;
 					} else if (buttonComponent.text == "Restart") {
+						TimeSinceLastMajorMovement = 0.0f;
 						LevelComplete = true;
 						NextMap = currMap;
 						game_screen = GAME_SCREEN_ID::PLAYING;
