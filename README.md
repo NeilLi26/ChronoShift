@@ -43,6 +43,9 @@
 
 ## Creative Elements:
 **[1] Game Balance**
+- Template of playtesting report can be found in team-02/docs/playtest.docx.
+- To allow for us to share our game exe with other remotely, we changed our code to not use a [static Project Path](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/02f7c2cb357d67dae96485bcac8472bf9ef567af/src/common.hpp#L33-L39) so that the game can be shared with anyone so long as they have visual studio installed.
+- We have also created a bat file in team-02/chronoshift.bat that makes it easy for players to run our games.
 - Based on us reviewing player gameplay and realising that there are many instances where players wanted to jump but were already falling off of a ledge, we decided to implement a coyote time mechanic where players will not be falling and can still jump within the first 0.11 seconds after they get off a ledge. This value was chosen after lots of player feedback and seeing what value was both high enough that it made the player’s noticeably less likely to press jump after they have started falling, but not so much that the player realised that this mechanic was in place.
 - To guide players through our levels, readable terminals were placed, with lights centered at their positions, so that players could deduce the expected path for them through these challenging levels.
 - Since we are introducing some branching paths where the harder branch is used as a bonus level for more lore content, we decided to add lights in the intended areas to guide players towards the mainline progression of the game.
@@ -50,13 +53,14 @@
 - Additionally, according to player feedback, we adjusted the difficulty of some levels that were seen as too challenging, such as Level 19.
   - We have worked through many iterations of this level, from adjusting light positions, to adjusting the number of vents, and adding more moving platforms near the end of the level.
   - We saw players struggle with the mechanic of jumping and then shifting, due to how quickly they have to react. Now, we have made it so that coyote time applies to the vents as well, where the vents blowing down wont affect the player’s vertical velocity during coyote time. We still want to preserve the difficulty and core mechanic of the level since we believe it to be one of our most interesting levels, but at the same time make it simpler for players.
-- Template of playtesting report can be found in team-02/docs/playtest.docx.
 - To make playtesting easier, we made changes to the existing codebase that allows us to export the build to playtesters by having the root directory be queried on initialization. This allows us to playtest with a lot more people, however this does still require playtesters install visual studio, and the game development in c++ devkit.
+- It will now display text telling the player that they can press R to restart their current level if they are stuck if it was detected that the player had not moved for more than 10 seconds. This was done because while we included the command to restart early on in a tutorial, the player would never have to use the restart command that early on as they could not soft lock themselves until much later. As such, this way it dynamically allows the message to show up when the player actually needs it. The 10 second time is also long enough so that it wouldn't trigger during normal playing.
+  - That section is now replaced with a tutorial telling the player they could press Escape to pause, as this is an important feature, and the ability to restart the level is in the pause menu.
 
 **[2] 2.5D Graphics**
 - Lights are added to the scenes as either stationary lights, or on emmisives such as the moving carts.
-  - light positions are provided to a new shader that calculates both the attenuation and normal map lightings based on light positions.
-  - Light positions are fed to these shaders through a new buffer, and these positions are updated in the new lights system.
+  - light positions are provided to a [new shader](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/02f7c2cb357d67dae96485bcac8472bf9ef567af/shaders/lightAffected.fs.glsl) that calculates both the attenuation and normal map lightings based on light positions.
+  - Light positions are fed to these shaders through a [new buffer](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/02f7c2cb357d67dae96485bcac8472bf9ef567af/src/render_system.hpp#L172C1-L173C1), and these positions are updated in the new [lights system](https://github.students.cs.ubc.ca/CPSC427-2024W-T2/team-02/blob/02f7c2cb357d67dae96485bcac8472bf9ef567af/src/light_system.cpp).
     - The positions of the lights on moving carts are also updated at the start of this sytsem.
 - Attenuation is applied to certain elements in the scene so that there is a falloff effect to the lights being placed in the scene.
   - The idea of using a smooth step function to more smoothly blend the attenuation dropoff while maintaining a bright center first came through this paper: Hopkins, M. A., Wiedebach, G., Cesare, K., Bishop, J., Knoop, E., & Bächer, M. (2024). Interactive design of stylized walking gaits for robotic characters. ACM Transactions on Graphics, 43(4), 1–16. doi:10.1145/3658227 
