@@ -17,6 +17,11 @@
 ## Stability:
 - All bugs of p3 or greater have been resolved
 ## User Experience:
+- Playtesting was done on players with no prior knowledge of the game. The game was changed based on player feedback regarding if they felt too confused
+- Added Pause Menu/Pause button
+- Added new tutorial text that informs player of the R to restart feature. Tutorial text also disappears once the player has pressed the corresponding keys.
+- Player's level progression is also saved. On the level select screen, greyed out buttons show levels that haven't been unlocked yet. Once the player unlocks the level, the button will be selectable.
+
 
 ## Robustness:
 - Memory tests were taken with the local visual studio diagnostic tool, with marginal to little variance in allocation across long runtimes, and many calls to restart the program.
