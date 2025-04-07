@@ -57,7 +57,7 @@ int findFirstSolidTile(vec2 aiPosition, Entity& currAiEntity) {
 								|| (currBlockLeft <= aiRightSide && aiRightSide <= currBlockRight));
 		int currTileY = (int)(currPosition.y / GRID_CELL_HEIGHT_PX);
 		// search all tiles in the same column that are not the current ai or the player
-		if (registry.FutureWorldElements.has(entity) && entity != currAiEntity && entity != registry.players.entities[0] && withinTileXRange) {
+		if (registry.FutureWorldElements.has(entity) && entity != currAiEntity && entity != registry.players.entities[0] && !registry.movingPlatforms.has(entity) && withinTileXRange) {
 			if (currTileY > aiTileY && currTileY < tileNum) {
 				tileNum = currTileY;
 			}
@@ -147,9 +147,7 @@ void AISystem::step(float elapsed_ms)
 				aiComponent.lastDetectedPos.x = playerPosition.x;
 				currState = AI_STATE_ID::MOVING_OUT_OF_RANGE;
 			}
-			// keep track of past position and velocity
-			aiComponent.pastPosition = aiEntityPosition.position;
-			aiComponent.pastVelocity = aiEntityMovement.velocity;
+			
 		} else if (currState == AI_STATE_ID::MOVING_OUT_OF_RANGE) {
 			aiEntityMovement.velocity.x = normalize(vec2(aiComponent.lastDetectedPos.x - aiEntityPosition.position.x, 0)).x * AI_ENTITY_SPEED;
 			
@@ -161,10 +159,11 @@ void AISystem::step(float elapsed_ms)
 				aiEntityMovement.velocity.x = 0;
 				currState = AI_STATE_ID::IDLE;
 			}
-			// keep track of past position and velocity
-			aiComponent.pastPosition = aiEntityPosition.position;
-			aiComponent.pastVelocity = aiEntityMovement.velocity;
+
 		}
+		// keep track of past position and velocity
+		aiComponent.pastPosition = aiEntityPosition.position;
+		aiComponent.pastVelocity = aiEntityMovement.velocity;
 	}
 }
 
