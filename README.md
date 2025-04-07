@@ -15,7 +15,7 @@
 - All levels are handcrafted with different puzzles for each, and every one of them that builds on previously shown mechanics
 
 ## Stability:
-
+- Game resolution is maintained, and scalable on the back end.
 
 **Test plan - a list of player or game actions and their excepted outcomes.**
 - found in: team-02/docs/test-plan.docx
