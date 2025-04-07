@@ -27,12 +27,14 @@ using namespace glm;
 // Simple utility functions to avoid mistyping directory name
 // audio_path("audio.ogg") -> data/audio/audio.ogg
 // Get defintion of PROJECT_SOURCE_DIR from:
-#include "../ext/project_path.hpp"
+//#include "../ext/project_path.hpp"
+
 
 const std::string PROJECT_SOURCE_DIR = []() -> std::string {
 	char buffer[MAX_PATH];
 	GetModuleFileNameA(NULL, buffer, MAX_PATH);
 	std::string fullPath(buffer);
+	std::cout << std::filesystem::path(fullPath).parent_path().parent_path().parent_path().parent_path().string() + "/" << std::endl;
 	return std::filesystem::path(fullPath).parent_path().parent_path().parent_path().parent_path().string() + "/";
 	}();
 
@@ -89,7 +91,7 @@ const float Projectile_BB_RAD = (float)GRID_CELL_WIDTH_PX / 2.0f;
 // gravity and jump strength
 const float GRAVITY = 1098.0f * WINDOW_SCALE_PX;
 const float JUMP_STRENGTH = -400.0f * WINDOW_SCALE_PX;
-const float MAX_COYOTE_TIME = 80.0f;
+const float MAX_COYOTE_TIME = 110.0f;
 
 // AI
 const float AI_ENTITY_SPEED = 60.f * WINDOW_SCALE_PX;
@@ -100,6 +102,9 @@ constexpr float VentSpawnTime = 25.0f;
 
 // lights
 constexpr int MaxLights = 10;
+
+// reminder
+constexpr float Time_To_Remind = 10000.0f;
 
 // platform
 const float PLATFORM_CYCLE_TIME_SECONDS = 2.5f;

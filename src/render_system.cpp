@@ -980,7 +980,6 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 		screen.vignetteCenter = projection_2D * screen.vignetteCenter;
 
 		// render text calls should happen here
-
 		if (game_screen == GAME_SCREEN_ID::READABLE_DISPLAY) {
 			Textbox& textbox = registry.textboxes.components[0];
 			for (int i = 0; i < textbox.text.size(); i++) {
@@ -1024,6 +1023,12 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 				drawTexturedMesh(pauseButtonRenders.components[i], entity, projection_2D);
 				auto& buttonComponent = registry.pauseButtons.get(entity);
 			}
+		}
+
+		if (bShouldRenderRemind)
+		{
+			renderText("Press R to Restart", GRID_CELL_WIDTH_PX * 1.5f, GRID_CELL_HEIGHT_PX* (4.5f + 0.5), 1.0f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("Level if Stuck", GRID_CELL_WIDTH_PX * 1.5f, GRID_CELL_HEIGHT_PX* (5.5f + 0.5), 1.0f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
 		}
 	}
 	// draw framebuffer to screen

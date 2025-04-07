@@ -192,7 +192,7 @@ private:
 	bool bPlayerMadeSignificantMovement = false;
 	bool bPlayerShiftedWorld = false;
 	bool bPlayerJumped = false;
-	bool bRestarted = false;
+	bool bPaused = false;
 
 	bool bPreviouslyOnGround = false;
 
@@ -201,4 +201,8 @@ private:
 
 	// animation logic
 	bool bShouldJump = false;
+
+	// reminder logic
+	float TimeSinceLastMajorMovement = 0.0f;
+	vec2 lastPosition = vec2();
 };
