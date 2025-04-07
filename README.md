@@ -15,13 +15,14 @@
 - All levels are handcrafted with different puzzles for each, and every one of them that builds on previously shown mechanics
 
 ## Stability:
-- All bugs of p3 or greater have been resolved
+
 
 **Test plan - a list of player or game actions and their excepted outcomes.**
 - found in: team-02/docs/test-plan.docx
 
 **Bug list (preliminary) - Google Sheets or Microsoft Excel spreadsheet.**
 - found in: team-02/docs/bug-report.xlsx
+- All bugs of p3 or greater have been resolved
 
 ## User Experience:
 - Playtesting was done on players with no prior knowledge of the game. The game was changed based on player feedback regarding if they felt too confused
