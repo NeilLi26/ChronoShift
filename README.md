@@ -31,6 +31,7 @@
 - found in: team-02/docs/bug-report.xlsx
 
 **Demo Video**
+- Uploaded to Canvas. Also available [here](https://drive.google.com/file/d/1Q9IXrWNK5DavQOF49zPvWVgfc33OCakc/view?usp=sharing)
 
 ## Creative Elements:
 **[1] Game Balance**
