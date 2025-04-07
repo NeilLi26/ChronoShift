@@ -16,6 +16,13 @@
 
 ## Stability:
 - All bugs of p3 or greater have been resolved
+
+**Test plan - a list of player or game actions and their excepted outcomes.**
+- found in: team-02/docs/test-plan.docx
+
+**Bug list (preliminary) - Google Sheets or Microsoft Excel spreadsheet.**
+- found in: team-02/docs/bug-report.xlsx
+
 ## User Experience:
 - Playtesting was done on players with no prior knowledge of the game. The game was changed based on player feedback regarding if they felt too confused
 - Added Pause Menu/Pause button
@@ -29,11 +36,6 @@
 - No performance bottlenecks at the moment, even when testing on battery saver mode on laptop(no gpu) and on super demanding level (up to 3000 vent particles being spawned)
 - Removed all in frame print statements for optimization
 
-**Test plan - a list of player or game actions and their excepted outcomes.**
-- found in: team-02/docs/test-plan.docx
-
-**Bug list (preliminary) - Google Sheets or Microsoft Excel spreadsheet.**
-- found in: team-02/docs/bug-report.xlsx
 
 **Demo Video**
 - Uploaded to Canvas. Also available [here](https://drive.google.com/file/d/1Q9IXrWNK5DavQOF49zPvWVgfc33OCakc/view?usp=sharing)
