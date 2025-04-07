@@ -1986,7 +1986,7 @@ void WorldSystem::handlePauseButtons(int action) {
 
 					if (buttonComponent.text == "Resume") {
 						game_screen = GAME_SCREEN_ID::PLAYING;
-					} else if (buttonComponent.text == "Restart") {
+					} else if (buttonComponent.text == "Reset Level") {
 						TimeSinceLastMajorMovement = 0.0f;
 						LevelComplete = true;
 						NextMap = currMap;
