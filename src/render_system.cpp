@@ -1027,8 +1027,7 @@ void RenderSystem::draw(GAME_SCREEN_ID game_screen)
 
 		if (bShouldRenderRemind)
 		{
-			renderText("Press R to Restart", GRID_CELL_WIDTH_PX * 1.5f, GRID_CELL_HEIGHT_PX* (4.5f + 0.5), 1.0f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
-			renderText("Level if Stuck", GRID_CELL_WIDTH_PX * 1.5f, GRID_CELL_HEIGHT_PX* (5.5f + 0.5), 1.0f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
+			renderText("Press R to Restart Level if Stuck", GRID_CELL_WIDTH_PX * 1.5f, GRID_CELL_HEIGHT_PX* (8.5f + 0.5), 0.4f, vec3((85.f / 255.f), (132.f / 255.f), (172.f / 255.f)));
 		}
 	}
 	// draw framebuffer to screen

@@ -223,7 +223,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	vec2 DistTraveled = PlayerPosition.position - lastPosition;
 	float maxDistance = PLAYER_MAX_SPEED * 0.5f * elapsed_ms_since_last_update * 0.001;
 
-	if (game_screen == GAME_SCREEN_ID::PLAYING && DistTraveled.x * DistTraveled.x + DistTraveled.y * DistTraveled.y	< maxDistance * maxDistance)
+	if (game_screen == GAME_SCREEN_ID::PLAYING && DistTraveled.x * DistTraveled.x + DistTraveled.y * DistTraveled.y	< maxDistance * maxDistance && currMap < 22 && !bEndingAnimation)
 	{
 		TimeSinceLastMajorMovement += elapsed_ms_since_last_update;
 	}
@@ -1986,7 +1986,7 @@ void WorldSystem::handlePauseButtons(int action) {
 
 					if (buttonComponent.text == "Resume") {
 						game_screen = GAME_SCREEN_ID::PLAYING;
-					} else if (buttonComponent.text == "Restart") {
+					} else if (buttonComponent.text == "Reset Level") {
 						TimeSinceLastMajorMovement = 0.0f;
 						LevelComplete = true;
 						NextMap = currMap;
