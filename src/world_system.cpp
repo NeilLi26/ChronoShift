@@ -1542,7 +1542,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	// Resetting game tutorials
-	if (action == GLFW_RELEASE && key == GLFW_KEY_T && !renderer->bRenderingExternalCredits && !renderer->bRenderingTeamCredits && !bEndingAnimation) {
+	if (action == GLFW_RELEASE && key == GLFW_KEY_T && currMap < 3 && !renderer->bRenderingExternalCredits && !renderer->bRenderingTeamCredits && !bEndingAnimation) {
 		bShouldLoadLevel0Tutorial = true;
 		bShouldLoadLevel1Tutorial = true;
 		bShouldLoadLevel2Tutorial = true;
